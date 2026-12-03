@@ -195,6 +195,26 @@ svg.map{width:100%;height:auto;display:block;margin-inline:auto;border-radius:8p
 .rt-legend i.sq{display:inline-block;width:10px;height:10px;background:var(--accent);opacity:.45;margin-right:4px;vertical-align:-1px}
 .rt-legend i.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ink);opacity:.6;margin-right:4px;vertical-align:1px}
 .rt-legend i.ring{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px dashed var(--risk);margin-right:4px;vertical-align:-2px}
+.routemap{cursor:zoom-in}
+.rt-expand{display:block;width:100%;margin:6px 0 2px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--soft);color:var(--ink);font:700 .85rem var(--f-body);cursor:pointer}
+.rt-expand:hover{border-color:var(--accent);color:var(--accent)}
+body.rf-open{overflow:hidden}
+#rtfull{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:var(--bg)}
+#rtfull[hidden]{display:none}
+.rf-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.rf-head span{display:block;color:var(--muted);font-size:.82rem;margin-top:2px}
+.rf-close{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:1rem;cursor:pointer}
+#rfmap{flex:1;min-height:0;background:#dfe6e9}
+.rf-wait{padding:24px 16px;color:#33444f}
+.rf-foot{padding:8px 16px 10px;font-size:.78rem;line-height:1.35;color:var(--muted);background:var(--panel);border-top:1px solid var(--line);max-height:30vh;overflow:auto}
+.rf-foot .legend{margin:0 0 4px}
+.leaflet-tooltip.rf-lab{font:500 11px var(--f-data);padding:1px 5px;color:#132430;background:#ffffffe6;border:1px solid #13243040;box-shadow:none}
+.leaflet-tooltip.rf-lab:before{display:none}
+.leaflet-tooltip.rf-big{font:700 12px var(--f-body)}
+.rf-end{background:#fff;border:2.5px solid #132430}
+.rf-arrow{background:none;border:none}
+#rtfull .rf-field{image-rendering:auto}
+#rtfull .leaflet-popup-content{font:13px/1.4 var(--f-body);color:#132430;margin:10px 12px}
 .wk-none{font-size:.85rem;color:var(--muted);padding:8px 0}
 .map .land{fill:var(--landfill);stroke:var(--coast);stroke-width:.7}
 .map .border{fill:none;stroke:var(--muted);stroke-width:.8;stroke-dasharray:4 3;opacity:.7}
@@ -683,11 +703,111 @@ function routeBox(s,dc){
   let lowStart=-1; for(let n=2;n<P.length;n++){ const rest=P.slice(n); if(P[n][3]<.3 && rest.filter(p=>p[3]<.3).length>=rest.length*.6){ lowStart=n; break; } }
   return `<div class="box routebox" data-site="${s.id}"><h4>XC route · ${esc(dayLabel(dc.date))}</h4>
     <div><b>${R.km} km to the ${comp(R.bearing)}</b>, launching about ${clock(R.start)} and landing about ${clock(R.end)}. Confidence: <span class="pill ${cls==="hi"?"go":cls==="mid"?"maybe":"no"}">${confWord[cls]}</span></div>
-    <svg class="routemap" viewBox="${vb.map(v=>v.toFixed(2)).join(" ")}" role="img" aria-label="Forecast cross-country route from ${esc(s.name)}">${g}</svg>
+    <svg class="routemap" viewBox="${vb.map(v=>v.toFixed(2)).join(" ")}" role="img" aria-label="Forecast cross-country route from ${esc(s.name)}. Tap to open the detailed map.">${g}</svg>
+    <button type="button" class="rt-expand">⤢ Open detailed map with peaks and terrain</button>
     <div class="legend rt-legend"><span><i class="sw hi"></i>High confidence</span><span><i class="sw mid"></i>Medium</span><span><i class="sw lo"></i>Low</span><span><i class="sq"></i>Stronger thermals (AusRASP, ${F?F.hour:13}:00)</span><span><i class="dot"></i>Convergence</span><span><i class="ring"></i>Airspace to avoid (approx.)</span></div>
     <span class="note">Average climb about ${TH(avgClimb)} with roughly ${Hft(avgDepth*3.281)} of usable lift above the ground.${convN?` The route uses convergence lift in ${convN} place${convN>1?"s":""}.`:""}${lowStart>=0?` Confidence drops after about ${clock(P[lowStart][2])}, where lift is weaker or less certain.`:""}</span>
     <span class="note">Model suggestion from AusRASP's forecast grid: it follows the strongest, deepest lift with the wind, and avoids the sea, storms and approximate airspace circles. It does not know terrain hazards, landing options, real airspace boundaries or restricted areas: check airspace charts and plan landings before flying.</span></div>`;
 }
+
+// ---------- Detailed route map ----------
+// Full-screen, zoomable map on topographic tiles (OpenTopoMap: contours, peaks with heights, roads, rivers).
+// Leaflet is loaded only when someone opens it, so the main page stays light.
+const LEAF="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+let leafP=null, RF=null;
+function loadLeaflet(){
+  if(window.L) return Promise.resolve(); if(leafP) return leafP;
+  leafP=new Promise((ok,bad)=>{
+    const c=document.createElement("link"); c.rel="stylesheet"; c.href=LEAF+"leaflet.css"; document.head.appendChild(c);
+    const s=document.createElement("script"); s.src=LEAF+"leaflet.js"; s.onload=ok; s.onerror=()=>{ leafP=null; bad(); }; document.head.appendChild(s);
+  });
+  return leafP;
+}
+const RFC={hi:"#1f8a4c",mid:"#d18a00",lo:"#c2412d"};
+function rfInfo(p){
+  const wind = p[8]!=null ? `<br>Wind from the ${comp(p[8])}, ${W(p[9])} ${WU()}` : "";
+  const sky = p[7]===1 ? "Cumulus marking thermals" : p[7]===0 ? "Blue (few cumulus)" : "";
+  return `<b>About ${clock(p[2])}</b><br>Climb about ${TH(p[5])}<br>Usable lift ${Hft(p[6]*3.281)} above ground${wind}${sky?`<br>${sky}`:""}${p[4]?"<br>Convergence lift here":""}<br>Confidence: <b>${confWord[confClass(p[3])]}</b>`;
+}
+function openRouteMap(id){
+  const s=S.data.sites.find(x=>x.id===id); if(!s||!S.routes) return;
+  const dc=dayCalc(s,S.day), R=(S.routes.sites[id]||{})[dc.date]; if(!R||R.none) return;
+  let ov=document.getElementById("rtfull");
+  if(!ov){ ov=document.createElement("div"); ov.id="rtfull"; ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true"); document.body.appendChild(ov);
+    ov.addEventListener("click",e=>{ if(e.target.closest(".rf-close")) closeRouteMap(true); }); }
+  ov.setAttribute("aria-label",`Detailed XC route map for ${s.name}`);
+  ov.innerHTML=`<div class="rf-head"><div><b>${esc(s.name)} · XC route ${esc(dayLabel(dc.date))}</b><span>${R.km} km to the ${comp(R.bearing)}, about ${clock(R.start)} to ${clock(R.end)}. Pinch or use + / − to zoom.</span></div><button type="button" class="rf-close" aria-label="Close detailed map">✕</button></div>
+    <div id="rfmap"><div class="rf-wait">Loading map…</div></div>
+    <div class="rf-foot"><div class="legend rt-legend"><span><i class="sw hi"></i>High confidence</span><span><i class="sw mid"></i>Medium</span><span><i class="sw lo"></i>Low</span><span><i class="sq"></i>Stronger thermals</span><span><i class="dot"></i>Convergence</span><span><i class="ring"></i>Airspace to avoid (approx.)</span></div>
+    Tap the route or a time marker for climb, height and wind there. Use the layers button (top right) for a street map or to hide layers. Peaks, contours and spot heights appear as you zoom in.</div>`;
+  ov.hidden=false; document.body.classList.add("rf-open");
+  if(!(history.state&&history.state.rf)) history.pushState({rf:1},"");   // phone back button closes the map
+  ov.querySelector(".rf-close").focus();
+  loadLeaflet().then(()=>{ if(!ov.hidden) buildRouteMap(s,dc,R); })
+    .catch(()=>{ const m=document.getElementById("rfmap"); if(m) m.innerHTML=`<div class="rf-wait">The detailed map could not load. Check your connection and try again.</div>`; });
+}
+function closeRouteMap(viaButton){
+  const ov=document.getElementById("rtfull"); if(!ov||ov.hidden) return;
+  if(RF){ RF.remove(); RF=null; }
+  ov.hidden=true; ov.innerHTML=""; document.body.classList.remove("rf-open");
+  if(viaButton&&history.state&&history.state.rf) history.back();
+}
+function buildRouteMap(s,dc,R){
+  const el=document.getElementById("rfmap"); if(!el) return; el.innerHTML="";
+  const m=L.map(el,{preferCanvas:true,zoomSnap:.5}); RF=m;
+  const topo=L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{subdomains:"abc",maxZoom:17,
+    attribution:'Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM · Style © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA) · Forecast: <a href="https://ausrasp.com">AusRASP</a>'}).addTo(m);
+  const osm=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,
+    attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · Forecast: <a href="https://ausrasp.com">AusRASP</a>'});
+  const P=R.pts, ll=P.map(p=>[p[0],p[1]]), bounds=L.latLngBounds(ll), cen=bounds.getCenter();
+  const half=Math.max(1.6,(bounds.getNorth()-bounds.getSouth())*1.1,(bounds.getEast()-bounds.getWest())*1.1);
+  let wide=L.latLngBounds([cen.lat-half,cen.lng-half],[cen.lat+half,cen.lng+half]);
+  // thermal strength and convergence from AusRASP, only near the route
+  const therm=L.layerGroup(), conv=L.layerGroup(), air=L.layerGroup(), wind=L.layerGroup();
+  const F=(S.routes.fields[regionOf(s)]||{})[dc.date];
+  if(F&&F.cells.length){ // paint the grid into one soft image (no seams or darker overlaps between cells)
+    wide=L.latLngBounds(F.cells.map(c=>[c[0],c[1]])).pad(.03);   // the whole AusRASP area, so the shading has no artificial edge
+    const res=.02, S0=wide.getSouth(), N0=wide.getNorth(), W0=wide.getWest(), E0=wide.getEast();
+    const cw=Math.ceil((E0-W0)/res), ch=Math.ceil((N0-S0)/res), img=new ImageData(cw,ch), d=F.km/111/2*1.15;
+    for(const [la,lo,w,cv] of F.cells){ if(!wide.contains([la,lo])) continue;
+      if(cv) L.circleMarker([la,lo],{radius:2.5,stroke:false,fillColor:"#132430",fillOpacity:.6,interactive:false}).addTo(conv);
+      if(w<1) continue; const dl=d/Math.cos(la*Math.PI/180), a=Math.round(255*Math.min(.32,(w-.8)*.14));
+      const x0=Math.max(0,Math.floor((lo-dl-W0)/res)), x1=Math.min(cw-1,Math.ceil((lo+dl-W0)/res));
+      const y0=Math.max(0,Math.floor((N0-la-d)/res)), y1=Math.min(ch-1,Math.ceil((N0-la+d)/res));
+      for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){ const k=(y*cw+x)*4; if(img.data[k+3]<a){ img.data[k]=29; img.data[k+1]=95; img.data[k+2]=168; img.data[k+3]=a; } } }
+    const cv=document.createElement("canvas"); cv.width=cw; cv.height=ch; cv.getContext("2d").putImageData(img,0,0);
+    L.imageOverlay(cv.toDataURL(),wide,{interactive:false,className:"rf-field"}).addTo(therm); }
+  for(const a of (S.routes.airspace||[]))
+    L.circle([a.lat,a.lon],{radius:a.km*1000,color:"#c2412d",weight:1.5,dashArray:"6 4",fillOpacity:.06}).bindTooltip(`${a.name}: controlled airspace (approximate keep-out, check the charts)`).addTo(air);
+  therm.addTo(m); conv.addTo(m); air.addTo(m);
+  // the route: white casing, then segments coloured by confidence; tap anywhere for the details there
+  const route=L.layerGroup().addTo(m);
+  L.polyline(ll,{color:"#ffffff",weight:9,opacity:.9,interactive:false}).addTo(route);
+  for(let n=1;n<P.length;n++){ const c=confClass((P[n-1][3]+P[n][3])/2);
+    L.polyline([ll[n-1],ll[n]],{color:RFC[c],weight:5,opacity:.95}).bindPopup(rfInfo(P[n])).addTo(route); }
+  let lastH=Math.floor(P[0][2]);
+  P.forEach((p,n)=>{ const hh=Math.floor(p[2]);
+    if(n>0&&hh>lastH){ lastH=hh;
+      L.circleMarker(ll[n],{radius:6,color:"#132430",weight:1.5,fillColor:"#ffffff",fillOpacity:1}).bindTooltip(`${hh}:00`,{permanent:true,direction:"right",offset:[6,0],className:"rf-lab"}).bindPopup(rfInfo(p)).addTo(route); }
+    if(p[8]!=null && n%Math.max(3,Math.round(P.length/6))===1){ const to=(p[8]+180)%360;
+      L.marker(ll[n],{interactive:false,icon:L.divIcon({className:"rf-arrow",iconSize:[22,22],iconAnchor:[11,11],
+        html:`<svg viewBox="0 0 22 22" width="22" height="22" style="transform:rotate(${to}deg)"><path d="M11 2 L16 12 L12.2 11 L12.2 20 L9.8 20 L9.8 11 L6 12 Z" fill="#132430" stroke="#fff" stroke-width="1"/></svg>`})}).addTo(wind); } });
+  wind.addTo(m);
+  const north=ll[ll.length-1][0]>ll[0][0];   // start/end labels sit beyond the route ends, not across it
+  L.circleMarker(ll[0],{radius:8,color:"#ffffff",weight:2,fillColor:"#132430",fillOpacity:1}).bindTooltip(`${s.name} · launch ${clock(R.start)}`,{permanent:true,direction:north?"bottom":"top",offset:[0,north?8:-8],className:"rf-lab rf-big"}).bindPopup(rfInfo(P[0])).addTo(route);
+  L.marker(ll[ll.length-1],{icon:L.divIcon({className:"rf-end",iconSize:[14,14],iconAnchor:[7,7]})}).bindTooltip(`${R.km} km · ${clock(R.end)}`,{permanent:true,direction:north?"top":"bottom",offset:[0,north?-8:8],className:"rf-lab rf-big"}).bindPopup(rfInfo(P[P.length-1])).addTo(route);
+  L.control.layers({"Topographic (peaks, contours)":topo,"Street map":osm},
+    {"Route":route,"Wind arrows":wind,"Stronger thermals (AusRASP)":therm,"Convergence":conv,"Airspace to avoid (approx.)":air},{collapsed:true}).addTo(m);
+  L.control.scale({imperial:U.h==="ft",metric:true,position:"topleft"}).addTo(m);
+  m.fitBounds(bounds,{paddingTopLeft:[50,50],paddingBottomRight:[50,50],maxZoom:11});
+  setTimeout(()=>m.invalidateSize(),50);
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest(".routebox .routemap, .routebox .rt-expand"); if(!t) return;
+  openRouteMap(t.closest(".routebox").dataset.site);
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeRouteMap(true); });
+window.addEventListener("popstate",()=>closeRouteMap(false));
 
 // ---------- Skew-T sounding ----------
 // Model temperature and dew point by height. A thermal rises from the ground along a dry adiabat,

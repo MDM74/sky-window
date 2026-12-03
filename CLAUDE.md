@@ -95,6 +95,10 @@ club, BOM station, optional tide point, radar, CTA ceiling and notes. Mt Barney 
   slot with usable lift; ends 16:45; destination = farthest reachable cell.
 - Confidence per segment = lead-time × sunshine × storm factor × lift margin: ≥0.55 green, ≥0.3 amber, else red.
 - No terrain, landing-option or real airspace awareness: the page says it is a planning idea, not a flight plan.
+- Tapping the small route map (or "Open detailed map") opens a full-screen zoomable map: Leaflet 1.9.4 from cdnjs plus
+  OpenTopoMap tiles (contours, peaks, spot heights; OSM street map as an alternative layer). This is the only outside
+  script, loaded only when that map is opened. Tap the route for climb/height/wind; phone back button or Esc closes it.
+  Tile servers are free community services: keep it to on-demand viewing, never prefetch tiles.
 - Load on AusRASP: about 600 small files once per new daily run, reused otherwise.
 
 ## Lessons from real flying (calibration history)
