@@ -279,7 +279,7 @@ svg.map{width:100%;height:auto;display:block;margin-inline:auto;border-radius:8p
     <p><b>AusRASP:</b> for inland thermal sites the dashboard also reads AusRASP (ausrasp.com), a soaring forecast run for the paragliding and hang gliding associations at 2–6 km resolution. Its thermal strength and paraglider thermalling height are averaged with the global models' estimates, its CAPE counts towards storm risk, and its star rating is shown. "Thermal forecasts disagree" means the two differ by more than 1.2 m/s.</p>
     <p><b>Skew-T sounding:</b> each inland site shows the forecast temperature (red) and dew point (blue) with height, and the path of a rising thermal (dashed): dry until cloudbase, then moist. Thermals stop where the dashed line meets the red line. A wide gap between red and blue means dry air and a high cloudbase. Storm potential combines CAPE (energy available to storms: under 300 J/kg low, over 1,000 significant) and the lifted index (negative means unstable, −4 or lower strongly unstable).</p>
     <p><b>Thermal strength</b> is estimated the way soaring forecasts such as RASP and SkySight do: from the sun's heating, how deep the convective layer is, and how dry the ground air is (dry air means more of the sun's energy goes into heating the air rather than evaporating moisture, so stronger thermals). Around 1.2 m/s is workable, 1.8 good and 2.5+ strong. Paragliders sink at about 1 m/s, so climbs are roughly thermal strength minus 1.</p>
-    <p><b>Cloud and moisture:</b> a "Cumulus" day means thermals are forecast to reach the condensation level (cloudbase), so cu mark the lift; a "Blue" day means they top out in dry air below it. Sunshine is reduced by low, mid and high cloud (high cloud counts least). Humid air near cloudbase (80%+ at about 1,500 m) flags cu that may spread out; humid air higher up (60%+ at about 3,000 m) with some instability flags overdevelopment. Both trim the thermal score. Dry air aloft keeps cu from growing into showers.</p>
+    <p><b>Cloud and moisture:</b> a "Cumulus" day means thermals are forecast to reach the condensation level (cloudbase), so cu mark the lift; a "Blue" day means they top out in dry air below it. Sunshine is taken from the models' solar radiation compared with a clear sky (shown as "sun %"), because cloud-cover percentages count fair-weather cumulus as low cloud and overstate shading. On hill launches, low cloud with cloudbase within about 150 m of launch height is flagged as "cloud on launch" and cuts the score sharply. Humid air near cloudbase (80%+ at about 1,500 m) flags cu that may spread out; humid air higher up (60%+ at about 3,000 m) with some instability flags overdevelopment. Both trim the thermal score. Dry air aloft keeps cu from growing into showers.</p>
     <p><b>Thermal and XC</b> scores (09:00–17:00) use thermal strength, usable lift height (lower of the boundary layer top and estimated cloudbase), sunshine, wind at about 1,500 m, launch wind, and storm risk from CAPE and rain chance. "Top of lift" is shown in feet above sea level, capped where the site has a CTA ceiling.</p>
     <p><b>Coastal wind height:</b> coastal sites are scored on the models' 80 m wind (about cliff and soaring height). Checked against exposed BOM stations such as the 96 m Double Island Point lighthouse, the models' 10 m wind on coastal cells read 1.2–2 times too light, while the 80 m wind was close to what was observed. The hour table shows both. A wind up to one compass point (22.5°) outside a launch's arc counts as "cross" and halves the score.</p>
     <p><b>Launch height:</b> for hill launches (200 m and higher) the score uses the forecast wind in the band from launch height to 300 m above it, built from each model's winds at several heights, rather than the 10 m ground wind, which describes the model's smoothed valley terrain. The hour table shows both. Gusts add the model's ground gust spread on top. Coastal launches use the 10 m wind. "Top of lift" is given above sea level and above launch.</p>
@@ -336,6 +336,20 @@ function raspAt(site,t){
       o[k]= x==null||y==null? (x??y) : k==="cb"&&(x===0||y===0)? 0 : (x+y)/2; } return o; }
   return a||b||null;
 }
+// Sunshine as % of clear-sky: model shortwave (mean of the preceding hour) over a clear-sky estimate
+// (Haurwitz) from the sun's position. Checked Dec 2026: this tracks AusRASP's sunshine forecast far better
+// than the cloud-cover layers, which count fair-weather cumulus as "low cloud".
+const tzOff=(tz,iso)=>{ const d=new Date(iso+":00Z"); const loc=new Date(d.toLocaleString("en-US",{timeZone:tz})); const utc=new Date(d.toLocaleString("en-US",{timeZone:"UTC"})); return (loc-utc)/36e5; };
+function clearSky(lat,lon,iso,tz){
+  const off=tzOff(tz,iso), base=new Date(iso+":00Z").getTime()-off*36e5; let sum=0;
+  for(const m of [-45,-30,-15]){ const d=new Date(base+m*6e4);
+    const doy=Math.floor((d-Date.UTC(d.getUTCFullYear(),0,0))/864e5), B=2*Math.PI*(doy-81)/364;
+    const eot=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B), decl=23.45*Math.sin(2*Math.PI*(284+doy)/365)*Math.PI/180;
+    const st=d.getUTCHours()*60+d.getUTCMinutes()+lon*4+eot, ha=(st/4-180)*Math.PI/180, la=lat*Math.PI/180;
+    const cz=Math.sin(la)*Math.sin(decl)+Math.cos(la)*Math.cos(decl)*Math.cos(ha);
+    sum+= cz>0.02 ? 1098*cz*Math.exp(-0.057/cz) : 0; }
+  return sum/3;
+}
 function hourCalc(site,i){
   const c=k=>site.c[k]?site.c[k][i]:null;   // tolerate fields missing from older forecast files
   const r=raspAt(site,site.t[i]);
@@ -364,7 +378,9 @@ function hourCalc(site,i){
   usable = blh!=null && cb!=null ? Math.min(blh,cb) : (blh??cb);
   // cloud & moisture: cumulus forms when thermals reach the condensation level; otherwise a blue day
   const mcc=c("mcc")??0, hcc=c("hcc")??0, rh850=c("rh850"), rh700=c("rh700");
-  const shade = 100*(1-(1-lcc/100)*(1-.7*mcc/100)*(1-.35*hcc/100));
+  const shade = 100*(1-(1-lcc/100)*(1-.7*mcc/100)*(1-.35*hcc/100));   // cloud layers, for display only
+  const cs = clearSky(site.lat,site.lon,site.t[i],site.tz||"Australia/Brisbane");
+  const sun = cs>80 && c("sw")!=null ? clamp(100*c("sw")/cs,0,100) : null;
   // cumulus: AusRASP's cumulus-cloudbase layer where available (0 = no cu); otherwise whether the
   // global models' convective layer reaches the condensation level
   const cu = r && r.cb!=null ? r.cb>0 : (blh!=null && cb!=null && cb>150 ? blh >= cb-100 : null);
@@ -390,23 +406,29 @@ function hourCalc(site,i){
     // ground dryness (drier ground puts more of the sun's energy into heating the air, so stronger thermals).
     // (The 850-700 hPa lapse rate sits mostly above the boundary layer, so it is shown but not used here.)
     const dryness = t!=null&&td!=null ? clamp(((t-td)-5)/15,0,1) : .5;
-    const H = sw*(1-shade/100*.3)*(.25+.2*dryness);          // sensible heat flux, W/m²
+    const H = sw*(.25+.2*dryness);          // sensible heat flux, W/m² (sw already includes the effect of cloud)
     wstarG = blh!=null&&t!=null&&H>0 ? Math.cbrt(9.81/(t+273.15)*(H/1206)*blh) : null;
     // blend with AusRASP's thermal strength (a soaring-specific model) when it is available
     wstar = r && r.w!=null ? (wstarG!=null ? (wstarG + r.w)/2 : r.w) : wstarG;
     const tF = wstar==null?.4:clamp((wstar-1.0)/1.6,0,1);   // ~2.6 m/s or more counts as full strength
-    // shade from all cloud layers: high cloud is thinner, so it counts for less
-    const sF = 1-.6*clamp((shade-50)/50,0,1);
+    const sF = 1;   // cloud acts through sunshine (sw) above; not counted a second time
     const aF = w850==null?1: w850<=20?1: w850<=35? 1-.6*(w850-20)/15 : w850<=45?.3:0;
     const cloudF = (spread?.85:1)*(overdev?.8:1);
     thermal=100*d.f*spd*gf*Math.pow(hF,.7)*Math.pow(tF,.8)*sF*aF*cloudF*rainF(pr,pp)*stormF;
     if(spread) flags.push("Cu may spread out");
     if(overdev) flags.push("Overdevelopment risk");
-    if(shade>=70 && lcc<50) flags.push("High/mid cloud shading");
+    if(sun!=null && sun<55 && hr<=16) flags.push("Cloud cutting sunshine");
     if(r && r.w!=null && wstarG!=null && Math.abs(r.w-wstarG)>1.2) flags.push("Thermal forecasts disagree");
     if(thermal>ridge) dirInfo=d;
     if(w850!=null && w850>35) flags.push("Strong wind aloft");
   }
+  // hill launches in cloud: low cloud forecast and the condensation level at or just above launch height
+  let onLaunch=false;
+  if((site.height||0)>=200 && t!=null && td!=null && lcc>=60){
+    const lclM=(site.elev??site.height)+Math.max(0,t-td)*125;
+    if(lclM < site.height+150 && (sun==null || sun<60)) onLaunch=true;   // base within ~150 m of launch: launch in or just under cloud
+  }
+  if(onLaunch){ ridge*=.15; thermal*=.15; flags.push("Cloud on launch likely"); }
   if(wg!=null && ws!=null && wg-ws>18 && wg>28) flags.push("Gusty");
   if(pr>=.2) flags.push("Rain");
   const score=Math.round(Math.max(ridge,thermal));
@@ -422,7 +444,7 @@ function hourCalc(site,i){
     const sf= kind==="thermal" ? (mws<=site.wind[3]?1:0) : speedF(mws,site.wind);
     if(df*sf*(kind==="thermal"?1:gustF(mws,mwg,site.wind[3]))*rainF(mpr,0) >= .55) agree++;
   }
-  return {i,hr,score,kind,ridge,thermal,ws,wd,wg,ws10,wd10,atLaunch:L,pr,pp,cape,top,usable,lapse,w850,d850:c("d850"),cuBase,wstar,wstarG,li,capeM,rasp:r,lcc,mcc,hcc,shade,cu,cb,rh850,rh700,dryAloft,spread,overdev,flags,dir:dirInfo,agree,n,storm};
+  return {i,hr,score,kind,ridge,thermal,ws,wd,wg,ws10,wd10,atLaunch:L,pr,pp,cape,top,usable,lapse,w850,d850:c("d850"),cuBase,wstar,wstarG,li,capeM,rasp:r,lcc,mcc,hcc,shade,sun,onLaunch,cu,cb,rh850,rh700,dryAloft,spread,overdev,flags,dir:dirInfo,agree,n,storm};
 }
 
 function dayCalc(site,date){
@@ -558,7 +580,9 @@ function skyText(s,dc){
   if(later.some(h=>h.spread)) t+=` Moist air near cloudbase, so cu may spread out and shade the ground in the afternoon.`;
   if(later.some(h=>h.overdev)) t+=` <span class="flag">Moist air aloft with some instability: watch for overdevelopment.</span>`;
   else if(hs.some(h=>h.dryAloft)) t+=` Dry air aloft, so cu are unlikely to grow into showers.`;
-  if(hs.some(h=>h.shade>=70&&h.lcc<50)) t+=` Mid or high cloud may cut the sun and weaken thermals.`;
+  const sunH=hs.filter(h=>h.sun!=null); const avgSun=sunH.length?sunH.reduce((a,h)=>a+h.sun,0)/sunH.length:null;
+  if(avgSun!=null) t+= avgSun>=80?` Mostly sunny (about ${fmt(avgSun)}% of full sun).` : avgSun>=55?` Some cloud shading (about ${fmt(avgSun)}% of full sun), so thermals may be patchy.` : ` <span class="flag">Cloud cuts sunshine to about ${fmt(avgSun)}%, so thermals will be weak.</span>`;
+  if(dc.hrs.some(h=>h.onLaunch)) t+=` <span class="flag">Low cloud may sit on launch at times.</span>`;
   return t;
 }
 
@@ -669,9 +693,9 @@ function detailHTML(s,dc){
       ${twoWinds?`<td class="models">${comp(h.wd10)} ${W(h.ws10)}</td>`:""}
       <td class="models">${models}</td>
       ${thermalCols?`<td>${h.top?topText(s,h.top):"–"}</td><td>${h.hr>=9&&h.hr<=17?TH(h.wstar):"–"}</td>${hasRasp?`<td class="models">${h.rasp?`${h.rasp.w!=null?TH(h.rasp.w):"–"} · ${h.rasp.pg!=null?Hft(h.rasp.pg*3.281):"–"}${h.rasp.st!=null?` · ★${fmt(h.rasp.st,1)}`:""}`:"–"}</td>`:""}<td>${h.cu==null?"–":h.cu?`Cu base ${Hft(h.cuBase*3.281)}`:"Blue"}${h.spread?` <span class="flag">spread</span>`:""}${h.overdev?` <span class="flag">OD</span>`:""}</td><td>${fmt(h.rh850)}% / ${fmt(h.rh700)}%</td><td>${h.w850!=null?`${comp(h.d850)} ${W(h.w850)}`:"–"}</td>`:""}
-      <td>${fmt(h.lcc)} / ${fmt(h.mcc)} / ${fmt(h.hcc)}%</td><td>${h.pr>=.1?fmt(h.pr,1)+" mm":"–"} ${h.pp?`<span class="models">${fmt(h.pp)}%</span>`:""}</td><td>${h.cape>=300?`<span class="${h.storm?"flag":""}">${fmt(h.cape)}</span>`:fmt(h.cape)}${h.li!=null?` <span class="models">/ ${fmt(h.li,1)}</span>`:""}</td></tr>`;
+      <td>${h.sun!=null?`<b>${fmt(h.sun)}%</b> · `:""}<span class="models">${fmt(h.lcc)}/${fmt(h.mcc)}/${fmt(h.hcc)}</span>${h.onLaunch?` <span class="flag">on launch</span>`:""}</td><td>${h.pr>=.1?fmt(h.pr,1)+" mm":"–"} ${h.pp?`<span class="models">${fmt(h.pp)}%</span>`:""}</td><td>${h.cape>=300?`<span class="${h.storm?"flag":""}">${fmt(h.cape)}</span>`:fmt(h.cape)}${h.li!=null?` <span class="models">/ ${fmt(h.li,1)}</span>`:""}</td></tr>`;
   }).join("");
-  const head=`<tr><th>Time</th><th>Score</th><th>${band?`Wind at launch +0–${Hm(band)} (${WU()})`:coast?`Wind at ~${Hm(80)} (${WU()})`:`Wind ${WU()}`}</th>${band?"<th>Ground wind</th>":coast?"<th>10 m model wind</th>":""}<th>Models (${mk.map(k=>mname[k]).join(" · ")})</th>${thermalCols?"<th>Top of lift</th><th>Thermals</th>"+(hasRasp?"<th>AusRASP thermals · height · stars</th>":"")+"<th>Sky</th><th>Humidity 1.5 / 3 km</th><th>850 hPa wind</th>":""}<th>Cloud low / mid / high</th><th>Rain</th><th>CAPE / lifted index</th></tr>`;
+  const head=`<tr><th>Time</th><th>Score</th><th>${band?`Wind at launch +0–${Hm(band)} (${WU()})`:coast?`Wind at ~${Hm(80)} (${WU()})`:`Wind ${WU()}`}</th>${band?"<th>Ground wind</th>":coast?"<th>10 m model wind</th>":""}<th>Models (${mk.map(k=>mname[k]).join(" · ")})</th>${thermalCols?"<th>Top of lift</th><th>Thermals</th>"+(hasRasp?"<th>AusRASP thermals · height · stars</th>":"")+"<th>Sky</th><th>Humidity 1.5 / 3 km</th><th>850 hPa wind</th>":""}<th>Sun · cloud low/mid/high %</th><th>Rain</th><th>CAPE / lifted index</th></tr>`;
 
   // observations
   const ob=s.bom.obs||[];
