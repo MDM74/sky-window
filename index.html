@@ -653,7 +653,8 @@ const confWord={hi:"high",mid:"medium",lo:"low"};
 const clock=t=>`${String(Math.floor(t)).padStart(2,"0")}:${String(Math.round((t%1)*60)%60).padStart(2,"0")}`;
 const regionOf=s=>s.rasp&&s.rasp.region;
 function routeBox(s,dc){
-  if(s.mode==="ridge"||!s.rasp) return "";
+  if(s.mode==="ridge") return `<div class="box routebox"><h4>XC route</h4><span class="note">Route maps are drawn for the inland thermal sites (open any of them for a suggested cross-country route with peaks and terrain). ${esc(s.name)} is a coastal ridge-soaring site, so there is no thermal route from here.</span></div>`;
+  if(!s.rasp) return `<div class="box routebox"><h4>XC route</h4><span class="note">No AusRASP soaring forecast covers this site, so no route can be drawn.</span></div>`;
   if(!S.routes){ loadRoutes(); return `<div class="box routebox" data-site="${s.id}"><h4>XC route</h4><span class="note">Loading route…</span></div>`; }
   const R=(S.routes.sites[s.id]||{})[dc.date];
   if(!R) return `<div class="box routebox" data-site="${s.id}"><h4>XC route · ${esc(dayLabel(dc.date))}</h4><span class="note">No route forecast for this day (routes cover the next 4 days).</span></div>`;
