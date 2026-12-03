@@ -33,6 +33,15 @@ in plain language, and keep the public page free of internal notes or "ask Claud
 - **BOM station observations** JSON (`IDQ60901`/`IDN60901`, falling back to `x60801` for country
   stations). Each site has a primary station, optional `bom_alt` backups used when the primary is over
   3 h stale, and `bom_rep=False` where the station is not representative (Kempsey for Crescent Head).
+- **AusRASP** (ausrasp.com, WRF soaring forecasts run by volunteers for QSA/NSWHPA; regions SEQ 6 km + 2 km,
+  NSWNORTH and NSWSOUTH 4 km). `fetch_rasp()` reads gridded `.data` files (Lambert grid, south row first —
+  verified against land/sea) at thermal sites for 09/11/13/15 h, 7 days: thermal strength (`wstar_cms`/`wstar`),
+  paraglider thermalling height (`hglider_pg`, NSW only has `hglider`), cumulus base (`zsfclclmask`, SEQ only),
+  CAPE and stars. It only downloads when a new run appears (one probe file per region per refresh) and reuses the
+  previous values otherwise — keep it that way, it is a volunteer server. Page links to each region's viewer and
+  the nearest meteogram (`RASP_METEOGRAMS`).
+- **Soundings**: temperature, dew point and height on pressure levels from ECMWF 0.25° and GFS for thermal sites,
+  07–17 h (`fetch_soundings()`), drawn as a skew-T in each inland site panel.
 - Not used, by design: BOM's own forecast API (terms forbid reuse), SkySight/XC Skies (subscription,
   no API), Holfuy launch stations (API needs station-owner permission), Windy API (paid). Linked only.
 - Open-Meteo free tier has a daily request budget. Current use is well within it, but many more sites
@@ -60,6 +69,12 @@ club, BOM station, optional tide point, radar, CTA ceiling and notes. Mt Barney 
   lift height (lower of BL top and cloudbase), sunshine reduced by low/mid/high cloud, wind at ~1,500 m,
   rain, storm risk (CAPE + rain chance). Cumulus vs blue day, cu spread-out risk (850 hPa RH ≥80%) and
   overdevelopment risk (700 hPa RH ≥60% with CAPE ≥500) are shown and trim the score.
+- **AusRASP blend:** thermal strength = mean of our w* and AusRASP's; usable lift height = mean of our top and
+  AusRASP's paraglider thermalling height; cumulus uses AusRASP's cumulus-base layer where available. Added
+  3 Dec 2026: it lowered coastal-hinterland sites (Towers, Buchy's) where AusRASP shows sea air capping thermals
+  ~500 m above launch, which matched AusRASP's own ~2-star rating.
+- **Storm potential:** CAPE = higher of the global models and AusRASP; storm risk if CAPE ≥1800, CAPE ≥1000 with
+  rain chance ≥30%, or lifted index ≤ −4 with CAPE ≥500 and rain chance ≥20%.
 - The 850–700 hPa lapse rate is displayed but deliberately **not** scored (it sits above the boundary layer
   and is normally stable on good days — this was the cause of the Tamborine under-scoring below).
 

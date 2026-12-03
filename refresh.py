@@ -10,7 +10,7 @@ Run:  python3 refresh.py [output_path]
 Stdlib only. Scoring happens in the page, so thresholds can change without
 re-running this script.
 """
-import json, math, os, ssl, sys, time, urllib.request, urllib.parse
+import json, math, os, re, ssl, sys, time, urllib.error, urllib.request, urllib.parse
 from datetime import datetime, timezone, timedelta
 
 TZ = "Australia/Brisbane"
@@ -172,7 +172,7 @@ for _s in NSW_SITES:
 SITES = SITES + NSW_SITES
 
 VARS = ["wind_speed_10m", "wind_direction_10m", "wind_speed_80m", "wind_direction_80m", "wind_gusts_10m", "temperature_2m", "dew_point_2m",
-        "cloud_cover_low", "cloud_cover", "precipitation", "precipitation_probability", "cape",
+        "cloud_cover_low", "cloud_cover", "precipitation", "precipitation_probability", "cape", "lifted_index",
         "boundary_layer_height", "shortwave_radiation", "wind_speed_850hPa", "wind_direction_850hPa",
         "temperature_850hPa", "temperature_700hPa", "geopotential_height_850hPa", "geopotential_height_700hPa",
         "cloud_cover_mid", "cloud_cover_high", "relative_humidity_850hPa", "relative_humidity_700hPa"]
@@ -180,7 +180,7 @@ SHORT = dict(wind_speed_10m="ws", wind_direction_10m="wd", wind_speed_80m="ws80"
              cloud_cover_low="lcc", cloud_cover="cc", precipitation="pr", precipitation_probability="pp", cape="cape",
              boundary_layer_height="blh", shortwave_radiation="sw", wind_speed_850hPa="w850", wind_direction_850hPa="d850",
              temperature_850hPa="t850", temperature_700hPa="t700", geopotential_height_850hPa="z850", geopotential_height_700hPa="z700",
-             cloud_cover_mid="mcc", cloud_cover_high="hcc", relative_humidity_850hPa="rh850", relative_humidity_700hPa="rh700")
+             lifted_index="li", cloud_cover_mid="mcc", cloud_cover_high="hcc", relative_humidity_850hPa="rh850", relative_humidity_700hPa="rh700")
 DIRVARS = {"wd", "d850", "wd80"}
 DIRSPEED = {"wd": "wind_speed_10m", "d850": "wind_speed_850hPa", "wd80": "wind_speed_80m"}
 MVARS = ("ws", "wd", "wg", "pr", "blh", "cape", "lcc", "ws80", "wd80")
@@ -396,6 +396,211 @@ def fetch_obs():
     return res
 
 
+# ---------------------------------------------------------------------------------------------
+# Soundings (for the skew-T on thermal sites): temperature, dew point and height on pressure levels.
+# Two models only (ECMWF 0.25 deg and GFS) to stay well inside the Open-Meteo request budget.
+SND_MODELS = [("ecmwf_ifs025", [1000, 925, 850, 700, 600, 500]),
+              ("gfs_global", [1000, 975, 950, 925, 900, 850, 800, 700, 600, 500])]
+SND_LEVELS = [1000, 975, 950, 925, 900, 850, 800, 700, 600, 500]
+SND_HOURS = range(7, 18)
+
+
+def fetch_soundings(sites, tz):
+    """{site index: {"lv": levels, "T": [[...]...], "D": ..., "Z": ...}} indexed by hour string."""
+    idx = [i for i, s in enumerate(sites) if s["mode"] != "ridge"]
+    if not idx:
+        return {}
+    lats = ",".join(str(sites[i]["lat"]) for i in idx)
+    lons = ",".join(str(sites[i]["lon"]) for i in idx)
+    per = []
+    for mid, lv in SND_MODELS:
+        hv = [f"{v}_{l}hPa" for l in lv for v in ("temperature", "dew_point", "geopotential_height")]
+        q = urllib.parse.urlencode(dict(latitude=lats, longitude=lons, hourly=",".join(hv), models=mid,
+                                        timezone=tz, forecast_days=DAYS))
+        try:
+            d = get_json("https://api.open-meteo.com/v1/forecast?" + q)
+            per.append(d if isinstance(d, list) else [d])
+        except Exception as e:
+            print("soundings failed", mid, e, file=sys.stderr)
+    out = {}
+    for j, i in enumerate(idx):
+        snd = {}
+        for dl in per:
+            h = dl[j]["hourly"]
+            for k, t in enumerate(h["time"]):
+                if int(t[11:13]) not in SND_HOURS:
+                    continue
+                row = snd.setdefault(t, {})
+                for l in SND_LEVELS:
+                    vals = (h.get(f"temperature_{l}hPa", [None] * (k + 1))[k], h.get(f"dew_point_{l}hPa", [None] * (k + 1))[k],
+                            h.get(f"geopotential_height_{l}hPa", [None] * (k + 1))[k])
+                    if None in vals:
+                        continue
+                    row.setdefault(l, []).append(vals)
+        clean = {}
+        for t, row in snd.items():
+            lv = [l for l in SND_LEVELS if l in row]
+            if len(lv) < 4:
+                continue
+            clean[t] = [[l, round(sum(v[0] for v in row[l]) / len(row[l]), 1), round(sum(v[1] for v in row[l]) / len(row[l]), 1),
+                         round(sum(v[2] for v in row[l]) / len(row[l]))] for l in lv]
+        out[i] = clean
+    return out
+
+
+# ---------------------------------------------------------------------------------------------
+# AusRASP (ausrasp.com): WRF soaring forecasts run by volunteers for the paragliding and hang gliding
+# associations (QSA, NSWHPA). Gridded hourly products are read at each thermal site. To keep the load
+# on their server small we only download when a new model run is published (checked with one small
+# file per region), only for thermal sites, four hours a day, and reuse the last values otherwise.
+RASP_BASE = "https://ausrasp.com"
+RASP_REGIONS = {"SEQ": "qld", "NSWNORTH": "nsw", "NSWSOUTH": "nsw"}
+RASP_HOURS = ["0900", "1100", "1300", "1500"]
+RASP_PARAMS = {  # key -> list of stems to try in order (first that exists is used)
+    "w": ["wstar_cms", "wstar"],          # thermal updraft velocity
+    "pg": ["hglider_pg", "hglider"],       # thermalling height (m above sea level)
+    "cb": ["zsfclclmask"],                 # cumulus cloudbase where cu forms (m ASL; SEQ only)
+    "cape": ["cape"],
+    "st": ["stars"],                       # AusRASP star rating (0-5)
+}
+RASP_METEOGRAMS = {"tamborine": "Canungra", "beechmont": "Canungra", "hinchies": "Canungra", "widgee": "Widgee",
+                   "buchys": "Buchys", "towers": "Buchys", "mamacreek": "MaMa", "killarney": "Killarney",
+                   "wilsons": "Wilsons", "borah": "Manilla", "lakegeorge": "Collector", "blackheath": "Blackheath",
+                   "stanwell": "Stanwell"}
+UA = "SkyWindow/1.0 (+https://github.com/MDM74/sky-window)"
+
+
+def get_text(url, tries=2):
+    err = None
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=60, context=CTX) as r:
+                return r.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            err = e
+        except Exception as e:  # noqa
+            err = e
+        time.sleep(2 + 3 * i)
+    raise RuntimeError(f"fetch failed: {url} {err}")
+
+
+def rasp_parse(text):
+    """Parse a RASP .data grid: header lines then rows, south row first (checked against land/sea)."""
+    t = text.split("\n")
+    if t and t[0].startswith("---"):
+        t = t[1:]
+    m = re.search(r"Indexs=\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+Proj=\s*lambert\s+([\d.]+)\s+([\d.]+)\s+([-\d.]+)\s+([-\d.]+)"
+                  r"\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)", t[1])
+    i1, i2, j1, j2 = map(int, m.groups()[:4])
+    dx, dy, t1, t2, slon, clat, clon = map(float, m.groups()[4:])
+    mult = float(re.search(r"Mult=\s*([-\d.]+)", t[2]).group(1))
+    day = re.search(r"Day=\s*(\d+)\s+(\d+)\s+(\d+)", t[2]).groups()
+    run = re.search(r"\[(\d+)hrFcst@(\d+)z\]", t[0])
+    rows = [[float(v) for v in l.split()] for l in t[3:] if l.strip()]
+    return dict(nx=i2 - i1 + 1, ny=j2 - j1 + 1, dx=dx, dy=dy, t1=t1, t2=t2, slon=slon, clat=clat, clon=clon,
+                mult=mult, rows=rows, date="%04d-%02d-%02d" % tuple(map(int, day)),
+                run=(run.group(0) if run else ""))
+
+
+def rasp_value(g, lat, lon):
+    """Nearest grid value at lat/lon (Lambert conformal, grid centred on clat/clon)."""
+    R = 6370000.0
+    p1, p2 = math.radians(g["t1"]), math.radians(g["t2"])
+    n = math.sin(p1) if abs(g["t1"] - g["t2"]) < 1e-6 else \
+        math.log(math.cos(p1) / math.cos(p2)) / math.log(math.tan(math.pi / 4 + p2 / 2) / math.tan(math.pi / 4 + p1 / 2))
+    F = math.cos(p1) * math.tan(math.pi / 4 + p1 / 2) ** n / n
+    rho = lambda la: R * F / math.tan(math.pi / 4 + math.radians(la) / 2) ** n
+    th = lambda lo: n * math.radians(lo - g["slon"])
+    X = lambda la, lo: rho(la) * math.sin(th(lo))
+    Y = lambda la, lo: -rho(la) * math.cos(th(lo))
+    x, y = X(lat, lon) - X(g["clat"], g["clon"]), Y(lat, lon) - Y(g["clat"], g["clon"])
+    i = round((g["nx"] - 1) / 2 + x / g["dx"])
+    j = round((g["ny"] - 1) / 2 + y / g["dy"])
+    if not (0 <= i < g["nx"] and 0 <= j < g["ny"]):
+        return None
+    v = g["rows"][j][i]
+    return v / g["mult"] if g["mult"] not in (0, 1) else v
+
+
+def rasp_region_for(s):
+    """Which AusRASP region covers a site (the one where the site sits furthest from the edge)."""
+    b = {"SEQ": (-28.96, 149.67, -25.33, 153.80), "NSWNORTH": (-33.62, 147.35, -28.45, 153.52),
+         "NSWSOUTH": (-37.31, 145.26, -31.73, 152.04)}
+    best, margin = None, 0.15
+    for r, (so, we, no, ea) in b.items():
+        if RASP_REGIONS[r] != s.get("state", "qld"):
+            continue
+        m = min(s["lat"] - so, no - s["lat"], s["lon"] - we, ea - s["lon"])
+        if m > margin:
+            best, margin = r, m
+    return best
+
+
+def fetch_rasp(previous):
+    """{site id: {"region", "run", "met", "h": {"YYYY-MM-DDTHH:00": {w, pg, cb, cape, st}}}}"""
+    prev_sites = {s["id"]: s.get("rasp") for s in (previous or {}).get("sites", []) if s.get("rasp")}
+    out = {}
+    for region in RASP_REGIONS:
+        sites = [s for s in SITES if s["mode"] != "ridge" and rasp_region_for(s) == region]
+        if not sites:
+            continue
+        try:
+            probe = get_text(f"{RASP_BASE}/{region}/OUT+0/FCST/stars.curr.1300lst.d2.data")
+            run = (rasp_parse(probe)["date"] + " " + rasp_parse(probe)["run"]) if probe else None
+        except Exception as e:
+            print("ausrasp unavailable", region, e, file=sys.stderr)
+            run = None
+        reuse = run and all(prev_sites.get(s["id"], {}).get("run") == run for s in sites)
+        if reuse or not run:
+            for s in sites:  # keep the last good values (the page ignores dates that have passed)
+                if prev_sites.get(s["id"]):
+                    out[s["id"]] = prev_sites[s["id"]]
+            if not run:
+                continue
+            if reuse:
+                print("ausrasp", region, "unchanged, reusing", run)
+                continue
+        vals = {s["id"]: {} for s in sites}
+        missing = set()  # stems this region does not publish (404 once -> not asked again)
+        for day in range(DAYS):
+            for hr in RASP_HOURS:
+                for key, stems in RASP_PARAMS.items():
+                    g = None
+                    for stem in [x for x in stems if x not in missing]:
+                        try:
+                            txt = get_text(f"{RASP_BASE}/{region}/OUT+{day}/FCST/{stem}.curr.{hr}lst.d2.data")
+                        except Exception as e:
+                            print("ausrasp fetch failed", region, day, hr, stem, e, file=sys.stderr)
+                            txt = None
+                        if txt is None and day == 0:
+                            missing.add(stem)
+                        if txt:
+                            try:
+                                g = rasp_parse(txt)
+                                break
+                            except Exception as e:
+                                print("ausrasp parse failed", stem, e, file=sys.stderr)
+                    if not g:
+                        continue
+                    t = f"{g['date']}T{hr[:2]}:00"
+                    for s in sites:
+                        v = rasp_value(g, s["lat"], s["lon"])
+                        if v is None:
+                            continue
+                        if key == "w" and stem == "wstar_cms":
+                            v = v / 100.0  # wstar_cms is in cm/s
+                        vals[s["id"]].setdefault(t, {})[key] = round(v, 2) if key in ("w", "st") else round(v)
+                time.sleep(0.2)  # be gentle with a volunteer-run server
+        for s in sites:
+            if vals[s["id"]]:
+                out[s["id"]] = dict(region=region, run=run, met=RASP_METEOGRAMS.get(s["id"]), h=vals[s["id"]])
+        print("ausrasp", region, "updated", run, sum(len(v) for v in vals.values()), "site-hours")
+    return out
+
+
 def obs_age_h(rows, tz):
     """Hours since a station's latest reading (rows carry local station time)."""
     if not rows or not rows[0].get("t"):
@@ -459,13 +664,21 @@ def quality_check(data):
     return fatal, warn
 
 
-def build():
+def build(previous=None):
     obs = fetch_obs()
+    try:
+        rasp = fetch_rasp(previous)
+    except Exception as e:
+        print("ausrasp failed", e, file=sys.stderr)
+        rasp = {}
     sites_out, ok_models = [], set()
     for state, (tz, _, obs_page) in STATES.items():
         group = [s for s in SITES if s.get("state", "qld") == state]
         if group:
             sites_out += build_state(state, tz, obs_page, group, obs, ok_models)
+    for s in sites_out:
+        if s["id"] in rasp:
+            s["rasp"] = rasp[s["id"]]
     return dict(generated=datetime.now(AEST).isoformat(timespec="minutes"),
                 models=[dict(key=k, id=m, label=l, ok=k in ok_models) for m, k, l in MODELS],
                 states=[dict(id=k, tz=v[0]) for k, v in STATES.items()],
@@ -476,6 +689,7 @@ def build_state(state, tz, obs_page, sites, obs, ok_models):
     models = fetch_models(sites, tz)
     lidx, levels = fetch_levels(sites, tz)
     tides = fetch_tides(sites, tz)
+    snd = fetch_soundings(sites, tz)
     keys = [k for _, k, _ in MODELS if k in models]
     ok_models.update(keys)
     if not keys:
@@ -551,7 +765,8 @@ def build_state(state, tz, obs_page, sites, obs, ok_models):
                  club=s["club"], url=s["url"], cta=s.get("cta"), note=s.get("note"), holfuy=s.get("holfuy"), live=s.get("live"),
                  state=state, tz=tz, radar=s.get("radar"),
                  bom=pick_station(s, obs_page, obs),
-                 tide=tides.get(s["id"]), tide_note=s.get("tide_note"), t=times_out, c=cons, m=mod)
+                 tide=tides.get(s["id"]), tide_note=s.get("tide_note"), t=times_out, c=cons, m=mod,
+                 snd=snd.get(idx))
         sites_out.append(o)
     return sites_out
 
@@ -567,7 +782,11 @@ if __name__ == "__main__":
                 sys.exit(0)
         except Exception as e:
             print("could not read existing forecast, refreshing:", e)
-    data = build()
+    try:
+        previous = json.load(open(out))
+    except Exception:
+        previous = None
+    data = build(previous)
     fatal, warn = quality_check(data)
     data["qa"] = dict(warnings=warn)
     for w in warn:

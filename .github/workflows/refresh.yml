@@ -16,12 +16,12 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 200
+    timeout-minutes: 215
     steps:
       - uses: actions/checkout@v5
       - name: Fetch forecasts
         id: fetch
-        timeout-minutes: 15
+        timeout-minutes: 25
         env:
           SKYWINDOW_FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
         run: python3 refresh.py forecast.json

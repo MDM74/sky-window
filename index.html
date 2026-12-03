@@ -153,6 +153,24 @@ svg.map{width:100%;height:auto;display:block;margin-inline:auto;border-radius:8p
 .states button:hover b{color:var(--accent)}
 .safety{margin:0;font-size:.84rem;line-height:1.4;background:var(--risk-bg);color:var(--ink);border-left:4px solid var(--risk);border-radius:6px;padding:8px 12px;max-width:none}
 .site-rule{font-size:.84rem;background:var(--maybe-bg);border-radius:6px;padding:7px 10px}
+.sounding{gap:8px}
+.skewt{width:100%;max-width:440px;height:auto;display:block}
+.skewt .sk-iso{stroke:var(--line);stroke-width:.6;fill:none}
+.skewt .sk-dry{stroke:var(--maybe);stroke-width:.6;fill:none;opacity:.45;stroke-dasharray:3 3}
+.skewt .sk-t{stroke:var(--risk);stroke-width:2.2;fill:none}
+.skewt .sk-td{stroke:var(--accent);stroke-width:2.2;fill:none}
+.skewt .sk-par{stroke:var(--ink);stroke-width:1.4;fill:none;stroke-dasharray:5 3}
+.skewt .sk-frame{fill:none;stroke:var(--muted);stroke-width:.8}
+.skewt .sk-ax{fill:var(--muted);font:500 9px var(--f-data)}
+.skewt .sk-lab{fill:var(--ink);font:600 8.5px var(--f-body)}
+.skewt line{stroke-width:1;stroke-dasharray:2 2}
+.skewt .sk-m-launch{stroke:var(--muted)} .skewt .sk-m-cb{stroke:var(--accent)} .skewt .sk-m-top{stroke:var(--go);stroke-width:1.6;stroke-dasharray:none}
+.skewt .sk-m-rasp{stroke:var(--maybe)} .skewt .sk-m-cta{stroke:var(--risk)}
+.snd-hours{display:flex;flex-wrap:wrap;gap:4px}
+.snd-btn{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:2px 9px;font:500 .75rem var(--f-data);cursor:pointer}
+.snd-btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.leg{display:inline-flex;flex-wrap:wrap;gap:0 4px} .leg>span{white-space:nowrap} .leg i{display:inline-block;width:14px;height:0;border-top:2px solid;vertical-align:middle;margin:0 3px 0 8px}
+.leg .lt{border-color:var(--risk)} .leg .ld{border-color:var(--accent)} .leg .lp{border-top:2px dashed var(--ink)}
 .wk-none{font-size:.85rem;color:var(--muted);padding:8px 0}
 .map .land{fill:var(--landfill);stroke:var(--coast);stroke-width:.7}
 .map .border{fill:none;stroke:var(--muted);stroke-width:.8;stroke-dasharray:4 3;opacity:.7}
@@ -258,6 +276,8 @@ svg.map{width:100%;height:auto;display:block;margin-inline:auto;border-radius:8p
   <details class="howto">
     <summary>How the scores work</summary>
     <p><b>Coastal and ridge soaring</b> scores wind direction against each launch's flyable arc, wind strength against the site's soaring range, gust spread, rain and storm risk.</p>
+    <p><b>AusRASP:</b> for inland thermal sites the dashboard also reads AusRASP (ausrasp.com), a soaring forecast run for the paragliding and hang gliding associations at 2–6 km resolution. Its thermal strength and paraglider thermalling height are averaged with the global models' estimates, its CAPE counts towards storm risk, and its star rating is shown. "Thermal forecasts disagree" means the two differ by more than 1.2 m/s.</p>
+    <p><b>Skew-T sounding:</b> each inland site shows the forecast temperature (red) and dew point (blue) with height, and the path of a rising thermal (dashed): dry until cloudbase, then moist. Thermals stop where the dashed line meets the red line. A wide gap between red and blue means dry air and a high cloudbase. Storm potential combines CAPE (energy available to storms: under 300 J/kg low, over 1,000 significant) and the lifted index (negative means unstable, −4 or lower strongly unstable).</p>
     <p><b>Thermal strength</b> is estimated the way soaring forecasts such as RASP and SkySight do: from the sun's heating, how deep the convective layer is, and how dry the ground air is (dry air means more of the sun's energy goes into heating the air rather than evaporating moisture, so stronger thermals). Around 1.2 m/s is workable, 1.8 good and 2.5+ strong. Paragliders sink at about 1 m/s, so climbs are roughly thermal strength minus 1.</p>
     <p><b>Cloud and moisture:</b> a "Cumulus" day means thermals are forecast to reach the condensation level (cloudbase), so cu mark the lift; a "Blue" day means they top out in dry air below it. Sunshine is reduced by low, mid and high cloud (high cloud counts least). Humid air near cloudbase (80%+ at about 1,500 m) flags cu that may spread out; humid air higher up (60%+ at about 3,000 m) with some instability flags overdevelopment. Both trim the thermal score. Dry air aloft keeps cu from growing into showers.</p>
     <p><b>Thermal and XC</b> scores (09:00–17:00) use thermal strength, usable lift height (lower of the boundary layer top and estimated cloudbase), sunshine, wind at about 1,500 m, launch wind, and storm risk from CAPE and rain chance. "Top of lift" is shown in feet above sea level, capped where the site has a CTA ceiling.</p>
@@ -268,7 +288,7 @@ svg.map{width:100%;height:auto;display:block;margin-inline:auto;border-radius:8p
   </details>
 
   <footer>
-    Forecast data: ECMWF, NOAA GFS, DWD ICON and UK Met Office models via Open-Meteo (CC BY 4.0); tides via Open-Meteo Marine; station observations © Bureau of Meteorology. Site details from the SAFA National Site Guide and club pages. This is a planning aid only: confirm conditions on site, follow SAFA rules and club site protocols, and get a briefing from the duty pilot or safety officer.
+    Forecast data: ECMWF, NOAA GFS, DWD ICON and UK Met Office models via Open-Meteo (CC BY 4.0); tides via Open-Meteo Marine; soaring forecasts from AusRASP (ausrasp.com, supported by QSA and NSWHPA); station observations © Bureau of Meteorology. Site details from the SAFA National Site Guide and club pages. This is a planning aid only: confirm conditions on site, follow SAFA rules and club site protocols, and get a briefing from the duty pilot or safety officer.
   </footer>
 </div>
 
@@ -303,17 +323,33 @@ function speedF(ws,[mn,lo,hi,mx]){
 function gustF(ws,wg,mx){ if(wg==null||ws==null) return 1; const g=wg-ws; let f=g<=10?1:g<=18?1-(g-10)/16:.4; if(wg>mx+8) f*=.3; return f; }
 function rainF(pr,pp){ let f=1; if(pr>=.5) return 0; if(pr>=.2) f=.5; if(pp>=60) f*=.7; return f; }
 
+// AusRASP values for an hour: published at 09, 11, 13 and 15; in between we interpolate,
+// 16-17 use the 15:00 values, before 09 there are none.
+function raspAt(site,t){
+  const R=site.rasp; if(!R||!R.h) return null;
+  const day=t.slice(0,10), hr=+t.slice(11,13);
+  if(hr<9||hr>17) return null;
+  const at=x=>R.h[`${day}T${String(x).padStart(2,"0")}:00`];
+  if(at(hr)) return at(hr);
+  const lo=hr>15?15:hr-1, hi=hr>15?15:hr+1, a=at(lo), b=at(hi);
+  if(a&&b&&lo!==hi){ const o={}; for(const k of ["w","pg","cb","cape","st"]){ const x=a[k],y=b[k];
+      o[k]= x==null||y==null? (x??y) : k==="cb"&&(x===0||y===0)? 0 : (x+y)/2; } return o; }
+  return a||b||null;
+}
 function hourCalc(site,i){
   const c=k=>site.c[k][i];
+  const r=raspAt(site,site.t[i]);
   // hill launches: score the wind in the flying band above launch height; coastal sites use the 10 m wind
   const ws10=c("ws"),wd10=c("wd"),wg10=c("wg");
   const L = site.c.wsl && site.c.wsl[i]!=null && site.c.wdl[i]!=null;
   const ws = L? site.c.wsl[i] : ws10, wd = L? site.c.wdl[i] : wd10;
   const wg = L? (wg10!=null&&ws10!=null? ws+Math.max(0,wg10-ws10) : null) : wg10;
-  const pr=c("pr")??0,pp=c("pp")??0,cape=c("cape")??0;
+  const pr=c("pr")??0,pp=c("pp")??0,li=c("li");
+  // storm potential: the higher of the global models' CAPE and AusRASP's, plus the lifted index (negative = unstable)
+  const capeM=c("cape")??0, cape=Math.max(capeM, r&&r.cape!=null?r.cape:0);
   const t=c("t"),td=c("td"),blh=c("blh"),lcc=c("lcc")??0,sw=c("sw")??0,w850=c("w850");
   const hr=+site.t[i].slice(11,13);
-  const storm = cape>=1800 || (cape>=1000 && pp>=30);
+  const storm = cape>=1800 || (cape>=1000 && pp>=30) || (li!=null && li<=-4 && cape>=500 && pp>=20);
   const stormF = storm?.45:1;
   const flags=[];
   if(storm) flags.push("Storm risk");
@@ -323,20 +359,27 @@ function hourCalc(site,i){
     ridge=100*dirInfo.f*speedF(ws,site.wind)*gustF(ws,wg,site.wind[3])*rainF(pr,pp)*stormF;
   }
   // thermal
-  let thermal=0, top=null, usable=null, lapse=null, wstar=null;
+  let thermal=0, top=null, usable=null, lapse=null, wstar=null, wstarG=null;
   const cb = (t!=null&&td!=null)? Math.max(0,(t-td)*125):null;
   usable = blh!=null && cb!=null ? Math.min(blh,cb) : (blh??cb);
   // cloud & moisture: cumulus forms when thermals reach the condensation level; otherwise a blue day
   const mcc=c("mcc")??0, hcc=c("hcc")??0, rh850=c("rh850"), rh700=c("rh700");
   const shade = 100*(1-(1-lcc/100)*(1-.7*mcc/100)*(1-.35*hcc/100));
-  const cu = blh!=null && cb!=null && cb>150 ? blh >= cb-100 : null;
+  // cumulus: AusRASP's cumulus-cloudbase layer where available (0 = no cu); otherwise whether the
+  // global models' convective layer reaches the condensation level
+  const cu = r && r.cb!=null ? r.cb>0 : (blh!=null && cb!=null && cb>150 ? blh >= cb-100 : null);
+  const cuBase = r && r.cb ? r.cb : (cb!=null ? (site.elev??site.height??0)+cb : null);   // m above sea level
   const spread = !!cu && rh850!=null && rh850>=80;
   const overdev = !!cu && !storm && rh700!=null && rh700>=60 && cape>=500;
   const dryAloft = rh700!=null && rh700<35;
   const z7=c("z700"),z8=c("z850");
   if(c("t850")!=null&&c("t700")!=null&&z7&&z8) lapse=(c("t850")-c("t700"))/((z7-z8)/1000);
   const elev = site.height ?? site.elev ?? 0;
-  if(usable!=null) top=(elev+usable)*3.281;
+  // AusRASP thermalling height (m above sea level, already allows for a paraglider's sink rate) is
+  // averaged with the global models' estimate when available
+  if(r && r.pg!=null && usable!=null) usable = ((elev+usable) + r.pg)/2 - elev;
+  else if(r && r.pg!=null) usable = r.pg - elev;
+  if(usable!=null) top=(elev+Math.max(0,usable))*3.281;
   if(site.mode!=="ridge" && hr>=9 && hr<=17){
     const d=dirFactor(site,wd,ws,true);
     const [mn,lo,hi,mx]=site.wind;
@@ -348,7 +391,9 @@ function hourCalc(site,i){
     // (The 850-700 hPa lapse rate sits mostly above the boundary layer, so it is shown but not used here.)
     const dryness = t!=null&&td!=null ? clamp(((t-td)-5)/15,0,1) : .5;
     const H = sw*(1-shade/100*.3)*(.25+.2*dryness);          // sensible heat flux, W/m²
-    wstar = blh!=null&&t!=null&&H>0 ? Math.cbrt(9.81/(t+273.15)*(H/1206)*blh) : null;
+    wstarG = blh!=null&&t!=null&&H>0 ? Math.cbrt(9.81/(t+273.15)*(H/1206)*blh) : null;
+    // blend with AusRASP's thermal strength (a soaring-specific model) when it is available
+    wstar = r && r.w!=null ? (wstarG!=null ? (wstarG + r.w)/2 : r.w) : wstarG;
     const tF = wstar==null?.4:clamp((wstar-1.0)/1.6,0,1);   // ~2.6 m/s or more counts as full strength
     // shade from all cloud layers: high cloud is thinner, so it counts for less
     const sF = 1-.6*clamp((shade-50)/50,0,1);
@@ -358,6 +403,7 @@ function hourCalc(site,i){
     if(spread) flags.push("Cu may spread out");
     if(overdev) flags.push("Overdevelopment risk");
     if(shade>=70 && lcc<50) flags.push("High/mid cloud shading");
+    if(r && r.w!=null && wstarG!=null && Math.abs(r.w-wstarG)>1.2) flags.push("Thermal forecasts disagree");
     if(thermal>ridge) dirInfo=d;
     if(w850!=null && w850>35) flags.push("Strong wind aloft");
   }
@@ -376,7 +422,7 @@ function hourCalc(site,i){
     const sf= kind==="thermal" ? (mws<=site.wind[3]?1:0) : speedF(mws,site.wind);
     if(df*sf*(kind==="thermal"?1:gustF(mws,mwg,site.wind[3]))*rainF(mpr,0) >= .55) agree++;
   }
-  return {i,hr,score,kind,ridge,thermal,ws,wd,wg,ws10,wd10,atLaunch:L,pr,pp,cape,top,usable,lapse,w850,d850:c("d850"),wstar,lcc,mcc,hcc,shade,cu,cb,rh850,rh700,dryAloft,spread,overdev,flags,dir:dirInfo,agree,n,storm};
+  return {i,hr,score,kind,ridge,thermal,ws,wd,wg,ws10,wd10,atLaunch:L,pr,pp,cape,top,usable,lapse,w850,d850:c("d850"),cuBase,wstar,wstarG,li,capeM,rasp:r,lcc,mcc,hcc,shade,cu,cb,rh850,rh700,dryAloft,spread,overdev,flags,dir:dirInfo,agree,n,storm};
 }
 
 function dayCalc(site,date){
@@ -463,7 +509,7 @@ function keyline(s,dc){
   const p=dc.peak; const parts=[];
   if(dc.verdict!=="no") parts.push(`<span><b>${String(dc.start).padStart(2,"0")}:00–${String(dc.end).padStart(2,"0")}:00</b></span>`);
   parts.push(`<span class="mono">${arrow(p.wd)} ${comp(p.wd)} ${W(p.ws)}${p.wg!=null?` gusts ${W(p.wg)}`:""} ${WU()}</span>`);
-  if(p.kind==="thermal"||s.mode==="thermal"){ parts.push(`<span>Lift to <b class="mono">${p.top?topText(s,p.top):"–"}</b></span>`); if(p.wstar!=null) parts.push(`<span>Thermals <b class="mono">${TH(p.wstar)}</b></span>`); if(p.cu!=null) parts.push(`<span>${p.cu?"Cumulus":"Blue"}</span>`); }
+  if(p.kind==="thermal"||s.mode==="thermal"){ parts.push(`<span>Lift to <b class="mono">${p.top?topText(s,p.top):"–"}</b></span>`); if(p.wstar!=null) parts.push(`<span>Thermals <b class="mono">${TH(p.wstar)}</b></span>`); if(p.rasp&&p.rasp.st!=null) parts.push(`<span>AusRASP ★${fmt(p.rasp.st,1)}</span>`); if(p.cu!=null) parts.push(`<span>${p.cu?"Cumulus":"Blue"}</span>`); }
   if(p.dir.label && s.dirs.length>1) parts.push(`<span>${esc(p.dir.label)}</span>`);
   for(const f of dc.flags) parts.push(`<span class="flag">${esc(f)}</span>`);
   return parts.join("");
@@ -506,8 +552,8 @@ function nowcast(s,o){
 function skyText(s,dc){
   const p=dc.peak; const win=dc.win.filter(h=>h.hr>=9&&h.hr<=17); const hs=win.length?win:[p];
   const cuH=hs.filter(h=>h.cu).length, blueH=hs.filter(h=>h.cu===false).length;
-  const base=hs.filter(h=>h.cu).map(h=>h.cb); const mb=base.length?base.reduce((a,b)=>a+b,0)/base.length:null;
-  let t = cuH>=blueH && cuH>0 ? `<b>Cumulus day</b>: thermals should be marked by cu, base around ${Hft(((s.height??s.elev??0)+mb)*3.281)}.` : blueH>0 ? `<b>Blue day</b>: thermals top out below cloudbase, so there will be few cu to mark them.` : "";
+  const base=hs.filter(h=>h.cu&&h.cuBase!=null).map(h=>h.cuBase); const mb=base.length?base.reduce((a,b)=>a+b,0)/base.length:null;
+  let t = cuH>=blueH && cuH>0 ? `<b>Cumulus day</b>: thermals should be marked by cu, base around ${Hft(mb*3.281)}.` : blueH>0 ? `<b>Blue day</b>: thermals top out below cloudbase, so there will be few cu to mark them.` : "";
   const later=dc.hrs.filter(h=>h.hr>=13&&h.hr<=17);
   if(later.some(h=>h.spread)) t+=` Moist air near cloudbase, so cu may spread out and shade the ground in the afternoon.`;
   if(later.some(h=>h.overdev)) t+=` <span class="flag">Moist air aloft with some instability: watch for overdevelopment.</span>`;
@@ -515,11 +561,100 @@ function skyText(s,dc){
   if(hs.some(h=>h.shade>=70&&h.lcc<50)) t+=` Mid or high cloud may cut the sun and weaken thermals.`;
   return t;
 }
+
+// ---------- Skew-T sounding ----------
+// Model temperature and dew point by height. A thermal rises from the ground along a dry adiabat,
+// then (once it reaches cloudbase) along a moist adiabat. Thermals stop where that path meets the air temperature.
+const Rd=287.05, Cp=1004.6, Lv=2.5e6, EPS=0.622, Gg=9.81;
+const es=Tc=>6.112*Math.exp(17.67*Tc/(Tc+243.5));
+function moistLapse(Tk,p){ const e=es(Tk-273.15), rv=EPS*e/(p-e);
+  return Gg*(1+Lv*rv/(Rd*Tk))/(Cp+Lv*Lv*rv*EPS/(Rd*Tk*Tk)); }   // K per metre
+function soundingAt(s,t){
+  const rows=s.snd&&s.snd[t]; if(!rows||rows.length<4) return null;
+  const i=s.t.indexOf(t); if(i<0) return null;
+  const T0=s.c.t[i], D0=s.c.td[i], zs=s.elev??s.height??0; if(T0==null||D0==null) return null;
+  const lv=rows.map(r=>({p:r[0],T:r[1],D:Math.min(r[2],r[1]),z:r[3]})).sort((a,b)=>b.p-a.p);
+  // surface pressure from the height profile (log-pressure is close to linear in height)
+  let ps=null;
+  for(let k=0;k<lv.length-1;k++){ const a=lv[k],b=lv[k+1];
+    if(zs>=a.z&&zs<=b.z){ const f=(zs-a.z)/(b.z-a.z); ps=Math.exp(Math.log(a.p)+f*(Math.log(b.p)-Math.log(a.p))); break; } }
+  if(ps==null) ps = zs<lv[0].z ? lv[0].p*Math.exp((lv[0].z-zs)/8000) : null;
+  if(ps==null) return null;
+  const env=[{p:ps,T:T0,D:Math.min(D0,T0),z:zs},...lv.filter(x=>x.p<ps-5)];
+  // rising thermal: dry adiabat to cloudbase (LCL, Bolton), then moist adiabat
+  const Tk=T0+273.15, Dk=Math.min(D0,T0)+273.15;
+  const Tl=1/(1/(Dk-56)+Math.log(Tk/Dk)/800)+56, pl=ps*Math.pow(Tl/Tk,1/0.2857);
+  const zl=zs+(Tk-Tl)/0.0098;
+  const parcel=[]; let p=ps, T=Tk, z=zs;
+  while(p>500){ parcel.push({p,T:T-273.15,z});
+    const dp=5, Tm=T, rho=p*100/(Rd*Tm), dz=dp*100/(rho*Gg);
+    if(p>pl){ T=Tk*Math.pow((p-dp)/ps,0.2857); } else { T=T-moistLapse(T,p)*dz; }
+    p-=dp; z+=dz; }
+  const envT=pp=>{ for(let k=0;k<env.length-1;k++){ const a=env[k],b=env[k+1]; if(pp<=a.p&&pp>=b.p){ const f=Math.log(a.p/pp)/Math.log(a.p/b.p); return {T:a.T+f*(b.T-a.T),z:a.z+f*(b.z-a.z)}; } } return null; };
+  // thermal top: first level where the thermal is no longer warmer than the air (allow 0.5 °C for the start)
+  let topP=null, topZ=null;
+  for(const q of parcel){ const e=envT(q.p); if(!e) continue; if(q.p<ps-10 && q.T<e.T-0.5){ topP=q.p; topZ=e.z; break; } }
+  return {ps,zs,env,parcel,pl,zl,topP,topZ,cu: topP==null||topP<pl};
+}
+function zToP(snd,z){ const e=snd.env; for(let k=0;k<e.length-1;k++){ const a=e[k],b=e[k+1]; if(z>=a.z&&z<=b.z){ const f=(z-a.z)/(b.z-a.z); return Math.exp(Math.log(a.p)+f*Math.log(b.p/a.p)); } } return null; }
+function skewTSVG(s,t,h){
+  const snd=soundingAt(s,t); if(!snd) return `<p class="note">No sounding for this hour.</p>`;
+  const W0=360,H0=300,L=40,Rm=96,Tp=10,B=26, pw=W0-L-Rm, ph=H0-Tp-B;
+  const pTop=500, pBot=Math.min(1000,Math.ceil(snd.ps/25)*25);
+  const Y=p=>Tp+ph*(1-Math.log(pBot/p)/Math.log(pBot/pTop));   // ground at the bottom, 500 hPa at the top
+  const tMin=-30, tMax=40, X=(T,p)=>L+(T-tMin)/(tMax-tMin)*pw+(Tp+ph-Y(p))*0.45;
+  const path=pts=>pts.filter(q=>q.p<=pBot&&q.p>=pTop).map((q,k)=>`${k?"L":"M"}${X(q.T,q.p).toFixed(1)},${Y(q.p).toFixed(1)}`).join("");
+  let g=`<defs><clipPath id="clip-${s.id}"><rect x="${L}" y="${Tp}" width="${pw}" height="${ph}"/></clipPath></defs>`;
+  g+=`<g clip-path="url(#clip-${s.id})">`;
+  for(let T=-60;T<=40;T+=10) g+=`<path class="sk-iso" d="M${X(T,pBot).toFixed(1)},${Y(pBot).toFixed(1)}L${X(T,pTop).toFixed(1)},${Y(pTop).toFixed(1)}"/>`;
+  for(let th=270;th<=350;th+=10){ const pts=[]; for(let p=pBot;p>=pTop;p-=25) pts.push({p,T:th*Math.pow(p/1000,0.2857)-273.15}); g+=`<path class="sk-dry" d="${path(pts)}"/>`; }
+  g+=`<path class="sk-par" d="${path(snd.parcel)}"/>`;
+  g+=`<path class="sk-td" d="${path(snd.env.map(e=>({p:e.p,T:e.D})))}"/>`;
+  g+=`<path class="sk-t" d="${path(snd.env)}"/>`;
+  g+=`</g><rect class="sk-frame" x="${L}" y="${Tp}" width="${pw}" height="${ph}"/>`;
+  for(const p of [1000,925,850,700,600,500]) if(p<=pBot&&p>=pTop){ const e=snd.env.find(x=>Math.abs(x.p-p)<1);
+    g+=`<text class="sk-ax" x="${L-4}" y="${(Y(p)+3).toFixed(1)}" text-anchor="end">${p}</text>`; }
+  g+=`<text class="sk-ax" x="${L-4}" y="${H0-8}" text-anchor="end">hPa</text>`;
+  for(let T=-20;T<=40;T+=10) g+=`<text class="sk-ax" x="${X(T,pBot).toFixed(1)}" y="${H0-10}" text-anchor="middle">${T}°</text>`;
+  // height markers on the right
+  const marks=[];
+  if(s.height!=null) marks.push(["Launch",s.height,"sk-m-launch"]);
+  if(snd.cu && snd.zl) marks.push(["Base",snd.zl,"sk-m-cb"]);
+  if(snd.topZ) marks.push(["Top",snd.topZ,"sk-m-top"]);
+  if(h&&h.rasp&&h.rasp.pg) marks.push(["AusRASP",h.rasp.pg,"sk-m-rasp"]);
+  if(s.cta) marks.push(["CTA",s.cta/3.281,"sk-m-cta"]);
+  let lastY=-99;
+  marks.map(m=>({m,p:zToP(snd,m[1])})).filter(o=>o.p&&o.p<=pBot&&o.p>=pTop).sort((a,b)=>a.p-b.p).forEach(({m,p})=>{
+    const y=Y(p); let ty=Math.max(y+3,lastY+11); lastY=ty;
+    g+=`<line class="${m[2]}" x1="${L}" x2="${L+pw}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+    g+=`<text class="sk-lab" x="${L+pw+4}" y="${ty.toFixed(1)}">${m[0]} ${Hft(m[1]*3.281)}</text>`; });
+  const txt = snd.topZ ? (snd.cu ? `Thermals reach cloudbase at about ${Hft(snd.zl*3.281)}: cumulus marks the lift.` : `Thermals top out at about ${Hft(snd.topZ*3.281)}, below cloudbase (${Hft(snd.zl*3.281)}): a blue day.`) : `Air is unstable all the way up: deep convection possible.`;
+  return `<svg class="skewt" viewBox="0 0 ${W0} ${H0}" role="img" aria-label="Skew-T sounding for ${esc(s.name)}">${g}</svg>
+    <p class="note">${txt} <span class="leg"><span><i class="lt"></i>air temperature</span> <span><i class="ld"></i>dew point</span> <span><i class="lp"></i>rising thermal</span></span></p>`;
+}
+function soundingBox(s,dc){
+  if(s.mode==="ridge"||!s.snd) return "";
+  const hrs=dc.hrs.filter(h=>h.hr>=9&&h.hr<=17&&s.snd[s.t[h.i]]);
+  if(!hrs.length) return "";
+  const pick=(S.sndHour&&S.sndHour[s.id]&&hrs.find(h=>h.hr===S.sndHour[s.id]))||hrs.reduce((a,b)=>b.score>a.score?b:a,hrs[0]);
+  return `<div class="box sounding" data-site="${s.id}"><h4>Sounding (skew-T) · ${String(pick.hr).padStart(2,"0")}:00</h4>
+    <div class="snd-hours">${hrs.filter(h=>h.hr%2===1||h.hr===pick.hr).map(h=>`<button type="button" class="snd-btn" data-site="${s.id}" data-hr="${h.hr}" aria-pressed="${h.hr===pick.hr}">${String(h.hr).padStart(2,"0")}</button>`).join("")}</div>
+    ${skewTSVG(s,s.t[pick.i],pick)}
+    <span class="note">Storm potential: <b>${stormText(pick)}</b> (CAPE ${fmt(pick.cape)} J/kg${pick.li!=null?`, lifted index ${fmt(pick.li,1)}`:""}).</span></div>`;
+}
+function stormText(h){
+  if(h.storm) return "high";
+  if(h.cape>=1000||(h.li!=null&&h.li<=-2&&h.cape>=300)) return "moderate";
+  if(h.cape>=300) return "low to moderate";
+  return "low";
+}
+
 function detailHTML(s,dc){
   const mk=S.data.models.filter(m=>m.ok).map(m=>m.key);
   const mname={ec:"EC",gfs:"GFS",icon:"ICON",uk:"UK"};
   const winHrs=new Set(dc.verdict!=="no"?dc.win.map(h=>h.hr):[]);
   const thermalCols = s.mode!=="ridge";
+  const hasRasp = thermalCols && s.rasp && s.rasp.h;
   const band = s.band && s.c.wsl ? s.band : null;
   const coast = s.wl==="coast" && s.c.wsl;
   const twoWinds = band || coast;
@@ -533,10 +668,10 @@ function detailHTML(s,dc){
       <td>${arrow(h.wd)}${comp(h.wd)} ${W(h.ws)}${h.wg!=null?` gusts ${W(h.wg)}`:""} ${okTxt}</td>
       ${twoWinds?`<td class="models">${comp(h.wd10)} ${W(h.ws10)}</td>`:""}
       <td class="models">${models}</td>
-      ${thermalCols?`<td>${h.top?topText(s,h.top):"–"}</td><td>${h.hr>=9&&h.hr<=17?TH(h.wstar):"–"}</td><td>${h.cu==null?"–":h.cu?`Cu base ${Hft((((s.height??s.elev??0))+h.cb)*3.281)}`:"Blue"}${h.spread?` <span class="flag">spread</span>`:""}${h.overdev?` <span class="flag">OD</span>`:""}</td><td>${fmt(h.rh850)}% / ${fmt(h.rh700)}%</td><td>${fmt(h.lapse,1)}</td><td>${h.w850!=null?`${comp(h.d850)} ${W(h.w850)}`:"–"}</td>`:""}
-      <td>${fmt(h.lcc)} / ${fmt(h.mcc)} / ${fmt(h.hcc)}%</td><td>${h.pr>=.1?fmt(h.pr,1)+" mm":"–"} ${h.pp?`<span class="models">${fmt(h.pp)}%</span>`:""}</td><td>${h.cape>=300?`<span class="${h.storm?"flag":""}">${fmt(h.cape)}</span>`:fmt(h.cape)}</td></tr>`;
+      ${thermalCols?`<td>${h.top?topText(s,h.top):"–"}</td><td>${h.hr>=9&&h.hr<=17?TH(h.wstar):"–"}</td>${hasRasp?`<td class="models">${h.rasp?`${h.rasp.w!=null?TH(h.rasp.w):"–"} · ${h.rasp.pg!=null?Hft(h.rasp.pg*3.281):"–"}${h.rasp.st!=null?` · ★${fmt(h.rasp.st,1)}`:""}`:"–"}</td>`:""}<td>${h.cu==null?"–":h.cu?`Cu base ${Hft(h.cuBase*3.281)}`:"Blue"}${h.spread?` <span class="flag">spread</span>`:""}${h.overdev?` <span class="flag">OD</span>`:""}</td><td>${fmt(h.rh850)}% / ${fmt(h.rh700)}%</td><td>${h.w850!=null?`${comp(h.d850)} ${W(h.w850)}`:"–"}</td>`:""}
+      <td>${fmt(h.lcc)} / ${fmt(h.mcc)} / ${fmt(h.hcc)}%</td><td>${h.pr>=.1?fmt(h.pr,1)+" mm":"–"} ${h.pp?`<span class="models">${fmt(h.pp)}%</span>`:""}</td><td>${h.cape>=300?`<span class="${h.storm?"flag":""}">${fmt(h.cape)}</span>`:fmt(h.cape)}${h.li!=null?` <span class="models">/ ${fmt(h.li,1)}</span>`:""}</td></tr>`;
   }).join("");
-  const head=`<tr><th>Time</th><th>Score</th><th>${band?`Wind at launch +0–${Hm(band)} (${WU()})`:coast?`Wind at ~${Hm(80)} (${WU()})`:`Wind ${WU()}`}</th>${band?"<th>Ground wind</th>":coast?"<th>10 m model wind</th>":""}<th>Models (${mk.map(k=>mname[k]).join(" · ")})</th>${thermalCols?"<th>Top of lift</th><th>Thermals</th><th>Sky</th><th>Humidity 1.5 / 3 km</th><th>Lapse °C/km</th><th>850 hPa wind</th>":""}<th>Cloud low / mid / high</th><th>Rain</th><th>CAPE</th></tr>`;
+  const head=`<tr><th>Time</th><th>Score</th><th>${band?`Wind at launch +0–${Hm(band)} (${WU()})`:coast?`Wind at ~${Hm(80)} (${WU()})`:`Wind ${WU()}`}</th>${band?"<th>Ground wind</th>":coast?"<th>10 m model wind</th>":""}<th>Models (${mk.map(k=>mname[k]).join(" · ")})</th>${thermalCols?"<th>Top of lift</th><th>Thermals</th>"+(hasRasp?"<th>AusRASP thermals · height · stars</th>":"")+"<th>Sky</th><th>Humidity 1.5 / 3 km</th><th>850 hPa wind</th>":""}<th>Cloud low / mid / high</th><th>Rain</th><th>CAPE / lifted index</th></tr>`;
 
   // observations
   const ob=s.bom.obs||[];
@@ -555,7 +690,7 @@ function detailHTML(s,dc){
     const ex=s.tide.ext.filter(x=>x[0].startsWith(dc.date));
     tideHTML=`<div class="box"><h4>Tides ${esc(dayLabel(dc.date))}</h4><div class="mono">${ex.map(x=>`${x[1]==="H"?"High":"Low"} ${x[0].slice(11,16)} (${x[2]>0?"+":""}${x[2]} m)`).join("<br>")||"–"}</div>${s.tide_note?`<span class="note">${esc(s.tide_note)}</span>`:""}<span class="note">Modelled sea level; check official tide tables for exact times.</span></div>`;
   }
-  const xc = s.mode!=="ridge" && dc.peak.d850!=null ? `<div class="box"><h4>XC outlook</h4><div>${dc.peak.wstar!=null?`Thermals around <b>${TH(dc.peak.wstar)}</b> (${dc.peak.wstar>=2.5?"strong":dc.peak.wstar>=1.8?"good":dc.peak.wstar>=1.2?"workable":"weak"}). `:""}Top of lift around <b>${dc.peak.top?topText(s,dc.peak.top):"–"}</b>${dc.peak.usable!=null&&s.height!=null?`, roughly ${Hft(dc.peak.usable*3.281)} above launch`:""}${s.cta?` (CTA ${s.cta.toLocaleString()} ft)`:""}. Wind at about ${Hft(1500*3.281)} from the ${comp(dc.peak.d850)} at ${W(dc.peak.w850)} ${WU()}, so drift heads ${comp((dc.peak.d850+180)%360)}.</div><div>${skyText(s,dc)}</div><span class="note">Lapse rate above the boundary layer ${fmt(dc.peak.lapse,1)} °C/km (higher means less capping). Humidity at about ${Hft(1500*3.281)} ${fmt(dc.peak.rh850)}%, at about ${Hft(3000*3.281)} ${fmt(dc.peak.rh700)}%. CAPE ${fmt(dc.peak.cape)} J/kg.</span></div>`:"";
+  const xc = s.mode!=="ridge" && dc.peak.d850!=null ? `<div class="box"><h4>XC outlook</h4><div>${dc.peak.wstar!=null?`Thermals around <b>${TH(dc.peak.wstar)}</b> (${dc.peak.wstar>=2.5?"strong":dc.peak.wstar>=1.8?"good":dc.peak.wstar>=1.2?"workable":"weak"}). `:""}Top of lift around <b>${dc.peak.top?topText(s,dc.peak.top):"–"}</b>${dc.peak.usable!=null&&s.height!=null?`, roughly ${Hft(dc.peak.usable*3.281)} above launch`:""}${s.cta?` (CTA ${s.cta.toLocaleString()} ft)`:""}. Wind at about ${Hft(1500*3.281)} from the ${comp(dc.peak.d850)} at ${W(dc.peak.w850)} ${WU()}, so drift heads ${comp((dc.peak.d850+180)%360)}.</div><div>${skyText(s,dc)}</div>${dc.peak.rasp?`<div>AusRASP at ${String(dc.peak.hr).padStart(2,"0")}:00: thermals ${TH(dc.peak.rasp.w)}, thermalling height ${dc.peak.rasp.pg!=null?Hft(dc.peak.rasp.pg*3.281):"–"}${dc.peak.rasp.cb?`, cumulus base ${Hft(dc.peak.rasp.cb*3.281)}`:""}${dc.peak.rasp.st!=null?`, ${fmt(dc.peak.rasp.st,1)} of 5 stars`:""}.</div>`:""}<span class="note">Lapse rate above the boundary layer ${fmt(dc.peak.lapse,1)} °C/km (higher means less capping). Humidity at about ${Hft(1500*3.281)} ${fmt(dc.peak.rh850)}%, at about ${Hft(3000*3.281)} ${fmt(dc.peak.rh700)}%. Storm potential ${stormText(dc.peak)} (CAPE ${fmt(dc.peak.cape)} J/kg${dc.peak.li!=null?`, lifted index ${fmt(dc.peak.li,1)}`:""}).</span></div>`:"";
   const radar = s.radar || (stateOf(s)==="qld" ? (s.lat>-26.9 && s.lon>152.6 ? "IDR663" : s.lon<152.5 ? "IDR503" : "IDR663") : null);
   const links=[
     [s.url,"Site guide / club page"],
@@ -565,6 +700,8 @@ function detailHTML(s,dc){
     [radar?`https://www.bom.gov.au/products/${radar}.loop.shtml`:"https://www.bom.gov.au/weather-and-climate/rain-radar-and-weather-maps", "BOM radar loop"],
     [`https://www.windy.com/${s.lat}/${s.lon}?${s.lat},${s.lon},11`,"Windy"],
     s.wl==="coast"?["https://www.bom.gov.au/coastal-location/australia","BOM coasts and marine forecasts"]:null,
+    s.rasp&&s.rasp.region?[`https://ausrasp.com/${s.rasp.region}/new/`,"AusRASP soaring forecast"]:null,
+    s.rasp&&s.rasp.met?[`https://ausrasp.com/${s.rasp.region}/OUT+0/FCST/meteogram_${s.rasp.met}.webp`,`AusRASP meteogram (${s.rasp.met})`]:null,
     ["https://xcskies.com/","XC Skies soaring forecast"],
     ["https://skysight.io/","SkySight soaring forecast (subscribers)"],
     ["https://safa.asn.au/","SAFA rules and membership"],
@@ -580,6 +717,7 @@ function detailHTML(s,dc){
     <div class="table-scroll"><table class="hours"><thead>${head}</thead><tbody>${rows}</tbody></table></div>
     <div class="cols">
       ${xc}
+      ${soundingBox(s,dc)}
       <div class="box"><h4>Latest observation · ${esc(s.bom.name)}</h4>${obsHTML}</div>
       ${tideHTML}
       <div class="box"><h4>Check before you go</h4><div class="links">${links.map(([u,t])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("")}</div></div>
@@ -738,6 +876,13 @@ document.getElementById("wkDays").addEventListener("click",e=>{
 });
 
 function renderAll(){ renderGrid(); renderMap(); renderLadder(); }
+S.sndHour={};
+document.getElementById("ladder").addEventListener("click",e=>{
+  const b=e.target.closest(".snd-btn"); if(!b) return;
+  S.sndHour[b.dataset.site]=+b.dataset.hr;
+  const s=S.data.sites.find(x=>x.id===b.dataset.site), box=b.closest(".sounding");
+  if(s&&box){ const tmp=document.createElement("div"); tmp.innerHTML=soundingBox(s,dayCalc(s,S.day)); box.replaceWith(tmp.firstElementChild); }
+});
 function availableStates(){ return Object.keys(STATENAMES).filter(k=>S.data.sites.some(s=>stateOf(s)===k)); }
 function renderStates(){
   document.getElementById("states").innerHTML=availableStates().map(k=>{
