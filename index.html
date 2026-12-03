@@ -171,6 +171,30 @@ svg.map{width:100%;height:auto;display:block;margin-inline:auto;border-radius:8p
 .snd-btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .leg{display:inline-flex;flex-wrap:wrap;gap:0 4px} .leg>span{white-space:nowrap} .leg i{display:inline-block;width:14px;height:0;border-top:2px solid;vertical-align:middle;margin:0 3px 0 8px}
 .leg .lt{border-color:var(--risk)} .leg .ld{border-color:var(--accent)} .leg .lp{border-top:2px dashed var(--ink)}
+.routebox{gap:8px}
+.routemap{width:100%;height:auto;display:block;border-radius:6px;background:var(--sea)}
+.routemap .land{fill:var(--landfill);stroke:var(--coast);stroke-width:.5;vector-effect:non-scaling-stroke}
+.routemap .border{fill:none;stroke:var(--muted);stroke-dasharray:4 3;vector-effect:non-scaling-stroke;opacity:.7}
+.routemap .rt-sea{fill:var(--sea)}
+.routemap .rt-w{fill:var(--accent)}
+.routemap .rt-conv{fill:var(--ink);opacity:.55}
+.routemap .rt-air{fill:var(--risk);fill-opacity:.06;stroke:var(--risk);stroke-dasharray:4 3}
+.routemap .rt-airlab{fill:var(--risk);text-anchor:middle;font-family:var(--f-body);font-weight:700;opacity:.8}
+.routemap .rt-case{fill:none;stroke:var(--panel);stroke-linecap:round;stroke-linejoin:round}
+.routemap .rt-seg{stroke-linecap:round}
+.routemap .rt-seg.hi{stroke:var(--go)} .routemap .rt-seg.mid{stroke:var(--maybe)} .routemap .rt-seg.lo{stroke:var(--risk)}
+.routemap .rt-hr{fill:var(--panel);stroke:var(--ink);stroke-width:.6;vector-effect:non-scaling-stroke}
+.routemap .rt-hrlab,.routemap .rt-lab{fill:var(--ink);font-family:var(--f-data);font-weight:500;paint-order:stroke;stroke:var(--landfill);stroke-width:2.5px;stroke-linejoin:round}
+.routemap .rt-lab{font-family:var(--f-body);font-weight:700}
+.routemap .rt-start{fill:var(--ink);stroke:var(--panel);stroke-width:1;vector-effect:non-scaling-stroke}
+.routemap .rt-end{fill:var(--panel);stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.routemap .rt-town{fill:var(--muted)} .routemap .rt-townlab{fill:var(--muted);font-family:var(--f-body);font-weight:600;paint-order:stroke;stroke:var(--landfill);stroke-width:2px}
+.routemap .rt-wind{stroke:var(--ink);opacity:.7} .routemap .rt-windhead{fill:var(--ink);opacity:.7}
+.rt-legend i.sw{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.rt-legend i.sw.hi{background:var(--go)} .rt-legend i.sw.mid{background:var(--maybe)} .rt-legend i.sw.lo{background:var(--risk)}
+.rt-legend i.sq{display:inline-block;width:10px;height:10px;background:var(--accent);opacity:.45;margin-right:4px;vertical-align:-1px}
+.rt-legend i.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ink);opacity:.6;margin-right:4px;vertical-align:1px}
+.rt-legend i.ring{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px dashed var(--risk);margin-right:4px;vertical-align:-2px}
 .wk-none{font-size:.85rem;color:var(--muted);padding:8px 0}
 .map .land{fill:var(--landfill);stroke:var(--coast);stroke-width:.7}
 .map .border{fill:none;stroke:var(--muted);stroke-width:.8;stroke-dasharray:4 3;opacity:.7}
@@ -277,6 +301,7 @@ svg.map{width:100%;height:auto;display:block;margin-inline:auto;border-radius:8p
     <summary>How the scores work</summary>
     <p><b>Coastal and ridge soaring</b> scores wind direction against each launch's flyable arc, wind strength against the site's soaring range, gust spread, rain and storm risk.</p>
     <p><b>AusRASP:</b> for inland thermal sites the dashboard also reads AusRASP (ausrasp.com), a soaring forecast run for the paragliding and hang gliding associations at 2–6 km resolution. Its thermal strength and paraglider thermalling height are averaged with the global models' estimates, its CAPE counts towards storm risk, and its star rating is shown. "Thermal forecasts disagree" means the two differ by more than 1.2 m/s.</p>
+    <p><b>XC route:</b> for each inland site and the next four days, a suggested cross-country route is worked out from AusRASP's forecast grid. Starting when thermals at launch first allow you to climb away, it finds the furthest point reachable by about 4:45 pm: climbing in the forecast thermals (less a paraglider's sink rate, with extra lift along convergence lines), gliding at 36 km/h with the wind, and avoiding the sea, storm cells and rough airspace circles. The line is coloured by confidence: green where lift is strong and deep with good sunshine, amber where margins are smaller, red where lift is weak, cloud cuts the sun, storms are possible or the day is further out. It is a suggestion to plan from, not a flight plan.</p>
     <p><b>Skew-T sounding:</b> each inland site shows the forecast temperature (red) and dew point (blue) with height, and the path of a rising thermal (dashed): dry until cloudbase, then moist. Thermals stop where the dashed line meets the red line. A wide gap between red and blue means dry air and a high cloudbase. Storm potential combines CAPE (energy available to storms: under 300 J/kg low, over 1,000 significant) and the lifted index (negative means unstable, −4 or lower strongly unstable).</p>
     <p><b>Thermal strength</b> is estimated the way soaring forecasts such as RASP and SkySight do: from the sun's heating, how deep the convective layer is, and how dry the ground air is (dry air means more of the sun's energy goes into heating the air rather than evaporating moisture, so stronger thermals). Around 1.2 m/s is workable, 1.8 good and 2.5+ strong. Paragliders sink at about 1 m/s, so climbs are roughly thermal strength minus 1.</p>
     <p><b>Cloud and moisture:</b> a "Cumulus" day means thermals are forecast to reach the condensation level (cloudbase), so cu mark the lift; a "Blue" day means they top out in dry air below it. Sunshine is taken from the models' solar radiation compared with a clear sky (shown as "sun %"), because cloud-cover percentages count fair-weather cumulus as low cloud and overstate shading. On hill launches, low cloud with cloudbase within about 150 m of launch height is flagged as "cloud on launch" and cuts the score sharply. Humid air near cloudbase (80%+ at about 1,500 m) flags cu that may spread out; humid air higher up (60%+ at about 3,000 m) with some instability flags overdevelopment. Both trim the thermal score. Dry air aloft keeps cu from growing into showers.</p>
@@ -323,18 +348,23 @@ function speedF(ws,[mn,lo,hi,mx]){
 function gustF(ws,wg,mx){ if(wg==null||ws==null) return 1; const g=wg-ws; let f=g<=10?1:g<=18?1-(g-10)/16:.4; if(wg>mx+8) f*=.3; return f; }
 function rainF(pr,pp){ let f=1; if(pr>=.5) return 0; if(pr>=.2) f=.5; if(pp>=60) f*=.7; return f; }
 
-// AusRASP values for an hour: published at 09, 11, 13 and 15; in between we interpolate,
-// 16-17 use the 15:00 values, before 09 there are none.
+// AusRASP values for an hour. Fetched every two hours (10, 12, 14, 16; older files 09-15); in between we
+// interpolate, after the last fetched hour we use it, before 09 there are none.
 function raspAt(site,t){
   const R=site.rasp; if(!R||!R.h) return null;
   const day=t.slice(0,10), hr=+t.slice(11,13);
   if(hr<9||hr>17) return null;
   const at=x=>R.h[`${day}T${String(x).padStart(2,"0")}:00`];
   if(at(hr)) return at(hr);
-  const lo=hr>15?15:hr-1, hi=hr>15?15:hr+1, a=at(lo), b=at(hi);
-  if(a&&b&&lo!==hi){ const o={}; for(const k of ["w","pg","cb","cape","st"]){ const x=a[k],y=b[k];
-      o[k]= x==null||y==null? (x??y) : k==="cb"&&(x===0||y===0)? 0 : (x+y)/2; } return o; }
-  return a||b||null;
+  let lo=null, hi=null;
+  for(let x=hr-1;x>=8;x--) if(at(x)){ lo=x; break; }
+  for(let x=hr+1;x<=17;x++) if(at(x)){ hi=x; break; }
+  const a=lo!=null?at(lo):null, b=hi!=null?at(hi):null;
+  if(a&&b){ const f=(hr-lo)/(hi-lo), o={}; for(const k of ["w","pg","cb","cape","st","sun"]){ const x=a[k],y=b[k];
+      o[k]= x==null||y==null? (x??y) : k==="cb"&&(x===0||y===0)? 0 : x+(y-x)*f; } return o; }
+  if(a&&hr-lo<=2) return a;              // just after the last fetched hour
+  if(b&&hi-hr<=1) return b;              // 09:00 when the first fetch is 10:00
+  return null;
 }
 // Sunshine as % of clear-sky: model shortwave (mean of the preceding hour) over a clear-sky estimate
 // (Haurwitz) from the sun's position. Checked Dec 2026: this tracks AusRASP's sunshine forecast far better
@@ -586,6 +616,79 @@ function skyText(s,dc){
   return t;
 }
 
+
+// ---------- XC route map ----------
+// routes.json (built by refresh.py from AusRASP grids) holds, per inland site and day, the furthest
+// reachable route: points [lat, lon, time, confidence, convergence, climb m/s, usable depth m, cumulus, wind dir, wind km/h].
+S.routes=null; S.routesLoading=false;
+function loadRoutes(){
+  if(S.routes||S.routesLoading) return; S.routesLoading=true;
+  fetch("routes.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
+    S.routes=j||{sites:{},fields:{},airspace:[]}; S.routesLoading=false;
+    document.querySelectorAll(".routebox").forEach(box=>{ const s=S.data.sites.find(x=>x.id===box.dataset.site); if(s){ const tmp=document.createElement("div"); tmp.innerHTML=routeBox(s,dayCalc(s,S.day)); box.replaceWith(tmp.firstElementChild); } });
+  });
+}
+const confClass=c=>c>=.55?"hi":c>=.3?"mid":"lo";
+const confWord={hi:"high",mid:"medium",lo:"low"};
+const clock=t=>`${String(Math.floor(t)).padStart(2,"0")}:${String(Math.round((t%1)*60)%60).padStart(2,"0")}`;
+const regionOf=s=>s.rasp&&s.rasp.region;
+function routeBox(s,dc){
+  if(s.mode==="ridge"||!s.rasp) return "";
+  if(!S.routes){ loadRoutes(); return `<div class="box routebox" data-site="${s.id}"><h4>XC route</h4><span class="note">Loading route…</span></div>`; }
+  const R=(S.routes.sites[s.id]||{})[dc.date];
+  if(!R) return `<div class="box routebox" data-site="${s.id}"><h4>XC route · ${esc(dayLabel(dc.date))}</h4><span class="note">No route forecast for this day (routes cover the next 4 days).</span></div>`;
+  if(R.none) return `<div class="box routebox" data-site="${s.id}"><h4>XC route · ${esc(dayLabel(dc.date))}</h4><span class="note">${esc(R.none)}</span></div>`;
+  const P=R.pts, cls=confClass(R.conf);
+  // view: route bounding box, padded, at least ~50 km across
+  let la=P.map(p=>p[0]), lo=P.map(p=>p[1]);
+  let [x0,y0]=proj(Math.min(...lo),Math.max(...la)), [x1,y1]=proj(Math.max(...lo),Math.min(...la));
+  const kmU=MAP.K/111, minSpan=50*kmU;
+  let w=Math.max(x1-x0,minSpan), hgt=Math.max(y1-y0,minSpan); const cx=(x0+x1)/2, cy=(y0+y1)/2;
+  const asp=1.25; if(w/hgt<asp) w=hgt*asp; else hgt=w/asp; w*=1.25; hgt*=1.25;
+  const vb=[cx-w/2,cy-hgt/2,w,hgt], k=w/400;
+  let g=`<rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" class="rt-sea"/><path class="land" d="${MAP.land}"/>`;
+  // thermal strength field and convergence lines from AusRASP
+  const F=(S.routes.fields[regionOf(s)]||{})[dc.date];
+  if(F){ const cs=F.km*kmU*1.02;
+    for(const [cla,clo,cw,cv] of F.cells){ const [px,py]=proj(clo,cla);
+      if(px<vb[0]-cs||px>vb[0]+vb[2]+cs||py<vb[1]-cs||py>vb[1]+vb[3]+cs) continue;
+      if(cw>=1) g+=`<rect class="rt-w" x="${(px-cs/2).toFixed(2)}" y="${(py-cs/2).toFixed(2)}" width="${cs.toFixed(2)}" height="${cs.toFixed(2)}" style="opacity:${Math.min(.55,(cw-0.8)*.22).toFixed(2)}"/>`;
+      if(cv) g+=`<circle class="rt-conv" cx="${px.toFixed(2)}" cy="${py.toFixed(2)}" r="${(1.6*k).toFixed(2)}"/>`; } }
+  g+=`<path class="border" d="${MAP.border}"/>`;
+  for(const [n,tla,tlo] of (TOWNSET[S.state]||[])){ const [tx,ty]=proj(tlo,tla);
+    if(tx<vb[0]||tx>vb[0]+vb[2]||ty<vb[1]||ty>vb[1]+vb[3]) continue;
+    g+=`<circle class="rt-town" cx="${tx.toFixed(2)}" cy="${ty.toFixed(2)}" r="${(1.8*k).toFixed(2)}"/><text class="rt-townlab" x="${(tx+3.5*k).toFixed(2)}" y="${(ty+3*k).toFixed(2)}" style="font-size:${(8.5*k).toFixed(1)}px">${esc(n)}</text>`; }
+  for(const a of (S.routes.airspace||[])){ const [ax,ay]=proj(a.lon,a.lat); const r=a.km*kmU;
+    if(ax+r<vb[0]||ax-r>vb[0]+vb[2]||ay+r<vb[1]||ay-r>vb[1]+vb[3]) continue;
+    g+=`<circle class="rt-air" cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="${r.toFixed(1)}" style="stroke-width:${(1.2*k).toFixed(2)}"/><text class="rt-airlab" x="${ax.toFixed(1)}" y="${(ay+3*k).toFixed(1)}" style="font-size:${(8*k).toFixed(1)}px">${esc(a.name)}</text>`; }
+  // route coloured by confidence
+  const pts=P.map(p=>proj(p[1],p[0]));
+  let casing=`M${pts.map(q=>q[0].toFixed(2)+","+q[1].toFixed(2)).join("L")}`;
+  g+=`<path class="rt-case" d="${casing}" style="stroke-width:${(6*k).toFixed(2)}"/>`;
+  for(let n=1;n<pts.length;n++){ const c=confClass((P[n-1][3]+P[n][3])/2);
+    g+=`<line class="rt-seg ${c}" x1="${pts[n-1][0].toFixed(2)}" y1="${pts[n-1][1].toFixed(2)}" x2="${pts[n][0].toFixed(2)}" y2="${pts[n][1].toFixed(2)}" style="stroke-width:${(3.6*k).toFixed(2)}"/>`; }
+  // hour marks and wind arrows
+  let lastH=Math.floor(P[0][2]);
+  P.forEach((p,n)=>{ const hh=Math.floor(p[2]); if(n>0&&hh>lastH){ lastH=hh; const [px,py]=pts[n];
+      g+=`<circle class="rt-hr" cx="${px.toFixed(2)}" cy="${py.toFixed(2)}" r="${(2.6*k).toFixed(2)}"/><text class="rt-hrlab" x="${(px+4*k).toFixed(2)}" y="${(py-3*k).toFixed(2)}" style="font-size:${(9*k).toFixed(1)}px">${hh}:00</text>`; }
+    if(p[8]!=null && n%Math.max(3,Math.round(P.length/5))===1){ const [px,py]=pts[n], to=(p[8]+180)%360, L=(6+Math.min(p[9]||0,40)*.35)*k;
+      const ex=px+L*Math.sin(to*Math.PI/180), ey=py-L*Math.cos(to*Math.PI/180);
+      g+=`<line class="rt-wind" x1="${px.toFixed(2)}" y1="${py.toFixed(2)}" x2="${ex.toFixed(2)}" y2="${ey.toFixed(2)}" style="stroke-width:${(1.3*k).toFixed(2)}"/><circle class="rt-windhead" cx="${ex.toFixed(2)}" cy="${ey.toFixed(2)}" r="${(1.5*k).toFixed(2)}"/>`; } });
+  const [sx,sy]=pts[0], [ex,ey]=pts[pts.length-1];
+  g+=`<circle class="rt-start" cx="${sx.toFixed(2)}" cy="${sy.toFixed(2)}" r="${(4*k).toFixed(2)}"/><text class="rt-lab" x="${(sx+6*k).toFixed(2)}" y="${(sy+3*k).toFixed(2)}" style="font-size:${(10*k).toFixed(1)}px">${esc(s.name)} ${clock(R.start)}</text>`;
+  g+=`<rect class="rt-end" x="${(ex-3.5*k).toFixed(2)}" y="${(ey-3.5*k).toFixed(2)}" width="${(7*k).toFixed(2)}" height="${(7*k).toFixed(2)}"/><text class="rt-lab" x="${(ex+6*k).toFixed(2)}" y="${(ey+3*k).toFixed(2)}" style="font-size:${(10*k).toFixed(1)}px">${R.km} km · ${clock(R.end)}</text>`;
+  const convN=P.filter(p=>p[4]).length, lowSeg=P.filter(p=>p[3]<.3).length;
+  const avgClimb=P.reduce((a,p)=>a+p[5],0)/P.length, avgDepth=P.reduce((a,p)=>a+p[6],0)/P.length;
+  // first point (after the climb-out) from which most of the rest of the route is low confidence
+  let lowStart=-1; for(let n=2;n<P.length;n++){ const rest=P.slice(n); if(P[n][3]<.3 && rest.filter(p=>p[3]<.3).length>=rest.length*.6){ lowStart=n; break; } }
+  return `<div class="box routebox" data-site="${s.id}"><h4>XC route · ${esc(dayLabel(dc.date))}</h4>
+    <div><b>${R.km} km to the ${comp(R.bearing)}</b>, launching about ${clock(R.start)} and landing about ${clock(R.end)}. Confidence: <span class="pill ${cls==="hi"?"go":cls==="mid"?"maybe":"no"}">${confWord[cls]}</span></div>
+    <svg class="routemap" viewBox="${vb.map(v=>v.toFixed(2)).join(" ")}" role="img" aria-label="Forecast cross-country route from ${esc(s.name)}">${g}</svg>
+    <div class="legend rt-legend"><span><i class="sw hi"></i>High confidence</span><span><i class="sw mid"></i>Medium</span><span><i class="sw lo"></i>Low</span><span><i class="sq"></i>Stronger thermals (AusRASP, ${F?F.hour:13}:00)</span><span><i class="dot"></i>Convergence</span><span><i class="ring"></i>Airspace to avoid (approx.)</span></div>
+    <span class="note">Average climb about ${TH(avgClimb)} with roughly ${Hft(avgDepth*3.281)} of usable lift above the ground.${convN?` The route uses convergence lift in ${convN} place${convN>1?"s":""}.`:""}${lowStart>=0?` Confidence drops after about ${clock(P[lowStart][2])}, where lift is weaker or less certain.`:""}</span>
+    <span class="note">Model suggestion from AusRASP's forecast grid: it follows the strongest, deepest lift with the wind, and avoids the sea, storms and approximate airspace circles. It does not know terrain hazards, landing options, real airspace boundaries or restricted areas: check airspace charts and plan landings before flying.</span></div>`;
+}
+
 // ---------- Skew-T sounding ----------
 // Model temperature and dew point by height. A thermal rises from the ground along a dry adiabat,
 // then (once it reaches cloudbase) along a moist adiabat. Thermals stop where that path meets the air temperature.
@@ -740,6 +843,7 @@ function detailHTML(s,dc){
     ${s.note?`<div class="site-rule"><b>Site notes:</b> ${esc(s.note)}</div>`:""}
     <div class="table-scroll"><table class="hours"><thead>${head}</thead><tbody>${rows}</tbody></table></div>
     <div class="cols">
+      ${routeBox(s,dc)}
       ${xc}
       ${soundingBox(s,dc)}
       <div class="box"><h4>Latest observation · ${esc(s.bom.name)}</h4>${obsHTML}</div>

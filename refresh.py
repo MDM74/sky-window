@@ -455,7 +455,7 @@ def fetch_soundings(sites, tz):
 # file per region), only for thermal sites, four hours a day, and reuse the last values otherwise.
 RASP_BASE = "https://ausrasp.com"
 RASP_REGIONS = {"SEQ": "qld", "NSWNORTH": "nsw", "NSWSOUTH": "nsw"}
-RASP_HOURS = ["0900", "1100", "1300", "1500"]
+RASP_HOURS = ["1000", "1200", "1400", "1600"]
 RASP_PARAMS = {  # key -> list of stems to try in order (first that exists is used)
     "w": ["wstar_cms", "wstar"],          # thermal updraft velocity
     "pg": ["hglider_pg", "hglider"],       # thermalling height (m above sea level)
@@ -497,11 +497,12 @@ def rasp_parse(text):
     i1, i2, j1, j2 = map(int, m.groups()[:4])
     dx, dy, t1, t2, slon, clat, clon = map(float, m.groups()[4:])
     mult = float(re.search(r"Mult=\s*([-\d.]+)", t[2]).group(1))
+    unit = (re.search(r"Unit=\s*(\S+)", t[2]) or [None, ""])[1]
     day = re.search(r"Day=\s*(\d+)\s+(\d+)\s+(\d+)", t[2]).groups()
     run = re.search(r"\[(\d+)hrFcst@(\d+)z\]", t[0])
     rows = [[float(v) for v in l.split()] for l in t[3:] if l.strip()]
     return dict(nx=i2 - i1 + 1, ny=j2 - j1 + 1, dx=dx, dy=dy, t1=t1, t2=t2, slon=slon, clat=clat, clon=clon,
-                mult=mult, rows=rows, date="%04d-%02d-%02d" % tuple(map(int, day)),
+                mult=mult, unit=unit, rows=rows, date="%04d-%02d-%02d" % tuple(map(int, day)),
                 run=(run.group(0) if run else ""))
 
 
@@ -539,6 +540,226 @@ def rasp_region_for(s):
     return best
 
 
+# ---------------------------------------------------------------------------------------------
+# Cross-country route planner. For each thermal site and the next ROUTE_DAYS days it searches the
+# AusRASP grid for the furthest point a paraglider could reach between the first usable thermals and
+# ~16:45, using a time-dependent fastest-path search:
+#   climb   = 0.8 x thermal strength + convergence bonus - 1.1 m/s paraglider circling sink
+#   speed   = MacCready average speed in still air (36 km/h glide, 1.25 m/s glide sink) + wind at thermal height
+#   blocked = too little lift (climb < 0.3 m/s or usable depth < 400 m; sea counts as no lift),
+#             storm cells (CAPE >= 1500 J/kg) and approximate controlled/military airspace circles.
+# Confidence per point comes from the margins (climb, depth), sunshine, storm potential and lead time.
+ROUTE_DAYS = 4
+ROUTE_STEMS = {"dw": ["dwcrit"], "wd": ["blwinddir"], "wsp": ["blwindspd"], "conv": ["wblmaxmin"], "sun": ["sfcsunpct"]}
+ROUTE_END_H = 16.75
+SINK_PG, VGLIDE, SINK_GLIDE = 1.1, 10.0, 1.25
+# Rough no-go circles around major controlled and military airspace (lat, lon, radius km). Approximate:
+# real airspace has steps and corridors, so pilots must still check the charts.
+AIRSPACE_AVOID = [("Brisbane", -27.384, 153.117, 35), ("Archerfield", -27.570, 153.008, 10), ("Amberley", -27.640, 152.712, 25),
+                  ("Gold Coast", -28.164, 153.505, 18), ("Sunshine Coast", -26.603, 153.091, 15), ("Oakey", -27.411, 151.735, 18),
+                  ("Sydney", -33.946, 151.177, 45), ("Richmond", -33.600, 150.781, 20), ("Williamtown", -32.795, 151.834, 30),
+                  ("Canberra", -35.307, 149.195, 25), ("Tamworth", -31.084, 150.847, 10), ("Nowra", -34.949, 150.537, 20)]
+
+
+def _lcc_consts(g):
+    p1, p2 = math.radians(g["t1"]), math.radians(g["t2"])
+    n = math.sin(p1) if abs(g["t1"] - g["t2"]) < 1e-6 else \
+        math.log(math.cos(p1) / math.cos(p2)) / math.log(math.tan(math.pi / 4 + p2 / 2) / math.tan(math.pi / 4 + p1 / 2))
+    F = math.cos(p1) * math.tan(math.pi / 4 + p1 / 2) ** n / n
+    return n, F, 6370000.0
+
+
+def _lcc_xy(g, lat, lon):
+    n, F, R = _lcc_consts(g)
+    rho = R * F / math.tan(math.pi / 4 + math.radians(lat) / 2) ** n
+    th = n * math.radians(lon - g["slon"])
+    return rho * math.sin(th), -rho * math.cos(th)
+
+
+def rasp_latlon(g, i, j):
+    """Inverse of the grid lookup: centre of cell (i, j) as (lat, lon)."""
+    n, F, R = _lcc_consts(g)
+    xc, yc = _lcc_xy(g, g["clat"], g["clon"])
+    X = xc + (i - (g["nx"] - 1) / 2) * g["dx"]
+    Y = yc + (j - (g["ny"] - 1) / 2) * g["dy"]
+    rho = math.copysign(math.hypot(X, Y), n)
+    th = math.atan2(X / rho, -Y / rho)
+    lon = g["slon"] + math.degrees(th / n)
+    lat = math.degrees(2 * math.atan((R * F / rho) ** (1 / n)) - math.pi / 2)
+    return lat, lon
+
+
+def _km(a, b, c, d):
+    return 6371 * 2 * math.asin(math.sqrt(math.sin(math.radians(c - a) / 2) ** 2 +
+                                          math.cos(math.radians(a)) * math.cos(math.radians(c)) * math.sin(math.radians(d - b) / 2) ** 2))
+
+
+def plan_routes(region, grids, sites, day):
+    """grids[(hour, key)] -> parsed grid for one region and day. Returns {site id: route dict}."""
+    hours = sorted({h for h, _ in grids})
+    need = ("w", "dw", "wd", "wsp", "conv")
+    hours = [h for h in hours if all((h, k) in grids for k in need)]
+    if len(hours) < 2:
+        return {}
+    g0 = grids[(hours[0], "w")]
+    nx, ny = g0["nx"], g0["ny"]
+    # cell geometry: lat/lon and true east/north unit vectors in grid coordinates (grid can be rotated)
+    ll = [[rasp_latlon(g0, i, j) for i in range(nx)] for j in range(ny)]
+    basis = {}
+    def bvec(j, i):
+        if (j, i) not in basis:
+            la, lo = ll[j][i]
+            x0, y0 = _lcc_xy(g0, la, lo); xe, ye = _lcc_xy(g0, la, lo + 0.05); xn, yn = _lcc_xy(g0, la + 0.05, lo)
+            e = (xe - x0, ye - y0); nn = (xn - x0, yn - y0)
+            le, ln_ = math.hypot(*e), math.hypot(*nn)
+            basis[(j, i)] = ((e[0] / le, e[1] / le), (nn[0] / ln_, nn[1] / ln_))
+        return basis[(j, i)]
+    blocked = [[any(_km(ll[j][i][0], ll[j][i][1], a, b) < r for _, a, b, r in AIRSPACE_AVOID) for i in range(nx)] for j in range(ny)]
+    wind_kt = grids[(hours[0], "wsp")]["unit"].lower() in ("kt", "knots")
+
+    def val(key, j, i, t):
+        hs = [h for h in hours if (h, key) in grids]
+        if not hs:
+            return None
+        if t <= hs[0]:
+            a = b = hs[0]
+        elif t >= hs[-1]:
+            a = b = hs[-1]
+        else:
+            a = max(h for h in hs if h <= t); b = min(h for h in hs if h >= t)
+        va = grids[(a, key)]["rows"][j][i] / (grids[(a, key)]["mult"] if grids[(a, key)]["mult"] not in (0, 1) else 1)
+        vb = grids[(b, key)]["rows"][j][i] / (grids[(b, key)]["mult"] if grids[(b, key)]["mult"] not in (0, 1) else 1)
+        if key == "wd":  # direction: interpolate on the circle
+            if a == b:
+                return va
+            f = (t - a) / (b - a); d = ((vb - va + 540) % 360) - 180
+            return (va + f * d) % 360
+        return va if a == b else va + (t - a) / (b - a) * (vb - va)
+
+    def cell(j, i, t):
+        w = val("w", j, i, t)
+        if grids[(hours[0], "w")].get("stem") == "wstar_cms":
+            w = w / 100.0
+        dw = val("dw", j, i, t) or 0
+        conv = val("conv", j, i, t) or 0
+        cape = val("cape", j, i, t) or 0
+        bonus = 0.6 if conv >= 100 else 0.3 if conv >= 50 else 0
+        fade = 1.0 if t <= 16 else max(0.0, 1 - (t - 16) / 1.0)  # thermals fade after 4 pm
+        climb = max(0.0, (0.8 * w + bonus) * fade - SINK_PG)
+        wsp = (val("wsp", j, i, t) or 0) * (0.5144 if wind_kt else 1.0)
+        return dict(w=w, dw=dw, conv=conv, cape=cape, climb=climb, wsp=wsp, wd=val("wd", j, i, t) or 0,
+                    sun=val("sun", j, i, t), cb=val("cb", j, i, t))
+
+    def flyable(c):
+        return c["climb"] >= 0.3 and c["dw"] >= 400 and c["cape"] < 1500
+
+    out = {}
+    import heapq
+    for s in sites:
+        # launch cell = nearest grid point
+        x, y = _lcc_xy(g0, s["lat"], s["lon"]); xc, yc = _lcc_xy(g0, g0["clat"], g0["clon"])
+        si = round((nx - 1) / 2 + (x - xc) / g0["dx"]); sj = round((ny - 1) / 2 + (y - yc) / g0["dy"])
+        if not (0 <= si < nx and 0 <= sj < ny):
+            continue
+        start = None
+        for k in range(0, 13):  # 10:00 to 13:00 in 15-minute steps
+            t0 = 10 + k * 0.25
+            c0 = cell(sj, si, t0)
+            if c0["climb"] >= 0.5 and c0["dw"] >= 500 and c0["cape"] < 1500:
+                start = t0; break
+        if start is None:
+            out[s["id"]] = dict(none="Not enough lift at launch for a cross-country flight on this day.")
+            continue
+        best = {(sj, si): start}; parent = {}
+        heap = [(start, sj, si)]
+        while heap:
+            t, j, i = heapq.heappop(heap)
+            if t > best.get((j, i), 99) + 1e-9:
+                continue
+            c = cell(j, i, t)
+            if not flyable(c) and (j, i) != (sj, si):
+                continue
+            vxc = VGLIDE * c["climb"] / (c["climb"] + SINK_GLIDE)
+            # wind blowing TO, in true east/north components
+            to = math.radians((c["wd"] + 180) % 360)
+            we, wn = c["wsp"] * math.sin(to), c["wsp"] * math.cos(to)
+            (ex, ey), (nx_, ny_) = bvec(j, i)
+            for dj in (-1, 0, 1):
+                for di in (-1, 0, 1):
+                    if not dj and not di:
+                        continue
+                    jj, ii = j + dj, i + di
+                    if not (0 <= jj < ny and 0 <= ii < nx) or blocked[jj][ii]:
+                        continue
+                    gx, gy = di * g0["dx"], dj * g0["dy"]
+                    dist = math.hypot(gx, gy)
+                    ux, uy = gx / dist, gy / dist
+                    # unit step direction in true east/north (solve with the local basis)
+                    det = ex * ny_ - nx_ * ey
+                    ue, un = (ux * ny_ - nx_ * uy) / det, (ex * uy - ux * ey) / det
+                    nrm = math.hypot(ue, un); ue, un = ue / nrm, un / nrm
+                    gs = vxc + we * ue + wn * un
+                    if gs < 1.5:
+                        continue
+                    tn = t + dist / gs / 3600
+                    if tn > ROUTE_END_H or tn >= best.get((jj, ii), 99):
+                        continue
+                    cn = cell(jj, ii, tn)
+                    if cn["cape"] >= 1500 or (cn["dw"] < 250):
+                        continue
+                    best[(jj, ii)] = tn; parent[(jj, ii)] = (j, i)
+                    heapq.heappush(heap, (tn, jj, ii))
+        la0, lo0 = ll[sj][si]
+        far = max(best, key=lambda k: (_km(la0, lo0, *ll[k[0]][k[1]]), -best[k]))
+        dist_km = _km(la0, lo0, *ll[far[0]][far[1]])
+        if dist_km < 8:
+            out[s["id"]] = dict(none="Lift too weak or short-lived to leave the launch area.")
+            continue
+        path = [far]
+        while path[-1] in parent:
+            path.append(parent[path[-1]])
+        path.reverse()
+        lead = [1.0, 0.9, 0.8, 0.7][min(day, 3)]
+        pts = []
+        for k, (j, i) in enumerate(path):
+            t = best[(j, i)]; c = cell(j, i, t)
+            m1 = min(1, max(0, (c["climb"] - 0.3) / 1.2)); m2 = min(1, max(0, (c["dw"] - 400) / 1100))
+            sunf = 1 if (c["sun"] is None or c["sun"] >= 75) else 0.75 if c["sun"] >= 50 else 0.5
+            stormf = 0.5 if c["cape"] >= 1000 else 1
+            conf = round(lead * sunf * stormf * (0.55 * m1 + 0.45 * m2), 2)
+            la, lo = ll[j][i]
+            pts.append([round(la, 4), round(lo, 4), round(t, 2), conf, 1 if c["conv"] >= 50 else 0,
+                        round(c["climb"], 1), round(c["dw"]), (1 if c["cb"] else 0) if c["cb"] is not None else None,
+                        round(c["wd"]), round(c["wsp"] * 3.6)])
+        brg = (math.degrees(math.atan2(math.radians(pts[-1][1] - pts[0][1]) * math.cos(math.radians(pts[0][0])),
+                                       math.radians(pts[-1][0] - pts[0][0]))) + 360) % 360
+        out[s["id"]] = dict(start=round(start, 2), end=pts[-1][2], km=round(dist_km), bearing=round(brg), pts=pts,
+                            conf=round(sum(p[3] for p in pts) / len(pts), 2))
+    return out
+
+
+def route_field(grids, hour):
+    """A coarse thermal-strength / convergence / cumulus picture of the region for the route maps."""
+    if (hour, "w") not in grids:
+        return None
+    g = grids[(hour, "w")]
+    step = max(1, math.ceil(max(g["nx"], g["ny"]) / 45))
+    cells = []
+    for j in range(0, g["ny"], step):
+        for i in range(0, g["nx"], step):
+            w = g["rows"][j][i] / (100.0 if g.get("stem") == "wstar_cms" else 1)
+            conv = grids[(hour, "conv")]["rows"][j][i] if (hour, "conv") in grids else 0
+            cb = grids[(hour, "cb")]["rows"][j][i] if (hour, "cb") in grids else None
+            if w < 1 and conv < 50:
+                continue  # weak cells are not drawn; skip them to keep routes.json small
+            la, lo = rasp_latlon(g, i, j)
+            cells.append([round(la, 2), round(lo, 2), round(w, 1), 1 if conv >= 50 else 0])
+    return dict(hour=hour, km=round(g["dx"] * step / 1000, 1), cells=cells)
+
+
+ROUTES, FIELDS = {}, {}   # filled by fetch_rasp; written to routes.json
+
+
 def fetch_rasp(previous):
     """{site id: {"region", "run", "met", "h": {"YYYY-MM-DDTHH:00": {w, pg, cb, cape, st}}}}"""
     prev_sites = {s["id"]: s.get("rasp") for s in (previous or {}).get("sites", []) if s.get("rasp")}
@@ -566,8 +787,10 @@ def fetch_rasp(previous):
         vals = {s["id"]: {} for s in sites}
         missing = set()  # stems this region does not publish (404 once -> not asked again)
         for day in range(DAYS):
+            day_grids = {}
             for hr in RASP_HOURS:
-                for key, stems in RASP_PARAMS.items():
+                params = dict(RASP_PARAMS, **(ROUTE_STEMS if day < ROUTE_DAYS else {}))
+                for key, stems in params.items():
                     g = None
                     for stem in [x for x in stems if x not in missing]:
                         try:
@@ -579,11 +802,14 @@ def fetch_rasp(previous):
                             missing.add(stem)
                         if txt:
                             try:
-                                g = rasp_parse(txt)
+                                g = rasp_parse(txt); g["stem"] = stem
                                 break
                             except Exception as e:
                                 print("ausrasp parse failed", stem, e, file=sys.stderr)
                     if not g:
+                        continue
+                    day_grids[(int(hr[:2]), key)] = g
+                    if key not in RASP_PARAMS:
                         continue
                     t = f"{g['date']}T{hr[:2]}:00"
                     for s in sites:
@@ -594,6 +820,15 @@ def fetch_rasp(previous):
                             v = v / 100.0  # wstar_cms is in cm/s
                         vals[s["id"]].setdefault(t, {})[key] = round(v, 2) if key in ("w", "st") else round(v)
                 time.sleep(0.2)  # be gentle with a volunteer-run server
+            if day < ROUTE_DAYS and day_grids:
+                date = next(iter(day_grids.values()))["date"]
+                try:
+                    r = plan_routes(region, day_grids, sites, day)
+                    for sid, route in r.items():
+                        ROUTES.setdefault(sid, {})[date] = route
+                    FIELDS.setdefault(region, {})[date] = route_field(day_grids, 13 if (13, "w") in day_grids else 14)
+                except Exception as e:
+                    print("route planning failed", region, date, e, file=sys.stderr)
         for s in sites:
             if vals[s["id"]]:
                 out[s["id"]] = dict(region=region, run=run, met=RASP_METEOGRAMS.get(s["id"]), h=vals[s["id"]])
@@ -795,6 +1030,25 @@ if __name__ == "__main__":
         for p in fatal:
             print("QUALITY CHECK FAILED:", p, file=sys.stderr)
         sys.exit("forecast.json not updated: data failed quality checks")
+    routes_path = os.path.join(os.path.dirname(os.path.abspath(out)), "routes.json")
+    try:
+        old_routes = json.load(open(routes_path))
+    except Exception:
+        old_routes = {}
+    today = datetime.now(AEST).strftime("%Y-%m-%d")
+    merged = dict(generated=data["generated"], sites={}, fields={},
+                  airspace=[dict(name=n, lat=a, lon=b, km=r) for n, a, b, r in AIRSPACE_AVOID],
+                  model=dict(sink=SINK_PG, glide_kmh=VGLIDE * 3.6, glide_sink=SINK_GLIDE, end=ROUTE_END_H))
+    for sid, days in (old_routes.get("sites") or {}).items():   # carry forward when AusRASP did not change
+        merged["sites"][sid] = {d: r for d, r in days.items() if d >= today}
+    for reg, days in (old_routes.get("fields") or {}).items():
+        merged["fields"][reg] = {d: f for d, f in days.items() if d >= today}
+    for sid, days in ROUTES.items():
+        merged["sites"][sid] = days
+    for reg, days in FIELDS.items():
+        merged["fields"][reg] = days
+    with open(routes_path, "w") as f:
+        json.dump(merged, f, separators=(",", ":"))
     with open(out, "w") as f:
         json.dump(data, f, separators=(",", ":"))
     ok = [m["key"] for m in data["models"] if m["ok"]]

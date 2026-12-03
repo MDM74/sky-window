@@ -35,7 +35,7 @@ in plain language, and keep the public page free of internal notes or "ask Claud
   3 h stale, and `bom_rep=False` where the station is not representative (Kempsey for Crescent Head).
 - **AusRASP** (ausrasp.com, WRF soaring forecasts run by volunteers for QSA/NSWHPA; regions SEQ 6 km + 2 km,
   NSWNORTH and NSWSOUTH 4 km). `fetch_rasp()` reads gridded `.data` files (Lambert grid, south row first —
-  verified against land/sea) at thermal sites for 09/11/13/15 h, 7 days: thermal strength (`wstar_cms`/`wstar`),
+  verified against land/sea) at thermal sites for 10/12/14/16 h (09/11/13/15 before 3 Dec), 7 days: thermal strength (`wstar_cms`/`wstar`),
   paraglider thermalling height (`hglider_pg`, NSW only has `hglider`), cumulus base (`zsfclclmask`, SEQ only),
   CAPE and stars. It only downloads when a new run appears (one probe file per region per refresh) and reuses the
   previous values otherwise — keep it that way, it is a volunteer server. Page links to each region's viewer and
@@ -82,6 +82,20 @@ club, BOM station, optional tide point, radar, CTA ceiling and notes. Mt Barney 
   rain chance ≥30%, or lifted index ≤ −4 with CAPE ≥500 and rain chance ≥20%.
 - The 850–700 hPa lapse rate is displayed but deliberately **not** scored (it sits above the boundary layer
   and is normally stable on good days — this was the cause of the Tamborine under-scoring below).
+
+## XC route map (added 3 Dec 2026)
+
+- `refresh.py` → `plan_routes()` builds a suggested cross-country route per thermal site for the next
+  `ROUTE_DAYS` (4) days from the AusRASP grids (`ROUTE_STEMS`: w*, thermalling height, convergence `wblmaxmin`,
+  BL wind, CAPE, sunshine, cumulus base) and writes `routes.json` (loaded lazily by the page; kept for dates ≥ today).
+- Method: time-dependent shortest-time search over the grid (8 neighbours). Climb = 0.8·w* (+0.3/0.6 m/s for
+  convergence) faded after 16 h, minus `SINK_PG` 1.1; cross-country speed from MacCready (`VGLIDE`, `SINK_GLIDE`)
+  plus the wind component. Cells are blocked with climb <0.3 m/s, thermalling height <400 m, CAPE ≥1500, or inside an
+  `AIRSPACE_AVOID` circle (approximate controlled-airspace keep-outs, NOT real boundaries). Start = first 10:00–13:00
+  slot with usable lift; ends 16:45; destination = farthest reachable cell.
+- Confidence per segment = lead-time × sunshine × storm factor × lift margin: ≥0.55 green, ≥0.3 amber, else red.
+- No terrain, landing-option or real airspace awareness: the page says it is a planning idea, not a flight plan.
+- Load on AusRASP: about 600 small files once per new daily run, reused otherwise.
 
 ## Lessons from real flying (calibration history)
 
