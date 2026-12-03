@@ -337,7 +337,7 @@ function raspAt(site,t){
   return a||b||null;
 }
 function hourCalc(site,i){
-  const c=k=>site.c[k][i];
+  const c=k=>site.c[k]?site.c[k][i]:null;   // tolerate fields missing from older forecast files
   const r=raspAt(site,site.t[i]);
   // hill launches: score the wind in the flying band above launch height; coastal sites use the 10 m wind
   const ws10=c("ws"),wd10=c("wd"),wg10=c("wg");
