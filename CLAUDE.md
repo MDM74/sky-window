@@ -109,6 +109,10 @@ club, BOM station, optional tide point, radar, CTA ceiling and notes. Mt Barney 
   80 m wind. Rainbow's arc widened to N–ENE (guide says NNE–ENE).
 - **9 Nov 2026, Mt Tamborine:** SkySight showed excellent conditions; dashboard said 30. Cause was the
   lapse-rate factor flooring thermal scores → replaced with w*. Re-scored 90.
+- **11 Dec 2026, Killarney heights check:** pilots queried cloudbase over 3,000 m. It is above sea level (launch 1,078 m),
+  and three sources agreed for Sat 12 Dec (models' launch T/Td ~2,950 m, AusRASP 3,150 m, ECMWF/GFS sounding ~3,000–3,300 m);
+  Warwick obs on 11 Dec (33.6 °C, RH 33%) gave a ~2,800 m base, matching that day's forecast. Hourly table headers now say
+  "above sea level" and top of lift also shows height above launch.
 - Verification (3–7 Nov): 80 m coastal forecasts within ~10% of exposed-station winds on average,
   direction errors ~15–22°. Rainbow is the noisiest site (headland station).
 
