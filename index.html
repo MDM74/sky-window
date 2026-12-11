@@ -413,10 +413,15 @@ function hourCalc(site,i){
   const capeM=c("cape")??0, cape=Math.max(capeM, r&&r.cape!=null?r.cape:0);
   const t=c("t"),td=c("td"),blh=c("blh"),lcc=c("lcc")??0,sw=c("sw")??0,w850=c("w850");
   const hr=+site.t[i].slice(11,13);
-  const storm = cape>=1800 || (cape>=1000 && pp>=30) || (li!=null && li<=-4 && cape>=500 && pp>=20);
-  const stormF = storm?.45:1;
+  // Storm risk needs a sign that showers will actually form (rain chance), not CAPE alone: on 12 Dec 2026 CAPE was
+  // 2,000-2,500 at Tamborine with 0% rain chance until mid-afternoon (ICON/UK much higher than EC/GFS/AusRASP), and
+  // pilots rated the morning good. High CAPE with no rain signal is "unstable air": a smaller trim and a warning.
+  const storm = (cape>=1000 && pp>=20) || (li!=null && li<=-4 && cape>=500 && pp>=15) || (cape>=2500 && pp>=10);
+  const unstable = !storm && cape>=1800;
+  const stormF = storm?.45 : unstable?.8 : 1;
   const flags=[];
   if(storm) flags.push("Storm risk");
+  else if(unstable) flags.push("Unstable air: storms possible");
   // ridge
   let ridge=0, dirInfo=dirFactor(site,wd,ws,false);
   if(site.mode!=="thermal"){
@@ -494,7 +499,7 @@ function hourCalc(site,i){
     const sf= kind==="thermal" ? (mws<=site.wind[3]?1:0) : speedF(mws,site.wind);
     if(df*sf*(kind==="thermal"?1:gustF(mws,mwg,site.wind[3]))*rainF(mpr,0) >= .55) agree++;
   }
-  return {i,hr,score,kind,ridge,thermal,ws,wd,wg,ws10,wd10,atLaunch:L,pr,pp,cape,top,usable,lapse,w850,d850:c("d850"),cuBase,wstar,wstarG,li,capeM,rasp:r,lcc,mcc,hcc,shade,sun,onLaunch,cu,cb,rh850,rh700,dryAloft,spread,overdev,flags,dir:dirInfo,agree,n,storm};
+  return {i,hr,score,kind,ridge,thermal,ws,wd,wg,ws10,wd10,atLaunch:L,pr,pp,cape,unstable,top,usable,lapse,w850,d850:c("d850"),cuBase,wstar,wstarG,li,capeM,rasp:r,lcc,mcc,hcc,shade,sun,onLaunch,cu,cb,rh850,rh700,dryAloft,spread,overdev,flags,dir:dirInfo,agree,n,storm};
 }
 
 function dayCalc(site,date){
@@ -892,6 +897,7 @@ function soundingBox(s,dc){
 }
 function stormText(h){
   if(h.storm) return "high";
+  if(h.unstable) return "moderate to high (very unstable air, but little sign yet of showers forming)";
   if(h.cape>=1000||(h.li!=null&&h.li<=-2&&h.cape>=300)) return "moderate";
   if(h.cape>=300) return "low to moderate";
   return "low";

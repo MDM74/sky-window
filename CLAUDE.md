@@ -78,8 +78,11 @@ club, BOM station, optional tide point, radar, CTA ceiling and notes. Mt Barney 
   because they count fair-weather cu as low cloud (model mean 68% clear vs 94% sun from radiation and AusRASP,
   correlation with AusRASP sun 0.5 vs 0.8 for radiation). Cloud was previously counted twice. "Cloud on launch
   likely" (score ×0.15) on hill sites when low cloud ≥60%, cloudbase within 150 m of launch and sun <60%.
-- **Storm potential:** CAPE = higher of the global models and AusRASP; storm risk if CAPE ≥1800, CAPE ≥1000 with
-  rain chance ≥30%, or lifted index ≤ −4 with CAPE ≥500 and rain chance ≥20%.
+- **Storm potential:** CAPE = higher of the global models and AusRASP. Storm risk (score ×0.45) needs a rain signal:
+  CAPE ≥1000 with rain chance ≥20%, lifted index ≤ −4 with CAPE ≥500 and rain chance ≥15%, or CAPE ≥2500 with rain
+  chance ≥10%. CAPE ≥1800 without that is "Unstable air: storms possible" (×0.8). Changed 11 Dec 2026: CAPE alone
+  (≥1800, driven by ICON/UK; EC/GFS/AusRASP ~1,200–1,800) floored Tamborine to 22 on a 0%-rain morning pilots rated
+  good; it now scores 39 with a 46 peak at noon, matching AusRASP's 4.4 stars at 12:00.
 - The 850–700 hPa lapse rate is displayed but deliberately **not** scored (it sits above the boundary layer
   and is normally stable on good days — this was the cause of the Tamborine under-scoring below).
 
