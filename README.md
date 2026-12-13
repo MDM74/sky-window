@@ -1,28 +1,26 @@
-# Sky Window SEQ
+# Sky Window
 
-Paragliding forecast dashboard for South-East Queensland and New South Wales sites. `index.html` is the page,
-`forecast.json` is the data, and `refresh.py` rebuilds the data from Open-Meteo (ECMWF, GFS,
-ICON, UK Met Office), Open-Meteo Marine tides and Bureau of Meteorology observations.
-A GitHub Action tries hourly; `refresh.py` skips itself unless the forecast is over about 2.4 hours old, so it refreshes roughly every 3 hours and commits the new `forecast.json`.
+Paragliding and parakite forecast dashboard for eastern Australia: South-East and North Queensland,
+Northern NSW, Sydney & central NSW, Southern NSW & the ACT, and Victoria (coast and inland).
+Live at https://mdm74.github.io/sky-window/
 
-## One-time setup (about 10 minutes)
-1. Sign up at https://github.com (free).
-2. Click **+ → New repository**. Name it `sky-window`, set it **Public**, click **Create repository**.
-3. On the new repo page click **uploading an existing file**. Unzip this package on a computer and
-   drag in everything, including the hidden `.github` folder (on a Mac press Cmd+Shift+. to show it).
-   Click **Commit changes**. Check that `.github/workflows/refresh.yml` appears in the repo.
-4. **Settings → Pages**: Source = *Deploy from a branch*, Branch = `main`, folder `/ (root)`, **Save**.
-5. **Settings → Actions → General → Workflow permissions**: choose *Read and write permissions*, **Save**.
-6. **Actions** tab → *Refresh forecast* → **Run workflow** to do the first refresh now.
-7. After a minute or two the site is live at `https://YOUR-USERNAME.github.io/sky-window/`.
+## Files
+- `index.html` — the whole page. It loads `regions.json`, `maps.json` and one `forecast-<region>.json`
+  at a time, and does all scoring in the browser.
+- `refresh.py` — rebuilds the data (Python, no extra packages): Open-Meteo forecasts from four models
+  (ECMWF, GFS, ICON, UK Met Office), Open-Meteo Marine tides and Bureau of Meteorology observations.
+- `sites.json` — the 126 sites: launch arcs (degrees), wind range in km/h `[min, ideal low, ideal high, max]`,
+  height, mode (ridge / thermal / both), rating, club and site-guide link.
+- `stations.json` — the 289 BOM weather stations used for observations and the route planner.
+- `maps.json` — coastline outlines and town labels for each region's map.
 
-## Changing sites or wind ranges
-Edit the `SITES` list near the top of `refresh.py` (launch arcs in degrees, wind range in km/h:
-`[min, ideal low, ideal high, max]`), commit, then run the workflow again.
+## How it refreshes
+A GitHub Action (`.github/workflows/refresh.yml`) runs `python3 refresh.py .` about every 4 hours and
+commits the new `forecast-*.json` and `regions.json`. Each run queues the next one; an hourly schedule
+restarts the chain if it ever stops. To refresh now: **Actions → Refresh forecast → Run workflow**.
 
-## Notes
-- If the BOM blocks requests from GitHub's servers, the observation panel shows "No recent
-  observation" and everything else keeps working.
-- GitHub pauses scheduled workflows in repos with no activity for 60 days; the 3-hourly data
-  commits count as activity, but if refreshes ever stop, re-enable it from the Actions tab.
-- Data: Open-Meteo (CC BY 4.0), Bureau of Meteorology, SAFA National Site Guide.
+## Changing sites
+Edit `sites.json`, commit, then run the workflow. Adding many sites uses more of Open-Meteo's free daily
+allowance (about 8 "calls" per site per refresh), so keep the total under ~200 sites or refresh less often.
+
+Data: Open-Meteo (CC BY 4.0), Bureau of Meteorology, SAFA National Site Guide, FreeFlightWx, Holfuy.
