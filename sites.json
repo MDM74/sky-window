@@ -1,0 +1,3800 @@
+[
+ {
+  "id": "honeysuckle",
+  "name": "Honeysuckle",
+  "sub": "Australian Capital Territory - Canberra and NSW surrounds",
+  "region": "Southern NSW & ACT",
+  "lat": -35.13037,
+  "lon": 148.31832,
+  "height": 685,
+  "mode": "both",
+  "dirs": [
+   [
+    202.5,
+    270.0,
+    "SSW\u2013W"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "HG4 and PG3",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Honeysuckle",
+  "cond": "W-SSW, Thermic",
+  "type": "Inland",
+  "tow": false
+ },
+ {
+  "id": "lake-george-collector",
+  "name": "Lake George (Collector)",
+  "sub": "Australian Capital Territory - Canberra and NSW surrounds",
+  "region": "Southern NSW & ACT",
+  "lat": -34.96992,
+  "lon": 149.37478,
+  "height": 910,
+  "mode": "both",
+  "dirs": [
+   [
+    67.5,
+    112.5,
+    "ENE\u2013ESE"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Lake%20George%20(Collector)",
+  "cond": "E",
+  "type": "Inland Ridge",
+  "tow": false
+ },
+ {
+  "id": "lake-george-south-launch",
+  "name": "Lake George (South Launch)",
+  "sub": "Australian Capital Territory - Canberra and NSW surrounds",
+  "region": "Southern NSW & ACT",
+  "lat": -35.1036,
+  "lon": 149.3752,
+  "height": 730,
+  "mode": "both",
+  "dirs": [
+   [
+    67.5,
+    112.5,
+    "ENE\u2013ESE"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Lake%20George%20(South%20Launch)",
+  "cond": "E",
+  "type": "Inland Ridge",
+  "tow": false
+ },
+ {
+  "id": "lanyon",
+  "name": "Lanyon",
+  "sub": "Australian Capital Territory - Canberra and NSW surrounds",
+  "region": "Southern NSW & ACT",
+  "lat": -35.48388,
+  "lon": 149.10754,
+  "height": 900,
+  "mode": "both",
+  "dirs": [
+   [
+    247.5,
+    292.5,
+    "WSW\u2013WNW"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Lanyon",
+  "cond": "W",
+  "type": "Inland Hill",
+  "tow": false
+ },
+ {
+  "id": "one-tree-hill-gungahlin",
+  "name": "One Tree Hill, Gungahlin",
+  "sub": "Australian Capital Territory - Canberra and NSW surrounds",
+  "region": "Southern NSW & ACT",
+  "lat": -35.14214,
+  "lon": 149.09166,
+  "height": 876,
+  "mode": "both",
+  "dirs": [
+   [
+    45.0,
+    90.0,
+    "NE\u2013E"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG4 (provisional)",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/One%20Tree%20Hill,%20Gungahlin",
+  "cond": "NE-E",
+  "type": "Inland Hill",
+  "tow": false
+ },
+ {
+  "id": "spring-hill",
+  "name": "Spring Hill",
+  "sub": "Australian Capital Territory - Canberra and NSW surrounds",
+  "region": "Southern NSW & ACT",
+  "lat": -35.09479,
+  "lon": 149.08336,
+  "height": 870,
+  "mode": "both",
+  "dirs": [
+   [
+    225.0,
+    315.0,
+    "SW\u2013NW"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG4 / HG Intermediate",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Spring%20Hill",
+  "cond": "SW-NW",
+  "type": "Inland Hill",
+  "tow": false
+ },
+ {
+  "id": "mount-ovens",
+  "name": "Mount Ovens",
+  "sub": "Blue Mountains",
+  "region": "Sydney & central NSW",
+  "lat": -33.41652,
+  "lon": 149.77762,
+  "height": 450,
+  "mode": "both",
+  "dirs": [
+   [
+    247.5,
+    292.5,
+    "WSW\u2013WNW"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   15,
+   19
+  ],
+  "rating": "HG Restricted: Conditions: 5 - 10 knots with SO supervision ",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Mount%20Ovens",
+  "cond": "West; HG < 15 knots, PG < 10 knots",
+  "type": "Inland ridge and thermic",
+  "tow": false
+ },
+ {
+  "id": "mount-rankin",
+  "name": "Mount Rankin",
+  "sub": "Blue Mountains",
+  "region": "Sydney & central NSW",
+  "lat": -33.32232,
+  "lon": 149.50957,
+  "height": null,
+  "mode": "both",
+  "dirs": [
+   [
+    90.0,
+    135.0,
+    "E\u2013SE"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "HG Restricted: Conditions: 5 - 10 knots with strict SO super",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Mount%20Rankin",
+  "cond": "ESE, Strength: HG < 15 knots, PG < 15 knots",
+  "type": "",
+  "tow": false
+ },
+ {
+  "id": "mt-blackheath",
+  "name": "Mt Blackheath",
+  "sub": "Blue Mountains",
+  "region": "Sydney & central NSW",
+  "lat": -33.64373,
+  "lon": 150.24487,
+  "height": 1040,
+  "mode": "both",
+  "dirs": [
+   [
+    247.5,
+    292.5,
+    "WSW\u2013WNW"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "Main launch: HG Restricted: Conditions: 5 - 10 knots with SO",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Mt%20Blackheath",
+  "cond": "Main launch: WSW - WNW, HG < 15 knots, PG < 15 knots.",
+  "type": "Inland Mountain",
+  "tow": false
+ },
+ {
+  "id": "sofala",
+  "name": "Sofala",
+  "sub": "Blue Mountains",
+  "region": "Sydney & central NSW",
+  "lat": -33.1,
+  "lon": 149.8,
+  "height": null,
+  "mode": "both",
+  "dirs": [
+   [
+    157.5,
+    202.5,
+    "SSE\u2013SSW"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "HG Restricted: Conditions: < 10 knots with SO supervision. H",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Sofala",
+  "cond": "South, HG & PG < 15 knots",
+  "type": "",
+  "tow": false
+ },
+ {
+  "id": "crackneck-lookout",
+  "name": "Crackneck Lookout",
+  "sub": "Central Coast",
+  "region": "Sydney & central NSW",
+  "lat": -33.3944,
+  "lon": 151.483,
+  "height": 105,
+  "mode": "ridge",
+  "dirs": [
+   [
+    90.0,
+    135.0,
+    "E\u2013SE"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG4 / HG Intermediate",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Crackneck%20Lookout",
+  "cond": "E-SE",
+  "type": "Coastal",
+  "tow": false
+ },
+ {
+  "id": "broadwater-national-park",
+  "name": "Broadwater National Park",
+  "sub": "Far North Coast",
+  "region": "Northern NSW",
+  "lat": -29.03389,
+  "lon": 153.45477,
+  "height": 10,
+  "mode": "ridge",
+  "dirs": [
+   [
+    90.0,
+    135.0,
+    "E\u2013SE"
+   ]
+  ],
+  "wind": [
+   30,
+   32,
+   41,
+   43
+  ],
+  "rating": "PG4 / HG4",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Broadwater%20National%20Park",
+  "cond": "-ESE 12-16 knots (PG) 16-23 knots (HG)",
+  "type": "Coastal Dunes",
+  "tow": false
+ },
+ {
+  "id": "montes",
+  "name": "Montes",
+  "sub": "Far North Coast",
+  "region": "Northern NSW",
+  "lat": -28.59113,
+  "lon": 153.46441,
+  "height": 250,
+  "mode": "both",
+  "dirs": [
+   [
+    67.5,
+    135.0,
+    "ENE\u2013SE"
+   ],
+   [
+    67.5,
+    112.5,
+    "ENE\u2013ESE"
+   ]
+  ],
+  "wind": [
+   9,
+   13,
+   25,
+   28
+  ],
+  "rating": "PG4 / HG4",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Montes",
+  "cond": "PG SE to ENE 5-15kt / HG: ESE through to ENE 4-20kt.",
+  "type": "Inland Ridge",
+  "tow": false
+ },
+ {
+  "id": "possums",
+  "name": "Possums",
+  "sub": "Far North Coast",
+  "region": "Northern NSW",
+  "lat": -28.6296,
+  "lon": 153.50683,
+  "height": 160,
+  "mode": "ridge",
+  "dirs": [
+   [
+    22.5,
+    90.0,
+    "NNE\u2013E"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG4 - PG Only",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Possums",
+  "cond": "NNE-E.",
+  "type": "Inland Ridge - Thermic Flying and Coastal Winds.",
+  "tow": false
+ },
+ {
+  "id": "glennies-ridge-lake-st-clair-little-euro",
+  "name": "Glennies Ridge - Lake St Clair (Little Europe)",
+  "sub": "Hunter Valley",
+  "region": "Sydney & central NSW",
+  "lat": -32.3544,
+  "lon": 151.312,
+  "height": 596,
+  "mode": "both",
+  "dirs": [
+   [
+    225.0,
+    315.0,
+    "SW\u2013NW"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG3 / HG Intermediate",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Glennies%20Ridge%20-%20Lake%20St%20Clair%20(Little%20Europe)",
+  "cond": "SW-NW",
+  "type": "Inland ridge",
+  "tow": false
+ },
+ {
+  "id": "hunter-lookout",
+  "name": "Hunter Lookout",
+  "sub": "Hunter Valley",
+  "region": "Sydney & central NSW",
+  "lat": -32.96111,
+  "lon": 151.41417,
+  "height": 450,
+  "mode": "both",
+  "dirs": [
+   [
+    289,
+    349,
+    "WNW\u2013N"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG 5 \u2022 HG Intermediate",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Hunter%20Lookout",
+  "cond": "Launch faces NW at 319\u00b0, 8kn ideal",
+  "type": "",
+  "tow": false
+ },
+ {
+  "id": "nne-heaton-lookout",
+  "name": "NNE Heaton Lookout",
+  "sub": "Hunter Valley",
+  "region": "Sydney & central NSW",
+  "lat": -32.95299,
+  "lon": 151.45953,
+  "height": null,
+  "mode": "both",
+  "dirs": [
+   [
+    13,
+    73,
+    "NNE\u2013ENE"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG 5 rating (This will change as new landing areas are organ",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/NNE%20Heaton%20Lookout",
+  "cond": "NNE at 43\u00b0 \u2022 4-5 knots ideal",
+  "type": "Hill launch, Inland Site",
+  "tow": false
+ },
+ {
+  "id": "se-heaton-lookout",
+  "name": "SE Heaton Lookout",
+  "sub": "Hunter Valley",
+  "region": "Sydney & central NSW",
+  "lat": -32.96772,
+  "lon": 151.46913,
+  "height": 407,
+  "mode": "both",
+  "dirs": [
+   [
+    120,
+    180,
+    "ESE\u2013S"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG 5 rating \u2022 (There is no view of landing area) \u2022 HG Interm",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/SE%20Heaton%20Lookout",
+  "cond": "SE at 150\u00b0 \u2022 Can take SSE \u2022 4-6 knots is ideal",
+  "type": "Hill launch, Inland Site",
+  "tow": false
+ },
+ {
+  "id": "west-heaton-lookout",
+  "name": "West Heaton Lookout",
+  "sub": "Hunter Valley",
+  "region": "Sydney & central NSW",
+  "lat": -32.95357,
+  "lon": 151.45706,
+  "height": 430,
+  "mode": "both",
+  "dirs": [
+   [
+    240,
+    300,
+    "WSW\u2013WNW"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG5, HG Int. As there is no views of Landing area. Rating wi",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/West%20Heaton%20Lookout",
+  "cond": "W at 270\u00b0 \u2022 Ideal is W but can take NW \u2022 4-7 knots",
+  "type": "Hill launch, Inland Site",
+  "tow": false
+ },
+ {
+  "id": "bartletts-reserve-ne-bonnys",
+  "name": "Bartletts Reserve - NE Bonnys",
+  "sub": "Mid North Coast",
+  "region": "Northern NSW",
+  "lat": -31.5948,
+  "lon": 152.8423,
+  "height": 18,
+  "mode": "ridge",
+  "dirs": [],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG4 / HG Advanced",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Bartletts%20Reserve%20-%20NE%20Bonnys",
+  "cond": "",
+  "type": "Small Coastal Ridge",
+  "tow": false
+ },
+ {
+  "id": "crescent-head",
+  "name": "Crescent Head",
+  "sub": "Mid North Coast",
+  "region": "Northern NSW",
+  "lat": -31.1931,
+  "lon": 152.97858,
+  "height": null,
+  "mode": "ridge",
+  "dirs": [
+   [
+    90.0,
+    180.0,
+    "E\u2013S"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "See site guide",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Crescent%20Head",
+  "cond": "E-S",
+  "type": "Coastal",
+  "tow": false
+ },
+ {
+  "id": "grants-headland-se-bonnys",
+  "name": "Grants Headland - SE Bonnys",
+  "sub": "Mid North Coast",
+  "region": "Northern NSW",
+  "lat": -31.6077,
+  "lon": 152.8394,
+  "height": 35,
+  "mode": "ridge",
+  "dirs": [
+   [
+    90.0,
+    135.0,
+    "E\u2013SE"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG3 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Grants%20Headland%20-%20SE%20Bonnys",
+  "cond": "E-SE",
+  "type": "Coastal Dune",
+  "tow": false
+ },
+ {
+  "id": "harrys-lookout",
+  "name": "Harrys Lookout",
+  "sub": "Mid North Coast",
+  "region": "Northern NSW",
+  "lat": -31.456,
+  "lon": 152.931,
+  "height": 35,
+  "mode": "ridge",
+  "dirs": [
+   [
+    67.5,
+    112.5,
+    "ENE\u2013ESE"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG3 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Harrys%20Lookout",
+  "cond": "ENE-ESE",
+  "type": "Coastal Ridge",
+  "tow": false
+ },
+ {
+  "id": "indian-head",
+  "name": "Indian Head",
+  "sub": "Mid North Coast",
+  "region": "Northern NSW",
+  "lat": -31.7316,
+  "lon": 152.7978,
+  "height": 35,
+  "mode": "ridge",
+  "dirs": [
+   [
+    112.5,
+    157.5,
+    "ESE\u2013SSE"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "See site guide",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Indian%20Head",
+  "cond": "SSE-ESE",
+  "type": "Coastal Ridge",
+  "tow": false
+ },
+ {
+  "id": "middle-brother",
+  "name": "Middle brother",
+  "sub": "Mid North Coast",
+  "region": "Northern NSW",
+  "lat": -31.70462,
+  "lon": 152.67544,
+  "height": 548,
+  "mode": "both",
+  "dirs": [
+   [
+    202.5,
+    247.5,
+    "SSW\u2013WSW"
+   ],
+   [
+    112.5,
+    157.5,
+    "ESE\u2013SSE"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG4, HG intermediate",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Middle%20brother",
+  "cond": "SW, SE",
+  "type": "",
+  "tow": false
+ },
+ {
+  "id": "nellies",
+  "name": "Nellies",
+  "sub": "Mid North Coast",
+  "region": "Northern NSW",
+  "lat": -31.7108,
+  "lon": 152.5067,
+  "height": 515,
+  "mode": "both",
+  "dirs": [
+   [
+    225.0,
+    292.5,
+    "SW\u2013WNW"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "See site guide",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Nellies",
+  "cond": "WNW-SW",
+  "type": "",
+  "tow": false
+ },
+ {
+  "id": "north-brother-lookout",
+  "name": "North Brother Lookout",
+  "sub": "Mid North Coast",
+  "region": "Northern NSW",
+  "lat": -31.6572,
+  "lon": 152.7779,
+  "height": 465,
+  "mode": "ridge",
+  "dirs": [
+   [
+    22.5,
+    90.0,
+    "NNE\u2013E"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG4, under PG4 please contact local CFI / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/North%20Brother%20Lookout",
+  "cond": "NNE-E",
+  "type": "Mountain near coast",
+  "tow": false
+ },
+ {
+  "id": "rocky-beach",
+  "name": "Rocky Beach",
+  "sub": "Mid North Coast",
+  "region": "Northern NSW",
+  "lat": -31.43933,
+  "lon": 152.92494,
+  "height": null,
+  "mode": "ridge",
+  "dirs": [
+   [
+    67.5,
+    112.5,
+    "ENE\u2013ESE"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG4. Not suitable for HG.",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Rocky%20Beach",
+  "cond": "ENE-ESE",
+  "type": "Small Coastal Ridge",
+  "tow": false
+ },
+ {
+  "id": "catherine-hill-bay-catho-s",
+  "name": "Catherine Hill Bay (Catho's)",
+  "sub": "Newcastle",
+  "region": "Sydney & central NSW",
+  "lat": -33.15134,
+  "lon": 151.62991,
+  "height": 37,
+  "mode": "ridge",
+  "dirs": [
+   [
+    67.5,
+    112.5,
+    "ENE\u2013ESE"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Intermediate. Great beginner site.",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Catherine%20Hill%20Bay%20(Catho%27s)",
+  "cond": "ESE to ENE, soarable over 10 knots",
+  "type": "Coastal",
+  "tow": false
+ },
+ {
+  "id": "merewether-hickson-street-lookout",
+  "name": "Merewether - Hickson Street Lookout",
+  "sub": "Newcastle",
+  "region": "Sydney & central NSW",
+  "lat": -32.95328,
+  "lon": 151.74642,
+  "height": null,
+  "mode": "ridge",
+  "dirs": [
+   [
+    145,
+    205,
+    "SE\u2013SSW"
+   ],
+   [
+    105,
+    165,
+    "ESE\u2013SSE"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "South facing PG2 \u2022 East face PG3 with supervision \u2022 PG5 rati",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/%20Merewether%20-%20Hickson%20Street%20Lookout",
+  "cond": "S - SSE (175\u00b0 \u2013 135\u00b0 True), soarable over 10 knots",
+  "type": "Coastal ridge",
+  "tow": false
+ },
+ {
+  "id": "moonee-moonee",
+  "name": "Moonee Moonee",
+  "sub": "Newcastle",
+  "region": "Sydney & central NSW",
+  "lat": -33.17155,
+  "lon": 151.62991,
+  "height": 52,
+  "mode": "ridge",
+  "dirs": [
+   [
+    67.5,
+    90.0,
+    "ENE\u2013E"
+   ],
+   [
+    45.0,
+    90.0,
+    "NE\u2013E"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG3 / HG Intermediate",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Moonee%20Moonee",
+  "cond": "E to ENE (Ideally ENE 10 knots) \u2022 Soarable over 10 knots",
+  "type": "Coastal Ridge",
+  "tow": false
+ },
+ {
+  "id": "strzelecki-lookout",
+  "name": "Strzelecki lookout",
+  "sub": "Newcastle",
+  "region": "Sydney & central NSW",
+  "lat": -32.9368,
+  "lon": 151.777,
+  "height": 75,
+  "mode": "ridge",
+  "dirs": [
+   [
+    112.5,
+    180.0,
+    "ESE\u2013S"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "HG Intermediate, PG3",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Strzelecki%20lookout",
+  "cond": "S- ESE",
+  "type": "Coastal cliff",
+  "tow": false
+ },
+ {
+  "id": "manilla-mt-borah",
+  "name": "Manilla - Mt Borah",
+  "sub": "New England",
+  "region": "Northern NSW",
+  "lat": -30.67635,
+  "lon": 150.6121,
+  "height": 880,
+  "mode": "both",
+  "dirs": [],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG2, HG Intermediate",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Manilla%20-%20Mt%20Borah",
+  "cond": "All",
+  "type": "Inland Hill",
+  "tow": false
+ },
+ {
+  "id": "bungan",
+  "name": "Bungan",
+  "sub": "Northern Beaches",
+  "region": "Sydney & central NSW",
+  "lat": -33.67137,
+  "lon": 151.31837,
+  "height": 30,
+  "mode": "ridge",
+  "dirs": [
+   [
+    45.0,
+    90.0,
+    "NE\u2013E"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "Strictly PG5 (not recommended for HG)",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Bungan",
+  "cond": "Best in ENE as it allows flights along ridge above beach without turbulence from Bungan Headland.",
+  "type": "Coastal Cliff with grass slope above. Grass area slopes away",
+  "tow": false
+ },
+ {
+  "id": "cooks-terrace",
+  "name": "Cooks Terrace",
+  "sub": "Northern Beaches",
+  "region": "Sydney & central NSW",
+  "lat": -33.68745,
+  "lon": 151.30904,
+  "height": 25,
+  "mode": "ridge",
+  "dirs": [
+   [
+    45.0,
+    90.0,
+    "NE\u2013E"
+   ],
+   [
+    67.5,
+    112.5,
+    "ENE\u2013ESE"
+   ],
+   [
+    22.5,
+    67.5,
+    "NNE\u2013ENE"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG4 with the following exceptions: * PG3 but only after appr",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Cooks%20Terrace",
+  "cond": "HG: NE-E, PG: East. Site will accommodate ENE to ESE for PG2. PG4 rated pilots may fly NE ridge in NE wind direction.",
+  "type": "Coastal Cliff",
+  "tow": false
+ },
+ {
+  "id": "long-reef-ne",
+  "name": "Long Reef NE",
+  "sub": "Northern Beaches",
+  "region": "Sydney & central NSW",
+  "lat": -33.74134,
+  "lon": 151.31485,
+  "height": 30,
+  "mode": "ridge",
+  "dirs": [
+   [
+    22.5,
+    67.5,
+    "NNE\u2013ENE"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG2 (as per SAFA requirements) / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Long%20Reef%20NE",
+  "cond": "North East",
+  "type": "Moderately steep coastal hill.",
+  "tow": false
+ },
+ {
+  "id": "long-reef-se",
+  "name": "Long Reef SE",
+  "sub": "Northern Beaches",
+  "region": "Sydney & central NSW",
+  "lat": -33.74232,
+  "lon": 151.31297,
+  "height": 30,
+  "mode": "ridge",
+  "dirs": [
+   [
+    135.0,
+    180.0,
+    "SE\u2013S"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG2/3 under the supervision of an SPHGC Safety Officer or SP",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Long%20Reef%20SE",
+  "cond": "South to South East",
+  "type": "Steep coastal hill, covered in grass, scrub and shale.",
+  "tow": false
+ },
+ {
+  "id": "mona-vale",
+  "name": "Mona Vale",
+  "sub": "Northern Beaches",
+  "region": "Sydney & central NSW",
+  "lat": -33.67176,
+  "lon": 151.31783,
+  "height": 20,
+  "mode": "ridge",
+  "dirs": [
+   [
+    135.0,
+    180.0,
+    "SE\u2013S"
+   ],
+   [
+    157.5,
+    180.0,
+    "SSE\u2013S"
+   ],
+   [
+    180.0,
+    225.0,
+    "S\u2013SW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG4 (not recommended for HG)",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Mona%20Vale",
+  "cond": "South to South East. Flight characteristics change with slight wind direction variation. Best in S-SSE. Do not launch in SSW due to rotor from upwind headlands ",
+  "type": "Coastal Cliff with grass slope above. Narrow chute launch be",
+  "tow": false
+ },
+ {
+  "id": "newport",
+  "name": "Newport",
+  "sub": "Northern Beaches",
+  "region": "Sydney & central NSW",
+  "lat": -33.649,
+  "lon": 151.3248,
+  "height": 25,
+  "mode": "ridge",
+  "dirs": [
+   [
+    135.0,
+    180.0,
+    "SE\u2013S"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG4 in front of the road. Otherwise PG5. HG Intermediate.",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Newport",
+  "cond": "South to South East",
+  "type": "Small coastal cliff plus high coastal hill.",
+  "tow": false
+ },
+ {
+  "id": "turimetta",
+  "name": "Turimetta",
+  "sub": "Northern Beaches",
+  "region": "Sydney & central NSW",
+  "lat": -33.6965,
+  "lon": 151.3102,
+  "height": 20,
+  "mode": "ridge",
+  "dirs": [
+   [
+    112.5,
+    157.5,
+    "ESE\u2013SSE"
+   ],
+   [
+    90.0,
+    135.0,
+    "E\u2013SE"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG4 / HG Intermediate",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Turimetta",
+  "cond": "South East but will tolerate ESE",
+  "type": "Mixture of coastal cliffs and steeply sloping faces with man",
+  "tow": false
+ },
+ {
+  "id": "warriewood",
+  "name": "Warriewood",
+  "sub": "Northern Beaches",
+  "region": "Sydney & central NSW",
+  "lat": -33.69355,
+  "lon": 151.3105,
+  "height": 40,
+  "mode": "ridge",
+  "dirs": [
+   [
+    22.5,
+    67.5,
+    "NNE\u2013ENE"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG4 / HG Intermediate",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Warriewood",
+  "cond": "North East. Does not tolerate too much deviation from straight on at launch before flying characteristics change.",
+  "type": "Coastal Cliff",
+  "tow": false
+ },
+ {
+  "id": "conargo-deniliquin",
+  "name": "Conargo (Deniliquin)",
+  "sub": "Riverina",
+  "region": "Southern NSW & ACT",
+  "lat": -35.31115,
+  "lon": 145.01105,
+  "height": null,
+  "mode": "thermal",
+  "dirs": [],
+  "wind": [
+   0,
+   4,
+   18,
+   24
+  ],
+  "rating": "See site guide",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Conargo%20(Deniliquin)",
+  "cond": "",
+  "type": "Tow paddocks",
+  "tow": true
+ },
+ {
+  "id": "cambewarra",
+  "name": "Cambewarra",
+  "sub": "South Coast",
+  "region": "Southern NSW & ACT",
+  "lat": -34.80042,
+  "lon": 150.57732,
+  "height": 680,
+  "mode": "both",
+  "dirs": [
+   [
+    90.0,
+    180.0,
+    "E\u2013S"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "HG Intermediate with inland experience / PG5",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Cambewarra",
+  "cond": "E-S",
+  "type": "Ridge soarable, thermals",
+  "tow": false
+ },
+ {
+  "id": "hill-60",
+  "name": "Hill 60",
+  "sub": "South Coast",
+  "region": "Southern NSW & ACT",
+  "lat": -34.4915,
+  "lon": 150.9173,
+  "height": 60,
+  "mode": "ridge",
+  "dirs": [
+   [
+    22.5,
+    67.5,
+    "NNE\u2013ENE"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Hill%2060",
+  "cond": "NE",
+  "type": "Coastal",
+  "tow": false
+ },
+ {
+  "id": "stanwell-park-bald-hill",
+  "name": "Stanwell Park - Bald Hill",
+  "sub": "South Coast",
+  "region": "Southern NSW & ACT",
+  "lat": -34.22336,
+  "lon": 150.99783,
+  "height": 180,
+  "mode": "ridge",
+  "dirs": [
+   [
+    90.0,
+    180.0,
+    "E\u2013S"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG4 / HG Intermediate",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Stanwell%20Park%20-%20Bald%20Hill",
+  "cond": "S-E",
+  "type": "Coastal",
+  "tow": false
+ },
+ {
+  "id": "tongarra",
+  "name": "Tongarra",
+  "sub": "South Coast",
+  "region": "Southern NSW & ACT",
+  "lat": -34.60026,
+  "lon": 150.67937,
+  "height": 620,
+  "mode": "ridge",
+  "dirs": [
+   [
+    22.5,
+    67.5,
+    "NNE\u2013ENE"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "See site guide",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Tongarra",
+  "cond": "NE",
+  "type": "Escarpment behind coast",
+  "tow": false
+ },
+ {
+  "id": "mamacreek",
+  "name": "Ma Ma Creek",
+  "sub": "Lockyer Valley",
+  "region": "South-East Queensland",
+  "lat": -27.63696,
+  "lon": 152.14366,
+  "height": null,
+  "mode": "both",
+  "dirs": [
+   [
+    22.5,
+    112.5,
+    "NE\u2013E"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   22,
+   26
+  ],
+  "rating": "PG2",
+  "club": "Wicked Wings",
+  "url": "https://siteguide.org.au/Sites/Details/Ma%20Ma%20Creek",
+  "cta": null,
+  "note": "Military airspace limits on weekdays; contact Wicked Wings first.",
+  "holfuy": null,
+  "tide_note": null,
+  "guide_name": "Ma Ma Creek",
+  "url_guide": "https://siteguide.org.au/Sites/Details/Ma%20Ma%20Creek"
+ },
+ {
+  "id": "wilsons",
+  "name": "Wilson's",
+  "sub": "Toowoomba Range",
+  "region": "South-East Queensland",
+  "lat": -27.69168,
+  "lon": 151.99881,
+  "height": 718,
+  "mode": "thermal",
+  "dirs": [
+   [
+    22.5,
+    67.5,
+    "NE"
+   ]
+  ],
+  "wind": [
+   3,
+   6,
+   18,
+   24
+  ],
+  "rating": "PG4",
+  "club": "Wicked Wings",
+  "url": "https://siteguide.org.au/Sites/Details/Wilson's",
+  "cta": null,
+  "note": null,
+  "holfuy": null,
+  "tide_note": null,
+  "guide_name": "Wilson's",
+  "url_guide": "https://siteguide.org.au/Sites/Details/Wilson%27s"
+ },
+ {
+  "id": "eungella",
+  "name": "Eungella",
+  "sub": "North Queensland",
+  "region": "North Queensland",
+  "lat": -21.13116,
+  "lon": 148.49395,
+  "height": 660,
+  "mode": "both",
+  "dirs": [
+   [
+    67.5,
+    135.0,
+    "ENE\u2013SE"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "See site guide",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Eungella",
+  "cond": "ENE-SE",
+  "type": "Inland",
+  "tow": false
+ },
+ {
+  "id": "gillies-lookout",
+  "name": "Gillies Lookout",
+  "sub": "Cairns",
+  "region": "North Queensland",
+  "lat": -17.2,
+  "lon": 145.7,
+  "height": 750,
+  "mode": "both",
+  "dirs": [
+   [
+    45.0,
+    135.0,
+    "NE\u2013SE"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "HG Advanced / PG5",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Gillies%20Lookout",
+  "cond": "SE-NE",
+  "type": "Inland mountain range",
+  "tow": false
+ },
+ {
+  "id": "rex-lookout",
+  "name": "Rex Lookout",
+  "sub": "Cairns",
+  "region": "North Queensland",
+  "lat": -16.64646,
+  "lon": 145.56545,
+  "height": 55,
+  "mode": "ridge",
+  "dirs": [
+   [
+    90.0,
+    135.0,
+    "E\u2013SE"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "HG Supervised, PG4",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Rex%20Lookout",
+  "cond": "E-SE",
+  "type": "Coastal",
+  "tow": false
+ },
+ {
+  "id": "killarney",
+  "name": "Killarney",
+  "sub": "Four launches",
+  "region": "South-East Queensland",
+  "lat": -28.22152,
+  "lon": 152.35104,
+  "height": null,
+  "mode": "both",
+  "dirs": [
+   [
+    337.5,
+    45,
+    "N launch (NNW\u2013NE)"
+   ],
+   [
+    67.5,
+    112.5,
+    "E launch"
+   ],
+   [
+    112.5,
+    157.5,
+    "SE launch (ESE\u2013SSE)"
+   ],
+   [
+    247.5,
+    292.5,
+    "W launch (WSW\u2013WNW)"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   25,
+   30
+  ],
+  "rating": "N PG2 \u00b7 SE PG3 \u00b7 E/W PG4",
+  "club": "Check site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Killarney%20-%20N%20Launch",
+  "cta": null,
+  "note": null,
+  "holfuy": null,
+  "tide_note": null,
+  "guide_name": "Killarney",
+  "url_guide": "https://siteguide.org.au/Sites/Details/Killarney"
+ },
+ {
+  "id": "beechmont",
+  "name": "Beechmont",
+  "sub": "Rosin's Lookout",
+  "region": "South-East Queensland",
+  "lat": -28.117819,
+  "lon": 153.201971,
+  "height": 530,
+  "mode": "both",
+  "dirs": [
+   [
+    45,
+    157.5,
+    "NE\u2013SSE"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG2",
+  "club": "Canungra Hang Gliding Club",
+  "url": "https://siteguide.org.au/Sites/Details/Beechmont%20-%20Rosin's%20Lookout",
+  "cta": null,
+  "note": null,
+  "holfuy": "1342",
+  "tide_note": null,
+  "guide_name": "Beechmont - Rosin's Lookout",
+  "url_guide": "https://siteguide.org.au/Sites/Details/Beechmont%20-%20Rosin%27s%20Lookout"
+ },
+ {
+  "id": "hinchies",
+  "name": "Hinchcliffe's",
+  "sub": "Flattop",
+  "region": "South-East Queensland",
+  "lat": -28.07125,
+  "lon": 153.14554,
+  "height": 527,
+  "mode": "thermal",
+  "dirs": [
+   [
+    90,
+    180,
+    "E\u2013S"
+   ]
+  ],
+  "wind": [
+   3,
+   6,
+   18,
+   24
+  ],
+  "rating": "PG3",
+  "club": "Canungra Hang Gliding Club",
+  "url": "https://siteguide.org.au/Sites/Details/Hinchcliffe's%20(Hart's,%20Flattop)",
+  "cta": 6500,
+  "note": null,
+  "holfuy": null,
+  "tide_note": null,
+  "guide_name": "Hinchcliffe's (Hart's, Flattop)",
+  "url_guide": "https://siteguide.org.au/Sites/Details/Hinchcliffe%27s%20(Hart%27s,%20Flattop)"
+ },
+ {
+  "id": "tamborine",
+  "name": "Mt Tamborine",
+  "sub": "Tambo launch",
+  "region": "South-East Queensland",
+  "lat": -27.95028,
+  "lon": 153.18104,
+  "height": 548,
+  "mode": "thermal",
+  "dirs": [
+   [
+    225,
+    315,
+    "SW\u2013NW"
+   ]
+  ],
+  "wind": [
+   3,
+   6,
+   18,
+   24
+  ],
+  "rating": "PG4",
+  "club": "Canungra Hang Gliding Club",
+  "url": "https://siteguide.org.au/Sites/Details/Mt.%20Tamborine",
+  "cta": 7500,
+  "note": null,
+  "holfuy": "1312",
+  "tide_note": null,
+  "guide_name": "Mt. Tamborine",
+  "url_guide": "https://siteguide.org.au/Sites/Details/Mt.%20Tamborine"
+ },
+ {
+  "id": "buchys",
+  "name": "Buchy's",
+  "sub": "Gerrards Lookout",
+  "region": "South-East Queensland",
+  "lat": -26.731103,
+  "lon": 152.901987,
+  "height": 375,
+  "mode": "both",
+  "dirs": [
+   [
+    67.5,
+    112.5,
+    "ENE\u2013ESE"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG2",
+  "club": "Sunshine Coast Free Flyers",
+  "url": "https://freeflyers.com.au/buchys/",
+  "cta": null,
+  "note": null,
+  "holfuy": "1622",
+  "tide_note": null,
+  "guide_name": "Buchy's, at Gerrards Lookout",
+  "url_guide": "https://siteguide.org.au/Sites/Details/Buchy%27s,%20at%20Gerrards%20Lookout%20"
+ },
+ {
+  "id": "widgee",
+  "name": "Mt Widgee",
+  "sub": "West of Gympie",
+  "region": "South-East Queensland",
+  "lat": -26.2476,
+  "lon": 152.361,
+  "height": 620,
+  "mode": "both",
+  "dirs": [
+   [
+    90,
+    157.5,
+    "E\u2013SSE"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG2",
+  "club": "Sunshine Coast Free Flyers",
+  "url": "https://freeflyers.com.au/widgee/",
+  "cta": null,
+  "note": "Bombout owner needs 24 hours notice.",
+  "holfuy": null,
+  "tide_note": null,
+  "guide_name": "Mt. Widgee",
+  "url_guide": "https://siteguide.org.au/Sites/Details/Mt.%20Widgee"
+ },
+ {
+  "id": "cartwright",
+  "name": "Point Cartwright",
+  "sub": "Buddina",
+  "region": "South-East Queensland",
+  "lat": -26.68041,
+  "lon": 153.13835,
+  "height": 22,
+  "mode": "ridge",
+  "dirs": [
+   [
+    112.5,
+    157.5,
+    "SSE\u2013ESE"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG2 (controlled airspace)",
+  "club": "Sunshine Coast Free Flyers",
+  "url": "https://freeflyers.com.au/carties/",
+  "cta": null,
+  "note": null,
+  "holfuy": null,
+  "tide_note": null,
+  "guide_name": "Point Cartwright",
+  "url_guide": "https://siteguide.org.au/Sites/Details/Point%20Cartwright"
+ },
+ {
+  "id": "rainbow",
+  "name": "Rainbow Beach",
+  "sub": "Carlo Sand Blow",
+  "region": "South-East Queensland",
+  "lat": -25.9148,
+  "lon": 153.0996,
+  "height": 90,
+  "mode": "ridge",
+  "dirs": [
+   [
+    22.5,
+    67.5,
+    "NNE\u2013ENE"
+   ]
+  ],
+  "wind": [
+   12,
+   15,
+   26,
+   32
+  ],
+  "rating": "PG2",
+  "club": "Sunshine Coast Free Flyers",
+  "url": "https://freeflyers.com.au/rainbow-beach/",
+  "cta": null,
+  "note": null,
+  "holfuy": null,
+  "tide": true,
+  "tide_note": "Some high tides leave no safe beach landing below launch.",
+  "guide_name": "Rainbow Beach - Carlo Sand Blow",
+  "url_guide": "https://siteguide.org.au/Sites/Details/Rainbow%20Beach%20-%20Carlo%20Sand%20Blow"
+ },
+ {
+  "id": "sunrise",
+  "name": "Sunrise Beach",
+  "sub": "Noosa",
+  "region": "South-East Queensland",
+  "lat": -26.4152,
+  "lon": 153.1102,
+  "height": 23,
+  "mode": "ridge",
+  "dirs": [
+   [
+    67.5,
+    112.5,
+    "E"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "All levels (induction required)",
+  "club": "Sunshine Coast Free Flyers",
+  "url": "https://freeflyers.com.au/sunrise/",
+  "cta": null,
+  "note": null,
+  "holfuy": null,
+  "tide": true,
+  "tide_note": null,
+  "guide_name": "Sunrise Beach",
+  "url_guide": "https://siteguide.org.au/Sites/Details/Sunrise%20Beach"
+ },
+ {
+  "id": "teewah",
+  "name": "Teewah Beach",
+  "sub": "Coloured sands",
+  "region": "South-East Queensland",
+  "lat": -26.26887,
+  "lon": 153.06666,
+  "height": 30,
+  "mode": "ridge",
+  "dirs": [
+   [
+    67.5,
+    112.5,
+    "E"
+   ]
+  ],
+  "wind": [
+   13,
+   16,
+   26,
+   30
+  ],
+  "rating": "PG2",
+  "club": "Sunshine Coast Free Flyers",
+  "url": "https://freeflyers.com.au/teewah-beach/",
+  "cta": null,
+  "note": null,
+  "holfuy": null,
+  "tide": true,
+  "tide_note": "4WD beach access: check tide before driving.",
+  "guide_name": "Teewah Beach",
+  "url_guide": "https://siteguide.org.au/Sites/Details/Teewah%20Beach"
+ },
+ {
+  "id": "cairns-bay",
+  "name": "Cairns Bay",
+  "sub": "East Coast",
+  "region": "Victoria coast",
+  "lat": -38.48583,
+  "lon": 144.96674,
+  "height": 30,
+  "mode": "ridge",
+  "dirs": [
+   [
+    180.0,
+    225.0,
+    "S\u2013SW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG4 / HG Intermediate",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Cairns%20Bay",
+  "cond": "S - SSW - SW",
+  "type": "Coastal",
+  "tow": false
+ },
+ {
+  "id": "cape-liptrap",
+  "name": "Cape Liptrap",
+  "sub": "East Coast",
+  "region": "Victoria coast",
+  "lat": -38.90361,
+  "lon": 145.92032,
+  "height": 90,
+  "mode": "ridge",
+  "dirs": [
+   [
+    247.5,
+    292.5,
+    "WSW\u2013WNW"
+   ],
+   [
+    202.5,
+    247.5,
+    "SSW\u2013WSW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG4 / HG Intermediate",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Cape%20Liptrap",
+  "cond": "W,SW",
+  "type": "Coastal Cliffs",
+  "tow": false
+ },
+ {
+  "id": "craigie-rd-mt-martha",
+  "name": "Craigie Rd, Mt Martha",
+  "sub": "East Coast",
+  "region": "Victoria coast",
+  "lat": -38.25185,
+  "lon": 145.02719,
+  "height": 30,
+  "mode": "ridge",
+  "dirs": [
+   [
+    247.5,
+    292.5,
+    "WSW\u2013WNW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG5, PG4 Endorsed (Other PG4 under supervision) / HG Advance",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Craigie%20Rd,%20Mt%20Martha",
+  "cond": "WSW-WNW",
+  "type": "Coastal Cliff",
+  "tow": false
+ },
+ {
+  "id": "eagles-nest",
+  "name": "Eagles Nest",
+  "sub": "East Coast",
+  "region": "Victoria coast",
+  "lat": -38.66797,
+  "lon": 145.67034,
+  "height": 35,
+  "mode": "ridge",
+  "dirs": [
+   [
+    112.5,
+    157.5,
+    "ESE\u2013SSE"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG4 / HG Intermediate (PG2 / HG Supervised?)",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Eagles%20Nest",
+  "cond": "SE",
+  "type": "Coastal Cliff",
+  "tow": false
+ },
+ {
+  "id": "flinders-golf-club",
+  "name": "Flinders Golf Club",
+  "sub": "East Coast",
+  "region": "Victoria coast",
+  "lat": -38.479,
+  "lon": 145.0127,
+  "height": 35,
+  "mode": "ridge",
+  "dirs": [
+   [
+    157.5,
+    202.5,
+    "SSE\u2013SSW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Flinders%20Golf%20Club",
+  "cond": "SSW - SSE",
+  "type": "Coastal cliffs",
+  "tow": false
+ },
+ {
+  "id": "flinders-monument",
+  "name": "Flinders Monument",
+  "sub": "East Coast",
+  "region": "Victoria coast",
+  "lat": -38.47486,
+  "lon": 145.02413,
+  "height": 40,
+  "mode": "ridge",
+  "dirs": [
+   [
+    67.5,
+    112.5,
+    "ENE\u2013ESE"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "Advanced HG, PG5 - PG4 with the Supervision of SO/SSO",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Flinders%20Monument",
+  "cond": "E",
+  "type": "Coastal cliffs",
+  "tow": false
+ },
+ {
+  "id": "kilcunda",
+  "name": "Kilcunda",
+  "sub": "East Coast",
+  "region": "Victoria coast",
+  "lat": -38.5622,
+  "lon": 145.4921,
+  "height": 15,
+  "mode": "ridge",
+  "dirs": [
+   [
+    180.0,
+    225.0,
+    "S\u2013SW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Kilcunda",
+  "cond": "S-SW",
+  "type": "Coastal Dunes",
+  "tow": false
+ },
+ {
+  "id": "portsea",
+  "name": "Portsea",
+  "sub": "East Coast",
+  "region": "Victoria coast",
+  "lat": -38.32981,
+  "lon": 144.6956,
+  "height": 20,
+  "mode": "ridge",
+  "dirs": [
+   [
+    180.0,
+    225.0,
+    "S\u2013SW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Portsea",
+  "cond": "S-SW up to 20kts maximum",
+  "type": "Coastal dunes/cliffs",
+  "tow": false
+ },
+ {
+  "id": "red-bluff",
+  "name": "Red Bluff",
+  "sub": "East Coast",
+  "region": "Victoria coast",
+  "lat": -37.95658,
+  "lon": 145.00743,
+  "height": 20,
+  "mode": "ridge",
+  "dirs": [
+   [
+    202.5,
+    247.5,
+    "SSW\u2013WSW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG5 with endorsement. PG4 with endorsement, and under the on",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Red%20Bluff",
+  "cond": "SSW-WSW 9-15kn",
+  "type": "Coastal",
+  "tow": false
+ },
+ {
+  "id": "shoreham",
+  "name": "Shoreham",
+  "sub": "East Coast",
+  "region": "Victoria coast",
+  "lat": -38.43975,
+  "lon": 145.04328,
+  "height": 24,
+  "mode": "ridge",
+  "dirs": [
+   [
+    90.0,
+    112.5,
+    "E\u2013ESE"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG4 / HG Intermediate",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Shoreham",
+  "cond": "E - ESE",
+  "type": "Coastal Cliff",
+  "tow": false
+ },
+ {
+  "id": "dunvegan-road-phillip-island",
+  "name": "Dunvegan Road, Phillip Island",
+  "sub": "Phillip Island",
+  "region": "Victoria coast",
+  "lat": -38.51104,
+  "lon": 145.29013,
+  "height": null,
+  "mode": "ridge",
+  "dirs": [
+   [
+    180.0,
+    225.0,
+    "S\u2013SW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "HG Int, PG4, PG3 under supervision of PG5",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Dunvegan%20Road,%20Phillip%20Island",
+  "cond": "SSW (214 deg true)",
+  "type": "Coastal cliff",
+  "tow": false
+ },
+ {
+  "id": "fisher-street-phillip-island",
+  "name": "Fisher Street, Phillip Island",
+  "sub": "Phillip Island",
+  "region": "Victoria coast",
+  "lat": -38.46007,
+  "lon": 145.18528,
+  "height": 12,
+  "mode": "ridge",
+  "dirs": [
+   [
+    315.0,
+    337.5,
+    "NW\u2013NNW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG4",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Fisher%20Street,%20Phillip%20Island",
+  "cond": "NNW-NW",
+  "type": "Low coastal cliffs.",
+  "tow": false
+ },
+ {
+  "id": "grossard-point-phillip-island",
+  "name": "Grossard Point, Phillip Island",
+  "sub": "Phillip Island",
+  "region": "Victoria coast",
+  "lat": -38.46853,
+  "lon": 145.16542,
+  "height": 17,
+  "mode": "ridge",
+  "dirs": [
+   [
+    292.5,
+    337.5,
+    "WNW\u2013NNW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG4 / HG Intermediate",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Grossard%20Point,%20Phillip%20Island",
+  "cond": "NW at 10-15kn",
+  "type": "Low coastal cliffs.",
+  "tow": false
+ },
+ {
+  "id": "phillip-island",
+  "name": "Phillip Island",
+  "sub": "Phillip Island",
+  "region": "Victoria coast",
+  "lat": -38.48,
+  "lon": 145.24,
+  "height": null,
+  "mode": "ridge",
+  "dirs": [],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "See site guide",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Phillip%20Island",
+  "cond": "",
+  "type": "Coastal",
+  "tow": false
+ },
+ {
+  "id": "rhyll-phillip-island",
+  "name": "Rhyll, Phillip Island",
+  "sub": "Phillip Island",
+  "region": "Victoria coast",
+  "lat": -38.45993,
+  "lon": 145.30912,
+  "height": 16,
+  "mode": "ridge",
+  "dirs": [
+   [
+    337.5,
+    90.0,
+    "NNW\u2013E"
+   ],
+   [
+    337.5,
+    22.5,
+    "NNW\u2013NNE"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG5 / HG Advanced",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Rhyll,%20Phillip%20Island",
+  "cond": "East to NNW, North is best. 10 + Knots.",
+  "type": "Low coastal cliffs.",
+  "tow": false
+ },
+ {
+  "id": "eagle-rise",
+  "name": "Eagle Rise",
+  "sub": "East Inland",
+  "region": "Victoria inland",
+  "lat": -36.40973,
+  "lon": 146.65192,
+  "height": 365,
+  "mode": "both",
+  "dirs": [
+   [
+    157.5,
+    202.5,
+    "SSE\u2013SSW"
+   ],
+   [
+    112.5,
+    157.5,
+    "ESE\u2013SSE"
+   ],
+   [
+    180.0,
+    225.0,
+    "S\u2013SW"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "HG only - Intermediate",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Eagle%20Rise",
+  "cond": "S, SE, SSW",
+  "type": "Inland ridge",
+  "tow": false
+ },
+ {
+  "id": "great-missenden-previously-known-as-land",
+  "name": "Great Missenden (Previously known as Landscape)",
+  "sub": "East Inland",
+  "region": "Victoria inland",
+  "lat": -37.0973,
+  "lon": 145.17165,
+  "height": 425,
+  "mode": "both",
+  "dirs": [
+   [
+    0.0,
+    45.0,
+    "N\u2013NE"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "HG Advanced / PG4, PG3 supervised by PG5",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Great%20Missenden%20(Previously%20known%20as%20Landscape)",
+  "cond": "N-NE Launch",
+  "type": "Inland hill",
+  "tow": false
+ },
+ {
+  "id": "gundowring-savhill",
+  "name": "Gundowring (Savhill)",
+  "sub": "East Inland",
+  "region": "Victoria inland",
+  "lat": -36.39551,
+  "lon": 147.09023,
+  "height": 640,
+  "mode": "both",
+  "dirs": [
+   [
+    315.0,
+    0.0,
+    "NW\u2013N"
+   ],
+   [
+    180.0,
+    225.0,
+    "S\u2013SW"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG4/HG Supervised, PG2 Require PG4 supervision, PG3 must be ",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Gundowring%20(Savhill)",
+  "cond": "NNW, SSW",
+  "type": "Inland ridge",
+  "tow": false
+ },
+ {
+  "id": "locksley-field",
+  "name": "Locksley Field",
+  "sub": "East Inland",
+  "region": "Victoria inland",
+  "lat": -36.814,
+  "lon": 145.348,
+  "height": 165,
+  "mode": "thermal",
+  "dirs": [],
+  "wind": [
+   0,
+   4,
+   18,
+   24
+  ],
+  "rating": "See site guide",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Locksley%20Field",
+  "cond": "",
+  "type": "Air field",
+  "tow": true
+ },
+ {
+  "id": "manny-s",
+  "name": "Manny's",
+  "sub": "East Inland",
+  "region": "Victoria inland",
+  "lat": -36.41386,
+  "lon": 146.62358,
+  "height": 496,
+  "mode": "both",
+  "dirs": [
+   [
+    180.0,
+    202.5,
+    "S\u2013SSW"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG2 / HG Supervised. PG2 require PG4/SO supervision. HG Sup ",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Manny%27s",
+  "cond": "S-SSW",
+  "type": "Inland ridge",
+  "tow": false
+ },
+ {
+  "id": "mt-broughton-thistle-hill",
+  "name": "Mt Broughton (Thistle Hill)",
+  "sub": "East Inland",
+  "region": "Victoria inland",
+  "lat": -37.12269,
+  "lon": 145.41304,
+  "height": 630,
+  "mode": "both",
+  "dirs": [
+   [
+    202.5,
+    247.5,
+    "SSW\u2013WSW"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG2, HG Intermediate",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Mt%20Broughton%20(Thistle%20Hill)",
+  "cond": "SW",
+  "type": "Inland hills",
+  "tow": false
+ },
+ {
+  "id": "mt-buffalo-reed-s-lookout-paraglider-lau",
+  "name": "Mt Buffalo \u2013 Reed\u2019s Lookout Paraglider launch",
+  "sub": "East Inland",
+  "region": "Victoria inland",
+  "lat": -36.715,
+  "lon": 146.822,
+  "height": 380,
+  "mode": "both",
+  "dirs": [],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG5, PG4 under FI/SSO supervision. Unsuitable for Hang glide",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Mt%20Buffalo%20%E2%80%93%20Reed%E2%80%99s%20Lookout%20Paraglider%20launch",
+  "cond": "",
+  "type": "Inland mountain",
+  "tow": false
+ },
+ {
+  "id": "mt-buffalo-the-gorge-hg-ramp",
+  "name": "Mt Buffalo - The Gorge HG Ramp",
+  "sub": "East Inland",
+  "region": "Victoria inland",
+  "lat": -36.7216,
+  "lon": 146.8236,
+  "height": 380,
+  "mode": "both",
+  "dirs": [
+   [
+    22.5,
+    67.5,
+    "NNE\u2013ENE"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "The Gorge HG Launch - HG Advanced, HG Int under HG Adv super",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Mt%20Buffalo%20-%20The%20Gorge%20HG%20Ramp",
+  "cond": "NE",
+  "type": "Inland mountain",
+  "tow": false
+ },
+ {
+  "id": "mt-dandenong",
+  "name": "Mt Dandenong",
+  "sub": "East Inland",
+  "region": "Victoria inland",
+  "lat": -37.83493,
+  "lon": 145.34683,
+  "height": 445,
+  "mode": "both",
+  "dirs": [
+   [
+    270.0,
+    315.0,
+    "W\u2013NW"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "Advanced HG. PG5 (with advanced inland experience and ground",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Mt%20Dandenong",
+  "cond": "WNW",
+  "type": "Inland mountain",
+  "tow": false
+ },
+ {
+  "id": "mt-donna-buang",
+  "name": "Mt Donna Buang",
+  "sub": "East Inland",
+  "region": "Victoria inland",
+  "lat": -37.71028,
+  "lon": 145.65793,
+  "height": 945,
+  "mode": "both",
+  "dirs": [
+   [
+    157.5,
+    202.5,
+    "SSE\u2013SSW"
+   ],
+   [
+    337.5,
+    22.5,
+    "NNW\u2013NNE"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "Advanced HG only",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Mt%20Donna%20Buang",
+  "cond": "Light to moderate S or light N",
+  "type": "Inland mountain range",
+  "tow": false
+ },
+ {
+  "id": "mt-elliot",
+  "name": "Mt Elliot",
+  "sub": "East Inland",
+  "region": "Victoria inland",
+  "lat": -36.18316,
+  "lon": 147.9791,
+  "height": 600,
+  "mode": "both",
+  "dirs": [
+   [
+    292.5,
+    337.5,
+    "WNW\u2013NNW"
+   ],
+   [
+    22.5,
+    67.5,
+    "NNE\u2013ENE"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG4 / HG Intermediate. PG2 and PG3 require PG4 supervision. ",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Mt%20Elliot",
+  "cond": "NW, NE",
+  "type": "Inland mountain",
+  "tow": false
+ },
+ {
+  "id": "mt-emu",
+  "name": "Mt Emu",
+  "sub": "East Inland",
+  "region": "Victoria inland",
+  "lat": -36.66854,
+  "lon": 147.21193,
+  "height": 1360,
+  "mode": "both",
+  "dirs": [
+   [
+    202.5,
+    247.5,
+    "SSW\u2013WSW"
+   ],
+   [
+    292.5,
+    337.5,
+    "WNW\u2013NNW"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG4 / HG Intermediate. PG2 require FI/SSO supervision. PG3 r",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Mt%20Emu",
+  "cond": "SW (Emu 2: NW)",
+  "type": "Inland Mountain",
+  "tow": false
+ },
+ {
+  "id": "mt-terrible",
+  "name": "Mt Terrible",
+  "sub": "East Inland",
+  "region": "Victoria inland",
+  "lat": -37.395,
+  "lon": 146.14028,
+  "height": 1297,
+  "mode": "both",
+  "dirs": [
+   [
+    22.5,
+    67.5,
+    "NNE\u2013ENE"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG5 / HG Advanced",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Mt%20Terrible",
+  "cond": "NE",
+  "type": "Inland Mountain",
+  "tow": false
+ },
+ {
+  "id": "murmungee",
+  "name": "Murmungee",
+  "sub": "East Inland",
+  "region": "Victoria inland",
+  "lat": -36.4187,
+  "lon": 146.7114,
+  "height": 365,
+  "mode": "both",
+  "dirs": [
+   [
+    180.0,
+    225.0,
+    "S\u2013SW"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "The site is rated PG5. PG4, PG3 and PG2 require FI/SSO super",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Murmungee",
+  "cond": "SSW",
+  "type": "Inland ridge",
+  "tow": false
+ },
+ {
+  "id": "mystic",
+  "name": "Mystic",
+  "sub": "East Inland",
+  "region": "Victoria inland",
+  "lat": -36.75855,
+  "lon": 146.96575,
+  "height": 797,
+  "mode": "both",
+  "dirs": [
+   [
+    337.5,
+    22.5,
+    "NNW\u2013NNE"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG4 / HG Intermediate. PG2 and PG3 require PG4 supervision. ",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Mystic",
+  "cond": "N (valley wind)",
+  "type": "Inland, Ridge, Mountain",
+  "tow": false
+ },
+ {
+  "id": "tawonga-gap",
+  "name": "Tawonga Gap",
+  "sub": "East Inland",
+  "region": "Victoria inland",
+  "lat": -36.71654,
+  "lon": 147.12252,
+  "height": 970,
+  "mode": "both",
+  "dirs": [
+   [
+    22.5,
+    67.5,
+    "NNE\u2013ENE"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG4 / HG Advanced. PG2 and PG3 require FI/SSO supervision. H",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Tawonga%20Gap",
+  "cond": "NE",
+  "type": "Inland mountain ridge",
+  "tow": false
+ },
+ {
+  "id": "the-paps",
+  "name": "The Paps",
+  "sub": "East Inland",
+  "region": "Victoria inland",
+  "lat": -37.0479,
+  "lon": 145.98832,
+  "height": 320,
+  "mode": "both",
+  "dirs": [],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG4 / HG Intermediate",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/The%20Paps",
+  "cond": "Various launches face, N, W, E, SW, S &amp; SE",
+  "type": "Inland hill",
+  "tow": false
+ },
+ {
+  "id": "three-sisters-flowerdale",
+  "name": "Three Sisters (Flowerdale)",
+  "sub": "East Inland",
+  "region": "Victoria inland",
+  "lat": -37.29645,
+  "lon": 145.27962,
+  "height": 230,
+  "mode": "both",
+  "dirs": [
+   [
+    337.5,
+    22.5,
+    "NNW\u2013NNE"
+   ],
+   [
+    157.5,
+    202.5,
+    "SSE\u2013SSW"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG2 / HG Supervised (North), PG4 / HG Intermediate (South).",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Three%20Sisters%20(Flowerdale)",
+  "cond": "Light to moderate N or S",
+  "type": "Inland hill",
+  "tow": false
+ },
+ {
+  "id": "yarragon",
+  "name": "Yarragon",
+  "sub": "East Inland",
+  "region": "Victoria inland",
+  "lat": -38.24669,
+  "lon": 146.04753,
+  "height": 275,
+  "mode": "both",
+  "dirs": [
+   [
+    337.5,
+    22.5,
+    "NNW\u2013NNE"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG2 / HG Supervised (PG4 / HG Intermediate?)",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Yarragon",
+  "cond": "N",
+  "type": "Inland Hill",
+  "tow": false
+ },
+ {
+  "id": "barwon-heads-13th-beach",
+  "name": "Barwon Heads (13th Beach)",
+  "sub": "West Coast",
+  "region": "Victoria coast",
+  "lat": -38.28492,
+  "lon": 144.46336,
+  "height": null,
+  "mode": "ridge",
+  "dirs": [
+   [
+    180.0,
+    225.0,
+    "S\u2013SW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "HG Supervised / PG2",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Barwon%20Heads%20(13th%20Beach)",
+  "cond": "S-SW",
+  "type": "Coastal dunes",
+  "tow": false
+ },
+ {
+  "id": "bells-beach",
+  "name": "Bells Beach",
+  "sub": "West Coast",
+  "region": "Victoria coast",
+  "lat": -38.37362,
+  "lon": 144.27388,
+  "height": 35,
+  "mode": "ridge",
+  "dirs": [
+   [
+    90.0,
+    180.0,
+    "E\u2013S"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Bells%20Beach",
+  "cond": "S - E",
+  "type": "Coastal Cliffs",
+  "tow": false
+ },
+ {
+  "id": "bells-beach-winkipop",
+  "name": "Bells Beach - Winkipop",
+  "sub": "West Coast",
+  "region": "Victoria coast",
+  "lat": -38.36535,
+  "lon": 144.28604,
+  "height": 30,
+  "mode": "ridge",
+  "dirs": [
+   [
+    90.0,
+    135.0,
+    "E\u2013SE"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "HG Adv / HG Int supervised by HG Adv / PG forbidden",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Bells%20Beach%20-%20Winkipop",
+  "cond": "SE - E",
+  "type": "Coastal Cliffs",
+  "tow": false
+ },
+ {
+  "id": "flaxmans-hill",
+  "name": "Flaxmans Hill",
+  "sub": "West Coast",
+  "region": "Victoria coast",
+  "lat": -38.5326,
+  "lon": 142.7372,
+  "height": 55,
+  "mode": "ridge",
+  "dirs": [
+   [
+    202.5,
+    247.5,
+    "SSW\u2013WSW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG4 / PG2 supervised by PG4 / HG Int / HG Sup supervised by ",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Flaxmans%20Hill",
+  "cond": "SW",
+  "type": "Coastal Cliffs",
+  "tow": false
+ },
+ {
+  "id": "grannies-grave",
+  "name": "Grannies Grave",
+  "sub": "West Coast",
+  "region": "Victoria coast",
+  "lat": -38.40057,
+  "lon": 142.50799,
+  "height": 18,
+  "mode": "ridge",
+  "dirs": [
+   [
+    157.5,
+    202.5,
+    "SSE\u2013SSW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG4 / PG2 supervised by PG4 / HG Int / HG Sup supervised by ",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Grannies%20Grave",
+  "cond": "S",
+  "type": "Coastal dunes",
+  "tow": false
+ },
+ {
+  "id": "johanna",
+  "name": "Johanna",
+  "sub": "West Coast",
+  "region": "Victoria coast",
+  "lat": -38.758,
+  "lon": 143.3675,
+  "height": 60,
+  "mode": "ridge",
+  "dirs": [
+   [
+    180.0,
+    202.5,
+    "S\u2013SSW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG4 / PG2 supervised by PG4 / HG Int / HG Sup supervised by ",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Johanna",
+  "cond": "S-SSW",
+  "type": "Coastal Cliffs",
+  "tow": false
+ },
+ {
+  "id": "levy-s-point-beach",
+  "name": "Levy's Point Beach",
+  "sub": "West Coast",
+  "region": "Victoria coast",
+  "lat": -38.37118,
+  "lon": 142.42409,
+  "height": null,
+  "mode": "ridge",
+  "dirs": [
+   [
+    202.5,
+    247.5,
+    "SSW\u2013WSW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "See site guide",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Levy%27s%20Point%20Beach",
+  "cond": "SW",
+  "type": "Coastal dunes",
+  "tow": false
+ },
+ {
+  "id": "logans-beach",
+  "name": "Logans Beach",
+  "sub": "West Coast",
+  "region": "Victoria coast",
+  "lat": -38.40489,
+  "lon": 142.52596,
+  "height": 18,
+  "mode": "ridge",
+  "dirs": [
+   [
+    202.5,
+    225.0,
+    "SSW\u2013SW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Sup supervised by Int",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Logans%20Beach",
+  "cond": "SSW-SW",
+  "type": "Coastal dunes",
+  "tow": false
+ },
+ {
+  "id": "marriners-lookout",
+  "name": "Marriners Lookout",
+  "sub": "West Coast",
+  "region": "Victoria coast",
+  "lat": -38.73696,
+  "lon": 143.66743,
+  "height": 230,
+  "mode": "ridge",
+  "dirs": [
+   [
+    112.5,
+    157.5,
+    "ESE\u2013SSE"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Marriners%20Lookout",
+  "cond": "SE",
+  "type": "Coastal Hill",
+  "tow": false
+ },
+ {
+  "id": "mt-meuron",
+  "name": "Mt Meuron",
+  "sub": "West Coast",
+  "region": "Victoria coast",
+  "lat": -38.67335,
+  "lon": 143.8558,
+  "height": 140,
+  "mode": "ridge",
+  "dirs": [
+   [
+    157.5,
+    202.5,
+    "SSE\u2013SSW"
+   ],
+   [
+    135.0,
+    180.0,
+    "SE\u2013S"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG4 / HG Intermediate",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Mt%20Meuron",
+  "cond": "S, SSE",
+  "type": "Large Coastal Hill",
+  "tow": false
+ },
+ {
+  "id": "ocean-grove",
+  "name": "Ocean Grove",
+  "sub": "West Coast",
+  "region": "Victoria coast",
+  "lat": -38.27134,
+  "lon": 144.52243,
+  "height": 15,
+  "mode": "ridge",
+  "dirs": [
+   [
+    180.0,
+    202.5,
+    "S\u2013SSW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG4 / PG3 supervised by PG4 / HG Intermediate",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Ocean%20Grove",
+  "cond": "S-SSW",
+  "type": "Coastal Dunes",
+  "tow": false
+ },
+ {
+  "id": "portland",
+  "name": "Portland",
+  "sub": "West Coast",
+  "region": "Victoria coast",
+  "lat": -38.34933,
+  "lon": 141.50874,
+  "height": 120,
+  "mode": "ridge",
+  "dirs": [],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "Various - PG2 / HG Supervised to PG5 / HG Advanced",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Portland",
+  "cond": "Various - all except N",
+  "type": "Dunes &amp; cliffs",
+  "tow": false
+ },
+ {
+  "id": "spion-kop-fairhaven-aireys-moggs",
+  "name": "Spion Kop (Fairhaven, Aireys, Moggs)",
+  "sub": "West Coast",
+  "region": "Victoria coast",
+  "lat": -38.46822,
+  "lon": 144.0796,
+  "height": 45,
+  "mode": "ridge",
+  "dirs": [
+   [
+    157.5,
+    202.5,
+    "SSE\u2013SSW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Supervised - Students prohibited",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Spion%20Kop%20(Fairhaven,%20Aireys,%20Moggs)",
+  "cond": "SSW to SSE",
+  "type": "Coastal Hill",
+  "tow": false
+ },
+ {
+  "id": "teddys-lookout",
+  "name": "Teddys Lookout",
+  "sub": "West Coast",
+  "region": "Victoria coast",
+  "lat": -38.5538,
+  "lon": 143.98,
+  "height": 110,
+  "mode": "ridge",
+  "dirs": [
+   [
+    112.5,
+    157.5,
+    "ESE\u2013SSE"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG5 / PG4 supervised by PG5 / HG Advanced - not recommended",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Teddys%20Lookout",
+  "cond": "SSE-ESE",
+  "type": "Coastal hills",
+  "tow": false
+ },
+ {
+  "id": "ben-more",
+  "name": "Ben More",
+  "sub": "West Inland",
+  "region": "Victoria inland",
+  "lat": -37.22799,
+  "lon": 143.43532,
+  "height": 300,
+  "mode": "both",
+  "dirs": [
+   [
+    202.5,
+    247.5,
+    "SSW\u2013WSW"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Ben%20More",
+  "cond": "SW",
+  "type": "Inland Ridge",
+  "tow": false
+ },
+ {
+  "id": "ben-nevis",
+  "name": "Ben Nevis",
+  "sub": "West Inland",
+  "region": "Victoria inland",
+  "lat": -37.22987,
+  "lon": 143.19479,
+  "height": 410,
+  "mode": "both",
+  "dirs": [
+   [
+    247.5,
+    292.5,
+    "WSW\u2013WNW"
+   ],
+   [
+    292.5,
+    337.5,
+    "WNW\u2013NNW"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG4 / HG Intermediate",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Ben%20Nevis",
+  "cond": "W, NW",
+  "type": "Inland Mountain",
+  "tow": false
+ },
+ {
+  "id": "birchip-tow-paddock",
+  "name": "Birchip Tow Paddock",
+  "sub": "West Inland",
+  "region": "Victoria inland",
+  "lat": -35.81025,
+  "lon": 143.00312,
+  "height": 85,
+  "mode": "thermal",
+  "dirs": [],
+  "wind": [
+   0,
+   4,
+   18,
+   24
+  ],
+  "rating": "-",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Birchip%20Tow%20Paddock",
+  "cond": "All",
+  "type": "Flatlands",
+  "tow": true
+ },
+ {
+  "id": "cave-hill",
+  "name": "Cave Hill",
+  "sub": "West Inland",
+  "region": "Victoria inland",
+  "lat": -37.32378,
+  "lon": 143.25566,
+  "height": 360,
+  "mode": "both",
+  "dirs": [
+   [
+    247.5,
+    292.5,
+    "WSW\u2013WNW"
+   ],
+   [
+    225.0,
+    270.0,
+    "SW\u2013W"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "Experienced Intermediate - HG only",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Cave%20Hill",
+  "cond": "W, WSW",
+  "type": "Inland Mountain",
+  "tow": false
+ },
+ {
+  "id": "colliers-gap",
+  "name": "Colliers Gap",
+  "sub": "West Inland",
+  "region": "Victoria inland",
+  "lat": -37.21038,
+  "lon": 143.21873,
+  "height": 335,
+  "mode": "both",
+  "dirs": [
+   [
+    0.0,
+    45.0,
+    "N\u2013NE"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "Advanced - HG only",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Colliers%20Gap",
+  "cond": "N to NE",
+  "type": "Inland Mountain",
+  "tow": false
+ },
+ {
+  "id": "gordon",
+  "name": "Gordon",
+  "sub": "West Inland",
+  "region": "Victoria inland",
+  "lat": -37.58884,
+  "lon": 144.08157,
+  "height": 120,
+  "mode": "both",
+  "dirs": [
+   [
+    157.5,
+    202.5,
+    "SSE\u2013SSW"
+   ],
+   [
+    112.5,
+    157.5,
+    "ESE\u2013SSE"
+   ],
+   [
+    90.0,
+    135.0,
+    "E\u2013SE"
+   ],
+   [
+    180.0,
+    225.0,
+    "S\u2013SW"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Gordon",
+  "cond": "S, SE (best), ESE (fair), SSW(difficult)",
+  "type": "Inland Hill",
+  "tow": false
+ },
+ {
+  "id": "mt-buangor",
+  "name": "Mt Buangor",
+  "sub": "West Inland",
+  "region": "Victoria inland",
+  "lat": -37.29549,
+  "lon": 143.22218,
+  "height": 560,
+  "mode": "both",
+  "dirs": [
+   [
+    157.5,
+    202.5,
+    "SSE\u2013SSW"
+   ],
+   [
+    180.0,
+    225.0,
+    "S\u2013SW"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "Advanced, HG only",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Mt%20Buangor",
+  "cond": "S, SSW",
+  "type": "Inland Mountain",
+  "tow": false
+ },
+ {
+  "id": "mt-buninyong",
+  "name": "Mt Buninyong",
+  "sub": "West Inland",
+  "region": "Victoria inland",
+  "lat": -37.65315,
+  "lon": 143.92785,
+  "height": 180,
+  "mode": "both",
+  "dirs": [
+   [
+    90.0,
+    112.5,
+    "E\u2013ESE"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG5 / HG Advanced",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Mt%20Buninyong",
+  "cond": "E -ESE",
+  "type": "Inland hill",
+  "tow": false
+ },
+ {
+  "id": "mt-hollowback",
+  "name": "Mt Hollowback",
+  "sub": "West Inland",
+  "region": "Victoria inland",
+  "lat": -37.43984,
+  "lon": 143.81637,
+  "height": 90,
+  "mode": "both",
+  "dirs": [
+   [
+    180.0,
+    247.5,
+    "S\u2013WSW"
+   ],
+   [
+    247.5,
+    292.5,
+    "WSW\u2013WNW"
+   ],
+   [
+    337.5,
+    22.5,
+    "NNW\u2013NNE"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Mt%20Hollowback",
+  "cond": "S to WSW (West ok but avoid power line), N (caution rotor)",
+  "type": "Inland hill",
+  "tow": false
+ },
+ {
+  "id": "mt-lonarch",
+  "name": "Mt Lonarch",
+  "sub": "West Inland",
+  "region": "Victoria inland",
+  "lat": -37.25859,
+  "lon": 143.33936,
+  "height": 410,
+  "mode": "both",
+  "dirs": [
+   [
+    67.5,
+    112.5,
+    "ENE\u2013ESE"
+   ],
+   [
+    22.5,
+    67.5,
+    "NNE\u2013ENE"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG4 / HG Intermediate with minimum Int. Glider",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Mt%20Lonarch",
+  "cond": "E or light NE",
+  "type": "Inland Mountain",
+  "tow": false
+ },
+ {
+  "id": "mt-sugarloaf",
+  "name": "Mt Sugarloaf",
+  "sub": "West Inland",
+  "region": "Victoria inland",
+  "lat": -37.23609,
+  "lon": 143.18332,
+  "height": 380,
+  "mode": "both",
+  "dirs": [
+   [
+    337.5,
+    22.5,
+    "NNW\u2013NNE"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG4 / HG Intermediate",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Mt%20Sugarloaf",
+  "cond": "N",
+  "type": "Inland Mountain",
+  "tow": false
+ },
+ {
+  "id": "mt-tarrengower",
+  "name": "Mt Tarrengower",
+  "sub": "West Inland",
+  "region": "Victoria inland",
+  "lat": -36.99556,
+  "lon": 144.04486,
+  "height": 250,
+  "mode": "both",
+  "dirs": [
+   [
+    247.5,
+    292.5,
+    "WSW\u2013WNW"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "HG Strict Intermediate; PG4",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Mt%20Tarrengower",
+  "cond": "WSW to WNW",
+  "type": "Inland hill",
+  "tow": false
+ },
+ {
+  "id": "werribee-gorge",
+  "name": "Werribee Gorge",
+  "sub": "West Inland",
+  "region": "Victoria inland",
+  "lat": -37.68894,
+  "lon": 144.37765,
+  "height": 150,
+  "mode": "both",
+  "dirs": [
+   [
+    337.5,
+    22.5,
+    "NNW\u2013NNE"
+   ],
+   [
+    22.5,
+    67.5,
+    "NNE\u2013ENE"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG5 / HG Advanced",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Werribee%20Gorge",
+  "cond": "N, NE",
+  "type": "Inland - Side of Gorge",
+  "tow": false
+ },
+ {
+  "id": "towers",
+  "name": "Towers",
+  "sub": "Maleny plateau",
+  "region": "South-East Queensland",
+  "lat": -26.778957,
+  "lon": 152.915607,
+  "height": 463,
+  "mode": "thermal",
+  "dirs": [
+   [
+    0,
+    45,
+    "N\u2013NE"
+   ]
+  ],
+  "wind": [
+   3,
+   6,
+   18,
+   24
+  ],
+  "rating": "PG4",
+  "club": "Sunshine Coast Free Flyers",
+  "url": "https://freeflyers.com.au/towers/",
+  "cta": null,
+  "note": null,
+  "holfuy": null,
+  "tide_note": null
+ },
+ {
+  "id": "moffats",
+  "name": "Moffat Beach",
+  "sub": "Caloundra headland",
+  "region": "South-East Queensland",
+  "lat": -26.790351,
+  "lon": 153.144828,
+  "height": 12,
+  "mode": "ridge",
+  "dirs": [
+   [
+    0,
+    22.5,
+    "N\u2013NNE"
+   ]
+  ],
+  "wind": [
+   16,
+   19,
+   28,
+   32
+  ],
+  "rating": "PG4",
+  "club": "Sunshine Coast Free Flyers",
+  "url": "https://freeflyers.com.au/moffats/",
+  "cta": null,
+  "note": null,
+  "holfuy": null,
+  "tide_note": null
+ },
+ {
+  "id": "kings",
+  "name": "Kings Beach",
+  "sub": "Caloundra",
+  "region": "South-East Queensland",
+  "lat": -26.802527,
+  "lon": 153.14456,
+  "height": 15,
+  "mode": "ridge",
+  "dirs": [
+   [
+    157.5,
+    180,
+    "S\u2013SSE"
+   ]
+  ],
+  "wind": [
+   16,
+   19,
+   28,
+   32
+  ],
+  "rating": "Experienced pilots",
+  "club": "Sunshine Coast Free Flyers",
+  "url": "https://freeflyers.com.au/kings-beach/",
+  "cta": null,
+  "note": null,
+  "holfuy": null,
+  "tide": true,
+  "tide_note": "Do not fly at high tide: no contingency landing."
+ },
+ {
+  "id": "barney",
+  "name": "Mt Barney",
+  "sub": "Scenic Rim (launch unconfirmed)",
+  "region": "South-East Queensland",
+  "lat": -28.2833,
+  "lon": 152.7,
+  "height": null,
+  "mode": "thermal",
+  "dirs": [],
+  "wind": [
+   0,
+   4,
+   18,
+   24
+  ],
+  "rating": "Not in SAFA site guide",
+  "club": "Check with Felix's group",
+  "url": "https://en.wikipedia.org/wiki/Mount_Barney_(Queensland)",
+  "cta": null,
+  "note": "Not a listed SAFA site; launch directions unknown, so wind direction is not scored.",
+  "holfuy": null,
+  "tide_note": null
+ }
+]
