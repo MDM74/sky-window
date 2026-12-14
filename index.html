@@ -205,7 +205,7 @@ svg.map{width:100%;height:auto;display:block;border-radius:8px;background:var(--
     <input type="range" id="hourRange" min="5" max="18" step="1" value="5">
     <output id="hourOut" for="hourRange">Best</output>
   </div>
-  <div class="legend"><span><i style="background:var(--go)"></i>Good</span><span><i style="background:var(--maybe)"></i>Marginal</span><span><i style="background:var(--no)"></i>Unlikely</span><span>Number: score · small pointer: forecast wind direction · green wedges: launch directions. Pinch or use + / − to zoom; names appear as you zoom in. Layers button: street map or live wind.</span></div>
+  <div class="legend"><span><i style="background:var(--go)"></i>Good</span><span><i style="background:var(--maybe)"></i>Marginal</span><span><i style="background:var(--no)"></i>Unlikely</span><span>Number: score · small pointer: forecast wind direction · green wedges: launch directions. Pinch or use + / − to zoom; names appear as you zoom in. Layers button: terrain without roads (default), topographic with roads and peak names, street map, place names, live wind.</span></div>
   <div class="mapwrap">
     <div class="lmap" id="lmap" hidden role="region" aria-label="Topographic map of the sites: pinch or use + and − to zoom"></div>
     <svg class="map" id="map" viewBox="0 0 400 500" role="img" aria-label="Map of sites and weather stations"></svg>
@@ -292,6 +292,8 @@ svg.map{width:100%;height:auto;display:block;border-radius:8px;background:var(--
 .tp-mk .tp-fw{position:absolute;left:0;top:0}
 .tp-mk .tp-site{position:absolute;left:12px;top:12px;width:30px;height:30px}
 .tp-zlow .tp-lab{display:none}
+.tp-zdot .tp-town{display:none}
+.tp-town span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:600 12px var(--f-body);color:#2a3a44;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;pointer-events:none}
 .tp-site{transition:transform .15s}
 .tp-zmid .tp-mk .tp-site{transform:scale(.75)}
 .tp-zmid .tp-mk .tp-fw{transform:scale(.8)}
@@ -871,7 +873,7 @@ function openTopo(siteId){
   ov.setAttribute("aria-label",s?`Terrain map of ${s.name}`:`Terrain map of ${reg?.name||"this region"}`);
   ov.innerHTML=`<div class="tp-head"><div><b>${esc(s?s.name:reg?.name||"Terrain map")}</b><span>${S.day?esc(dayLabel(S.day))+" scores · ":""}pinch or use + / − to zoom · tap a site for details</span></div><button type="button" class="tp-close" aria-label="Close terrain map">✕</button></div>
     <div id="tpmap"><div class="tp-wait">Loading map…</div></div>
-    <div class="tp-foot">Coloured circles: site score for the selected day, with green wedges showing the launch directions. Arrows: latest live wind at weather and launch stations (knots). Peaks, contours and spot heights appear as you zoom in.</div>`;
+    <div class="tp-foot">Coloured circles: site score for the selected day, with green wedges showing the launch directions. Arrows: latest live wind at weather and launch stations (knots). The terrain shows height colours, hill shading and contour lines (darker every fifth line); use the layers button for the topographic map with roads and peak names.</div>`;
   ov.hidden=false; document.body.classList.add("tp-open");
   if(!(history.state&&history.state.tp)){ try{ history.scrollRestoration="manual"; }catch(_){} TP_Y=scrollY; history.pushState({tp:1},"",location.href); }
   ov.querySelector(".tp-close").focus();
@@ -886,11 +888,42 @@ function closeTopo(viaButton){
 function wedge(lat,lon,a,b,rKm){ if(b<a) b+=360; const pts=[[lat,lon]];
   for(let d=a;d<=b+0.01;d+=Math.max(3,(b-a)/24)){ const r=d*Math.PI/180; pts.push([lat+rKm/110.57*Math.cos(r),lon+rKm/(111.32*Math.cos(lat*Math.PI/180))*Math.sin(r)]); }
   return pts; }
+// Terrain-only relief drawn in the browser from open elevation tiles (AWS Terrain Tiles, "terrarium" encoding):
+// colour by height, hill shading from the north-west and contour lines, with no roads.
+const RELIEF_STOPS=[[-1,[184,214,234]],[0,[206,226,180]],[200,[222,232,178]],[500,[234,224,170]],[800,[221,196,146]],[1200,[200,167,124]],[1700,[178,150,128]],[2200,[236,236,236]]];
+function reliefColour(e){ if(e<=0) return RELIEF_STOPS[0][1]; for(let i=2;i<RELIEF_STOPS.length;i++){ const [h1,c1]=RELIEF_STOPS[i-1],[h2,c2]=RELIEF_STOPS[i]; if(e<=h2){ const t=(e-h1)/(h2-h1); return c1.map((v,k)=>v+(c2[k]-v)*t); } } return RELIEF_STOPS[RELIEF_STOPS.length-1][1]; }
+function reliefLayer(){
+  const Relief=L.GridLayer.extend({createTile(c,done){
+    const tile=document.createElement("canvas"); tile.width=tile.height=256;
+    const img=new Image(); img.crossOrigin="anonymous";
+    img.onload=()=>{ try{
+      const cx=tile.getContext("2d"); cx.drawImage(img,0,0); const src=cx.getImageData(0,0,256,256), d=src.data, E=new Float32Array(65536);
+      for(let i=0;i<65536;i++){ const e=d[i*4]*256+d[i*4+1]+d[i*4+2]/256-32768; E[i]=e<-50?0:e; }
+      const n=2**c.z, lat=Math.atan(Math.sinh(Math.PI*(1-2*(c.y+.5)/n))), px=40075016*Math.cos(lat)/(256*n);
+      const iv=c.z>=14?25:c.z>=12?50:c.z>=10?100:0, out=cx.createImageData(256,256), o=out.data;
+      const az=315*Math.PI/180, zen=45*Math.PI/180, at=(x,y)=>E[Math.min(255,Math.max(0,y))*256+Math.min(255,Math.max(0,x))];
+      for(let y=0;y<256;y++) for(let x=0;x<256;x++){
+        const e=at(x,y), dzdx=(at(x+1,y)-at(x-1,y))/(2*px), dzdy=(at(x,y+1)-at(x,y-1))/(2*px);
+        const slope=Math.atan(1.6*Math.hypot(dzdx,dzdy)), aspect=Math.atan2(dzdy,-dzdx);
+        let sh=Math.cos(zen)*Math.cos(slope)+Math.sin(zen)*Math.sin(slope)*Math.cos(az-aspect); sh=Math.max(0,sh);
+        let col=reliefColour(e), f=e<=0?1:.42+.72*sh;
+        if(e>0&&iv){ const b=Math.floor(e/iv); if(b!==Math.floor(at(x+1,y)/iv)||b!==Math.floor(at(x,y+1)/iv)) f*=Math.floor(e/iv)%5===0?.62:.8; }
+        const k=(y*256+x)*4; o[k]=Math.min(255,col[0]*f); o[k+1]=Math.min(255,col[1]*f); o[k+2]=Math.min(255,col[2]*f); o[k+3]=255;
+      }
+      cx.putImageData(out,0,0); done(null,tile); }catch(err){ done(err,tile); } };
+    img.onerror=()=>done(new Error("tile"),tile);
+    img.src=`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${c.z}/${c.x}/${c.y}.png`;
+    return tile; }});
+  return new Relief({maxNativeZoom:14,maxZoom:17,attribution:'Terrain: <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a> (Mapzen; SRTM, GA and others)'});
+}
 function topoBase(m){
+  const relief=reliefLayer().addTo(m);
+  const names=L.layerGroup((MAP?.towns||[]).map(([n,la,lo])=>L.marker([la,lo],{interactive:false,keyboard:false,
+    icon:L.divIcon({className:"tp-town",html:`<span>${esc(n)}</span>`,iconSize:[0,0]})}))).addTo(m);
   const topo=L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{subdomains:"abc",maxZoom:17,
-    attribution:'Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM · Style © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'}).addTo(m);
+    attribution:'Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM · Style © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'});
   const osm=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
-  return {topo,osm};
+  return {relief,names,topo,osm,bases:{"Terrain (no roads)":relief,"Topographic (roads, peak names)":topo,"Street map":osm}};
 }
 function drawSites(sites,arcs,focus){ // site circles (score for the selected day/hour, forecast wind arrow) and launch wedges
   sites.clearLayers(); arcs.clearLayers();
@@ -920,11 +953,11 @@ function labelZoom(m,el){ // markers shrink to dots when zoomed out so they don'
 function buildTopo(focus){
   const el=$("tpmap"); if(!el) return; el.innerHTML="";
   const m=L.map(el,{zoomSnap:.5}); TP=m;
-  const {topo,osm}=topoBase(m);
+  const base=topoBase(m);
   const sites=L.layerGroup().addTo(m), arcs=L.layerGroup().addTo(m), wind=L.layerGroup().addTo(m);
   drawSites(sites,arcs,focus); drawWind(wind);
   if(LV.pos) L.circleMarker(LV.pos,{radius:8,color:"#fff",weight:2,fillColor:"#1d5fa8",fillOpacity:1}).bindTooltip("You",{className:"tp-lab"}).addTo(m);
-  L.control.layers({"Topographic (peaks, contours)":topo,"Street map":osm},{"Sites and scores":sites,"Launch directions":arcs,"Live wind":wind},{collapsed:true}).addTo(m);
+  L.control.layers(base.bases,{"Place names":base.names,"Sites and scores":sites,"Launch directions":arcs,"Live wind":wind},{collapsed:true}).addTo(m);
   L.control.scale({metric:true,imperial:false}).addTo(m);
   if(focus) m.setView([focus.lat,focus.lon],13);
   else m.fitBounds(L.latLngBounds(S.data.sites.map(x=>[x.lat,x.lon])).pad(.1));
@@ -941,9 +974,9 @@ function inlineMap(){
     if(!IM.map){
       el.hidden=false; $("map").setAttribute("hidden",""); el.innerHTML="";   // SVG elements have no .hidden property
       const m=L.map(el,{zoomSnap:.5,scrollWheelZoom:false}); IM.map=m; IM.region=S.region;
-      const {topo,osm}=topoBase(m);
+      const base=topoBase(m);
       IM.sites=L.layerGroup().addTo(m); IM.arcs=L.layerGroup().addTo(m); IM.wind=L.layerGroup();
-      L.control.layers({"Topographic (peaks, contours)":topo,"Street map":osm},{"Sites and scores":IM.sites,"Launch directions":IM.arcs,"Live wind":IM.wind},{collapsed:true}).addTo(m);
+      L.control.layers(base.bases,{"Place names":base.names,"Sites and scores":IM.sites,"Launch directions":IM.arcs,"Live wind":IM.wind},{collapsed:true}).addTo(m);
       L.control.scale({metric:true,imperial:false}).addTo(m);
       m.fitBounds(L.latLngBounds(S.data.sites.map(x=>[x.lat,x.lon])).pad(.08));
       labelZoom(m,el);
