@@ -24,8 +24,7 @@ notes or "ask Claude" wording.
   If `sites.json` is missing it falls back to the embedded `KIT` copy (that is how refresh-py.txt in the
   artifact is self-contained); the repo uses the json files.
 - `index.html` is the whole page (inline CSS/JS, Google Fonts only). It does all scoring in the browser,
-  has paraglider and parakite (wing size) modes, a route planner listing BOM stations within a corridor,
-  and a hand-made "Observed today" snapshot (`OBS`, SEQ only) that is shown only on the day it was taken.
+  has paraglider and parakite (wing size) modes, a Live wind "Near me" card, terrain maps, and a hand-made "Observed today" snapshot (`OBS`, SEQ only) that is shown only on the day it was taken.
 - `.github/workflows/refresh.yml` chains itself: refresh, wait ~3 h 55 min, dispatch the next run.
   Hourly cron is a safety net that skips when `regions.json` is under 3.5 h old.
   **Open-Meteo budget:** ~1,070 weighted calls per refresh (126 sites × 4 models × 2 for >10 variables,
@@ -59,11 +58,22 @@ notes or "ask Claude" wording.
 - **Live wind card** (`#liveCard`, on the front page and in every region): *Near me* uses the browser's
   geolocation (watchPosition; never sent anywhere) and draws every station with a reading within 20/35/50 km as
   arrows on a compass ring plus a list with 3-hour bar trends; *Along my route* does the same for the drawn route's
-  corridor. obs.json therefore covers all 289 BOM stations (`meta` gives name/lat/lon) and FreeFlightWx beacons
+  corridor (route mode later removed). obs.json therefore covers all 289 BOM stations (`meta` gives name/lat/lon) and FreeFlightWx beacons
   (`ffmeta` gives label/lat/lon/time zone). About 9 MB of BOM requests every 30 min.
 - BOM refuses some User-Agents with a URL in them; keep `SkyWindow/1.0 (paragliding planning dashboard)`.
 - A private claude.ai version ("Sky Window Live", via Mark's Parallel Search connector) was built first and deleted
   on 14 Dec at Mark's request: it only worked for people with that connector, so the public panel replaced it.
+
+## Changes later on 14 Dec 2026 (Mark's requests)
+
+- **Route planner removed** (Draw route, corridor stations, "Along my route"): *Near me* replaces it. Old code is in
+  git history (commit before "Remove route planner").
+- **Terrain map**: "⤢ Terrain map" on the region map card and in every site panel opens a full-screen Leaflet 1.9.4
+  (cdnjs, loaded on demand) map on OpenTopoMap tiles (OSM street layer as alternative): site circles coloured by the
+  selected day's score (popup with details and "Open site details"), launch-direction wedges, live wind arrows from
+  obs.json (region area only, readings under 3 h old), and the viewer's position if Near me is on. Opened from a
+  site it centres on the launch at zoom 13. Back button / Esc / ✕ close it and return to the same scroll position.
+  Tile servers are free community services: on-demand viewing only.
 
 ## Verification on 14 Dec 2026 (before publishing)
 

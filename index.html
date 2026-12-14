@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>try{var t=localStorage.getItem("sw-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>Sky Window SEQ</title>
-<meta name="claude:search" content="A paragliding and parakite flying-conditions dashboard for eastern Australian sites in Queensland, New South Wales, the ACT and Victoria. Pick a region, then see a 7-day outlook grid, a site map, hourly tables in knots and metres, a route planner that lists weather stations along your flight path, and today's observed sounding and launch wind stations. Similar to a pilot's briefing board or a soaring forecast.">
+<meta name="claude:search" content="A paragliding and parakite flying-conditions dashboard for eastern Australian sites in Queensland, New South Wales, the ACT and Victoria. Pick a region, then see a 7-day outlook grid, a site map, hourly tables in knots and metres, live wind from launch and weather stations near you, and zoomable topographic maps of each site. Similar to a pilot's briefing board or a soaring forecast.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 
@@ -173,7 +173,6 @@ table.grid{border-collapse:separate;border-spacing:3px;width:100%;min-width:360p
 .mapwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 @media (min-width:760px){.mapwrap{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
 svg.map{width:100%;height:auto;display:block;border-radius:8px;background:var(--sea);max-height:78vh;touch-action:manipulation}
-svg.map.routing{cursor:crosshair}
 .map .land{fill:var(--landfill);stroke:var(--coast);stroke-width:.7}
 .map .border{fill:none;stroke:var(--muted);stroke-width:.8;stroke-dasharray:4 3;opacity:.7}
 .map .town circle{fill:var(--muted)} .map .town text{fill:var(--muted);font:500 8.5px var(--f-body)}
@@ -186,10 +185,6 @@ svg.map.routing{cursor:crosshair}
 .map .mk-labels text.n,.map .mk text.n{fill:var(--ink);font:700 9px var(--f-body);paint-order:stroke;stroke:var(--landfill);stroke-width:2.5px;stroke-linejoin:round}
 .map .mk{cursor:pointer} .map .mk-labels{pointer-events:none}
 .map .stn rect{fill:var(--panel);stroke:var(--muted);stroke-width:1}
-.map .stn.near rect{stroke:var(--route);stroke-width:1.5}
-.map .stn.fol rect{fill:var(--route);stroke:var(--route)}
-.map .route{fill:none;stroke:var(--route);stroke-width:2.2;stroke-dasharray:6 4}
-.map .wp{fill:var(--route);stroke:var(--panel);stroke-width:1.5}
 .map .wp-t{fill:var(--panel);font:700 8px var(--f-data);text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .scrub-row{display:flex;align-items:center;gap:10px}
 .scrub-row input{flex:1;min-width:0;accent-color:var(--accent)}
@@ -204,7 +199,7 @@ svg.map.routing{cursor:crosshair}
 .sc.go{background:var(--go-bg);color:var(--go)} .sc.maybe{background:var(--maybe-bg);color:var(--maybe)} .sc.no{background:var(--no-bg);color:var(--no)}
 </style>
 <section class="panel" id="mapCard" aria-labelledby="mapTitle" hidden>
-  <div class="head"><h2 id="mapTitle">Map</h2><span class="note" id="mapDay"></span></div>
+  <div class="head"><h2 id="mapTitle">Map</h2><span class="note" id="mapDay"></span><button type="button" class="btn topo-btn" id="topoOpen">⤢ Terrain map</button></div>
   <div class="scrub-row">
     <label for="hourRange" class="eyebrow">Time</label>
     <input type="range" id="hourRange" min="5" max="18" step="1" value="5">
@@ -218,27 +213,12 @@ svg.map.routing{cursor:crosshair}
 </section>
 
 <style>
-.route-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.stlist{display:flex;flex-direction:column;gap:8px}
 .st{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
-.st.fol{border-color:var(--route);background:color-mix(in srgb,var(--risk-bg) 40%,transparent)}
-.st input{width:22px;height:22px;accent-color:var(--route)}
 .st .nm{font-weight:700}
 .st .rd{font-family:var(--f-data);font-size:.86rem}
 .st .live{font-size:.82rem;white-space:nowrap}
 .st .meta{grid-column:2/-1;font-size:.78rem;color:var(--muted)}
 </style>
-<section class="panel" id="routeCard" aria-labelledby="routeTitle" hidden>
-  <div class="head"><h2 id="routeTitle">Route &amp; stations</h2><span class="note" id="routeInfo"></span></div>
-  <p class="note">Tap <b>Draw route</b>, then tap the map for launch and each turnpoint. Weather stations within the corridor are listed; tick the ones you want to follow. <b>Live</b> opens the station's real-time page; readings here are from the last data refresh.</p>
-  <div class="route-tools">
-    <button type="button" class="btn" id="rDraw" aria-pressed="false">Draw route</button>
-    <button type="button" class="btn" id="rUndo">Undo point</button>
-    <button type="button" class="btn" id="rClear">Clear route</button>
-    <label class="note" for="rWidth">Corridor <select id="rWidth" class="sel"><option value="10">10 km</option><option value="20" selected>20 km</option><option value="40">40 km</option></select></label>
-  </div>
-  <div class="stlist" id="stlist"></div>
-</section>
 
 <style>
 .lv-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -249,7 +229,6 @@ svg.map.routing{cursor:crosshair}
 #lvMap .rl{font:11px var(--f-body);fill:var(--muted)}
 #lvMap .cn{font:700 12px var(--f-display);fill:var(--muted)}
 #lvMap .me{fill:var(--accent);stroke:#fff;stroke-width:2}
-#lvMap .rt{fill:none;stroke:var(--route);stroke-width:2.5;stroke-linejoin:round}
 #lvMap .sv{font:700 12px var(--f-data);paint-order:stroke;stroke:var(--sea);stroke-width:3px;fill:var(--ink)}
 #lvMap .ar{stroke:#fff;stroke-width:.8}
 .lv-list{display:flex;flex-direction:column;gap:4px;font-size:.88rem}
@@ -265,15 +244,14 @@ svg.map.routing{cursor:crosshair}
 .lv-key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
 </style>
 <section class="panel" id="liveCard" aria-labelledby="lvTitle">
-  <div class="head"><h2 id="lvTitle">Live wind</h2><span class="note" id="lvInfo">Latest readings from weather and launch stations around you or along your route.</span></div>
+  <div class="head"><h2 id="lvTitle">Live wind</h2><span class="note" id="lvInfo">Latest readings from weather and launch stations around you.</span></div>
   <div class="lv-tools">
     <button type="button" class="btn" id="lvNear" aria-pressed="false">Near me</button>
-    <button type="button" class="btn" id="lvRoute" aria-pressed="false">Along my route</button>
     <label class="note" for="lvRad">Radius <select id="lvRad" class="sel"><option value="20" selected>20 km</option><option value="35">35 km</option><option value="50">50 km</option></select></label>
   </div>
   <div class="lv-wrap" id="lvBody" hidden>
     <svg id="lvMap" viewBox="0 0 320 320" role="img" aria-label="Wind arrows around you"></svg>
-    <div><div class="lv-key"><span><i style="background:#8a96a0"></i>under 6 kt</span><span><i style="background:var(--go)"></i>6–12</span><span><i style="background:var(--maybe)"></i>12–18</span><span><i style="background:#e0722f"></i>18–25</span><span><i style="background:var(--risk)"></i>25+ kt</span></div>
+    <div><div class="lv-key"><span><i style="background:#8a96a0"></i>under 6 kt</span><span><i style="background:#1f9d55"></i>6–12</span><span><i style="background:#d49b00"></i>12–18</span><span><i style="background:#e0722f"></i>18–25</span><span><i style="background:#d64531"></i>25+ kt</span></div>
       <div class="lv-list" id="lvList"></div></div>
   </div>
   <p class="note" id="lvFoot">Arrows point the way the wind is blowing. <b>Near me</b> asks your device for its location; it stays on your device and is only used to pick the nearby stations. Readings refresh every few minutes while this page is open (launch stations about every 10 minutes, BOM stations every 30).</p>
@@ -306,6 +284,24 @@ svg.map.routing{cursor:crosshair}
 .scorebar b{display:block;height:100%}
 .models{color:var(--muted)}
 .links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.85rem}
+.topo-btn{font-weight:700;white-space:nowrap}
+.detail > .topo-btn{margin-bottom:8px}
+body.tp-open{overflow:hidden}
+#topo{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:var(--bg)}
+#topo[hidden]{display:none}
+.tp-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.tp-head b{font-family:var(--f-display);font-size:1.25rem}
+.tp-head span{display:block;font-size:.8rem;color:var(--muted)}
+.tp-close{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:1.1rem;cursor:pointer}
+#tpmap{flex:1;min-height:0;background:#dfe6e9}
+.tp-wait{padding:24px 16px;color:#33444f}
+.tp-foot{padding:6px 16px 8px;font-size:.78rem;color:var(--muted);background:var(--panel);border-top:1px solid var(--line)}
+#topo .leaflet-popup-content{font:13px/1.45 var(--f-body);color:#132430;margin:10px 12px}
+#topo .leaflet-popup-content button{margin-top:6px;min-height:36px;border-radius:8px;border:0;background:#1d5fa8;color:#fff;padding:4px 12px;font-weight:700;cursor:pointer}
+.tp-site{display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #fff;font:700 12px var(--f-data);color:#fff;box-shadow:0 1px 3px #0006}
+.tp-wind svg{overflow:visible}
+.leaflet-tooltip.tp-lab{font:600 11px var(--f-body);padding:1px 5px;color:#132430;background:#ffffffe6;border:1px solid #13243040;box-shadow:none}
+.leaflet-tooltip.tp-lab:before{display:none}
 .live-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:baseline;padding:5px 0;border-top:1px solid var(--line)}
 .live-src{font-size:.85rem;color:var(--muted)}
 .live-val{font-family:var(--f-data);text-align:right;white-space:nowrap}
@@ -341,7 +337,6 @@ footer{font-size:.78rem;color:var(--muted);max-width:75ch}
   <p><b>Model agreement</b> re-scores the launch wind with each model separately. Low agreement means treat the day as uncertain, especially 4+ days out.</p>
   <p><b>Observed today</b> (South-East Queensland) overrides the model for the observed hour at launches with a Holfuy station and uses the BOM Brisbane sounding: usable lift is capped at its cloudbase, and a lifted index of −4 or lower adds a storm penalty to inland sites from 12:00. These overrides only apply on the snapshot's date.</p>
   <p><b>Sites</b> outside South-East Queensland come from the SAFA National Site Guide: launch arcs are read from each site's listed wind directions and the wind ranges are starting estimates. Always read the site guide and get a local briefing.</p>
-  <p><b>Route &amp; stations</b> lists BOM automatic weather stations inside your route corridor. Readings shown are from the last refresh; "Live" opens the real-time page.</p>
 </details>
 
 <footer>
@@ -351,7 +346,7 @@ footer{font-size:.78rem;color:var(--muted);max-width:75ch}
 
 <script>
 {
-const S={data:null,maps:null,regions:null,region:null,day:null,filter:"all",sort:true,open:new Set(),wing:"pg",pkWing:"m2-18",hour:null,route:[],follow:new Set(),drawing:false,width:20};
+const S={data:null,maps:null,regions:null,region:null,day:null,filter:"all",sort:true,open:new Set(),wing:"pg",pkWing:"m2-18",hour:null,drawing:false,width:20};
 const HOURS=[6,7,8,9,10,11,12,13,14,15,16,17,18];
 const COMPASS=["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
 const KT=1.852;
@@ -651,7 +646,8 @@ function detailHTML(s,dc){
   const links=[[s.url,"Site guide / club page"],s.holfuy?[`https://holfuy.com/en/weather/${s.holfuy}`,"Live wind on launch (Holfuy)"]:null,...bl,
     st?[bomLive(st),`BOM live: ${st.name}`]:null,[`https://www.windy.com/${s.lat}/${s.lon}?${s.lat},${s.lon},11`,"Windy"],["https://xcskies.com/","XC Skies"]].filter(Boolean);
   const pk=S.wing==="pk"&&s.mode!=="thermal", w=s.mode==="thermal"?s.wind:ridgeWind(s), pw=pk&&WINGS.find(x=>x.id===S.pkWing);
-  return `<div class="facts">
+  return `<button type="button" class="btn topo-btn" data-topo="${esc(s.id)}">⤢ Terrain map of ${esc(s.name)}</button>
+    <div class="facts">
       <span class="chip">Launch ${s.height!=null?s.height+" m ASL":(s.elev!=null?"≈"+Math.round(s.elev)+" m (terrain)":"–")}</span>
       <span class="chip">${pk?(pw?`Parakite ${esc(pw.size)} m²`:"Parakite"):"Paraglider"} soaring range ${kt(w[0]/(pk&&COMPRESS[s.id]||1))}–${kt(w[3]/(pk&&COMPRESS[s.id]||1))} kt${pk&&COMPRESS[s.id]?" forecast":""}${pk&&pkEstimated(s)?" (estimate)":""}</span>
       ${pk&&COMPRESS[s.id]?`<span class="chip">Cliff compression: launch wind ≈ ${Math.round((COMPRESS[s.id]-1)*100)}% above forecast</span>`:""}
@@ -721,9 +717,9 @@ async function loadLive(){
 setInterval(loadLive,4*60000);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&Date.now()-LIVE_AT>3*60000) loadLive(); });
 
-// ---------- Live wind: near me / along my route ----------
+// ---------- Live wind near me ----------
 const LV={mode:null,pos:null,watch:null};
-function lvColour(k){ return k==null?"#8a96a0":k<6?"#8a96a0":k<12?"var(--go)":k<18?"var(--maybe)":k<25?"#e0722f":"var(--risk)"; }
+function lvColour(k){ return k==null?"#8a96a0":k<6?"#8a96a0":k<12?"#1f9d55":k<18?"#d49b00":k<25?"#e0722f":"#d64531"; }   // hex: also used in SVG attributes
 const COMPI={N:0,NNE:22.5,NE:45,ENE:67.5,E:90,ESE:112.5,SE:135,SSE:157.5,S:180,SSW:202.5,SW:225,WSW:247.5,W:270,WNW:292.5,NW:315,NNW:337.5};
 function lvPoints(){ // every station with a reading: {name,lat,lon,kmh,gust,dir,at,trend,kind}
   if(!LIVE) return [];
@@ -743,43 +739,35 @@ function spark(vals){
   return `<svg class="lv-spark" viewBox="0 0 64 22" aria-hidden="true">${vals.map((v,i)=>v==null?"":`<rect x="${(i*w+1).toFixed(1)}" y="${(22-20*v/mx).toFixed(1)}" width="${(w-2).toFixed(1)}" height="${(20*v/mx).toFixed(1)}" rx="1" fill="${lvColour(Math.round(v/1.852))}"/>`).join("")}</svg>`;
 }
 function renderLive(){
-  const body=$("lvBody"); $("lvNear").setAttribute("aria-pressed",LV.mode==="near"); $("lvRoute").setAttribute("aria-pressed",LV.mode==="route");
-  $("lvRoute").disabled=!(S.data&&S.route.length>=1&&!$("routeCard").hidden);
-  $("lvRad").parentElement.hidden=LV.mode==="route";
+  const body=$("lvBody"); $("lvNear").setAttribute("aria-pressed",LV.mode==="near");
   if(!LV.mode){ body.hidden=true; return; }
   if(!LIVE){ body.hidden=true; $("lvInfo").textContent="Loading the latest readings…"; return; }
-  let lat0,lon0,R=+$("lvRad").value, routePts=[];
-  if(LV.mode==="near"){ if(!LV.pos){ body.hidden=true; return; } [lat0,lon0]=LV.pos; }
-  else { const pts=S.route; lat0=(Math.min(...pts.map(p=>p[0]))+Math.max(...pts.map(p=>p[0])))/2; lon0=(Math.min(...pts.map(p=>p[1]))+Math.max(...pts.map(p=>p[1])))/2;
-    routePts=pts.map(p=>kmXY(lat0,lon0,p[0],p[1])); R=Math.max(15,...routePts.map(([x,y])=>Math.hypot(x,y)))+S.width; }
-  const segs=routePts.length>1?routePts.slice(1).map((p,k)=>[routePts[k],p]):routePts.map(p=>[p,p]);
-  const segDist=([x,y])=>Math.min(...segs.map(([a,b])=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/L)):0;return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy);}));
+  if(!LV.pos){ body.hidden=true; return; }
+  const [lat0,lon0]=LV.pos, R=+$("lvRad").value;
   const all=lvPoints().map(p=>{const [x,y]=kmXY(lat0,lon0,p.lat,p.lon);return {...p,x,y,d:Math.hypot(x,y)};});
-  let pts=LV.mode==="near"?all.filter(p=>p.d<=R):all.filter(p=>segDist([p.x,p.y])<=S.width&&p.d<=R);
-  pts.sort((a,b)=>LV.mode==="near"?a.d-b.d:a.x-b.x);
+  const pts=all.filter(p=>p.d<=R).sort((a,b)=>a.d-b.d);
   const C=160, sc=148/R, P=([x,y])=>[C+x*sc,C-y*sc];
   let g=`<circle class="ring" cx="${C}" cy="${C}" r="148"/><circle class="ring" cx="${C}" cy="${C}" r="74"/>
     <text class="rl" x="${C}" y="${C+148-6}" text-anchor="middle">${Math.round(R)} km</text><text class="rl" x="${C}" y="${C+74-6}" text-anchor="middle">${Math.round(R/2)} km</text>
     <text class="cn" x="${C}" y="10" text-anchor="middle" dominant-baseline="hanging">N</text>`;
-  if(routePts.length) g+=`<polyline class="rt" points="${routePts.map(p=>P(p).map(v=>v.toFixed(1)).join(",")).join(" ")}"/>`;
   for(const p of pts){ const [x,y]=P([p.x,p.y]), k=p.kmh==null?null:Math.round(p.kmh/1.852), len=16+Math.min(28,(k||0)*1.4);
     if(p.dir!=null&&!p.calm){ const to=(p.dir+180)%360;
       g+=`<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${to})"><path class="ar" d="M0,${(len/2).toFixed(1)} L0,${(-len/2+7).toFixed(1)} M-5,${(-len/2+8).toFixed(1)} L0,${(-len/2).toFixed(1)} L5,${(-len/2+8).toFixed(1)}" stroke="${lvColour(k)}" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`; }
     else g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${lvColour(k)}"/>`;
     g+=`<text class="sv" x="${(x+8).toFixed(1)}" y="${(y+4).toFixed(1)}">${p.calm?"0":esc(k)}</text>`; }
-  if(LV.mode==="near") g+=`<circle class="me" cx="${C}" cy="${C}" r="6"/>`;
-  $("lvMap").innerHTML=g; $("lvMap").setAttribute("aria-label",LV.mode==="near"?`Wind arrows within ${R} km of you`:"Wind arrows along your route");
+  g+=`<circle class="me" cx="${C}" cy="${C}" r="6"/>`;
+  $("lvMap").innerHTML=g; $("lvMap").setAttribute("aria-label",`Wind arrows within ${R} km of you`);
   $("lvList").innerHTML=pts.length?pts.map(p=>{ const k=p.kmh==null?null:Math.round(p.kmh/1.852), age=p.at?Date.now()-p.at:null, old=age==null||age>(p.kind==="BOM"?90:30)*60000;
     return `<div class="lv-row"><span class="lv-dot" style="background:${lvColour(k)}"></span><span class="nm">${p.link?`<a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.name)}</a>`:esc(p.name)}</span>
       <span class="v"><b>${p.calm?"Calm":esc(k)}</b>${p.calm?"":" kt"}${p.gust!=null?` g${esc(Math.round(p.gust/1.852))}`:""} ${p.dir!=null&&!p.calm?esc(comp(p.dir)):""}</span>${spark(p.trend)||"<span></span>"}
-      <span class="sub">${LV.mode==="near"?`${Math.round(p.d)} km ${esc(brg(p.x,p.y))} of you · `:""}${esc(p.kind)} · <span class="${old?"old":""}">${age==null?"time unknown":liveAgo(age)}</span>${p.trend?" · bars: last 3 hours":""}</span></div>`; }).join("")
-    :`<div class="note">No station with a recent reading ${LV.mode==="near"?`within ${R} km of you. Try a larger radius.`:"along this route. Widen the corridor in Route & stations."}</div>`;
-  $("lvInfo").textContent=`${pts.length} station${pts.length===1?"":"s"} ${LV.mode==="near"?`within ${R} km of you`:"along your route"} · checked ${liveAgo(Date.now()-LIVE_AT)}`;
+      <span class="sub">${Math.round(p.d)} km ${esc(brg(p.x,p.y))} of you · ${esc(p.kind)} · <span class="${old?"old":""}">${age==null?"time unknown":liveAgo(age)}</span>${p.trend?" · bars: last 3 hours":""}</span></div>`; }).join("")
+    :`<div class="note">No station with a recent reading within ${R} km of you. Try a larger radius.</div>`;
+  $("lvInfo").textContent=`${pts.length} station${pts.length===1?"":"s"} within ${R} km of you · checked ${liveAgo(Date.now()-LIVE_AT)}`;
   body.hidden=false;
 }
 function startNear(){
   LV.mode="near"; renderLive();
-  if(!("geolocation" in navigator)){ $("lvInfo").textContent="This browser can't share its location. Use Along my route instead."; return; }
+  if(!("geolocation" in navigator)){ $("lvInfo").textContent="This browser can't share its location."; return; }
   $("lvInfo").textContent="Asking your device for its location…";
   if(LV.watch!=null) navigator.geolocation.clearWatch(LV.watch);
   LV.watch=navigator.geolocation.watchPosition(p=>{ LV.pos=[p.coords.latitude,p.coords.longitude]; if(!LIVE) loadLive().then(renderLive); else renderLive(); },
@@ -787,8 +775,76 @@ function startNear(){
     {enableHighAccuracy:false,maximumAge:60000,timeout:20000});
 }
 $("lvNear").addEventListener("click",()=>{ if(LV.mode==="near"){ LV.mode=null; if(LV.watch!=null) navigator.geolocation.clearWatch(LV.watch); LV.watch=null; renderLive(); } else startNear(); });
-$("lvRoute").addEventListener("click",()=>{ LV.mode=LV.mode==="route"?null:"route"; if(!LIVE) loadLive().then(renderLive); renderLive(); });
 $("lvRad").addEventListener("change",renderLive);
+
+// ---------- Terrain map: full screen, zoomable, OpenTopoMap (contours, peaks, spot heights) ----------
+// Leaflet loads only when the map is opened. Sites show today's score and launch directions; live station winds on top.
+const LEAF="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+let leafP=null, TP=null, TP_Y=0;
+function loadLeaflet(){
+  if(window.L) return Promise.resolve(); if(leafP) return leafP;
+  leafP=new Promise((ok,bad)=>{ const c=document.createElement("link"); c.rel="stylesheet"; c.href=LEAF+"leaflet.css"; document.head.appendChild(c);
+    const sc=document.createElement("script"); sc.src=LEAF+"leaflet.js"; sc.onload=ok; sc.onerror=()=>{ leafP=null; bad(); }; document.head.appendChild(sc); });
+  return leafP;
+}
+const TPCOL={go:"#1f8a4c",maybe:"#c98a00",no:"#8a96a0"};
+function openTopo(siteId){
+  if(!S.data) return;
+  let ov=$("topo");
+  if(!ov){ ov=document.createElement("div"); ov.id="topo"; ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true"); document.body.appendChild(ov);
+    ov.addEventListener("click",e=>{ if(e.target.closest(".tp-close")) closeTopo(true); const b=e.target.closest("[data-open-site]"); if(b){ const id=b.dataset.openSite; closeTopo(true); setTimeout(()=>openSite(id),50); } }); }
+  const s=siteId&&S.data.sites.find(x=>x.id===siteId), reg=S.regions?.regions.find(r=>r.slug===S.region);
+  ov.setAttribute("aria-label",s?`Terrain map of ${s.name}`:`Terrain map of ${reg?.name||"this region"}`);
+  ov.innerHTML=`<div class="tp-head"><div><b>${esc(s?s.name:reg?.name||"Terrain map")}</b><span>${S.day?esc(dayLabel(S.day))+" scores · ":""}pinch or use + / − to zoom · tap a site for details</span></div><button type="button" class="tp-close" aria-label="Close terrain map">✕</button></div>
+    <div id="tpmap"><div class="tp-wait">Loading map…</div></div>
+    <div class="tp-foot">Coloured circles: site score for the selected day, with green wedges showing the launch directions. Arrows: latest live wind at weather and launch stations (knots). Peaks, contours and spot heights appear as you zoom in.</div>`;
+  ov.hidden=false; document.body.classList.add("tp-open");
+  if(!(history.state&&history.state.tp)){ try{ history.scrollRestoration="manual"; }catch(_){} TP_Y=scrollY; history.pushState({tp:1},"",location.href); }
+  ov.querySelector(".tp-close").focus();
+  Promise.all([loadLeaflet(), LIVE?null:loadLive()]).then(()=>{ if(!ov.hidden) buildTopo(s); })
+    .catch(()=>{ const m=$("tpmap"); if(m) m.innerHTML=`<div class="tp-wait">The terrain map could not load. Check your connection and try again.</div>`; });
+}
+function closeTopo(viaButton){
+  const ov=$("topo"); if(!ov||ov.hidden) return;
+  if(TP){ TP.remove(); TP=null; } ov.hidden=true; ov.innerHTML=""; document.body.classList.remove("tp-open"); const y=TP_Y; requestAnimationFrame(()=>window.scrollTo(0,y));
+  if(viaButton&&history.state&&history.state.tp) history.back();
+}
+function wedge(lat,lon,a,b,rKm){ if(b<a) b+=360; const pts=[[lat,lon]];
+  for(let d=a;d<=b+0.01;d+=Math.max(3,(b-a)/24)){ const r=d*Math.PI/180; pts.push([lat+rKm/110.57*Math.cos(r),lon+rKm/(111.32*Math.cos(lat*Math.PI/180))*Math.sin(r)]); }
+  return pts; }
+function buildTopo(focus){
+  const el=$("tpmap"); if(!el) return; el.innerHTML="";
+  const m=L.map(el,{zoomSnap:.5}); TP=m;
+  const topo=L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{subdomains:"abc",maxZoom:17,
+    attribution:'Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM · Style © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'}).addTo(m);
+  const osm=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
+  const sites=L.layerGroup().addTo(m), arcs=L.layerGroup().addTo(m), wind=L.layerGroup().addTo(m);
+  for(const s of S.data.sites){
+    const st=S.day?mapState(s):null, col=st?TPCOL[st.verdict]:"#8a96a0";
+    for(const [a,b] of s.dirs) L.polygon(wedge(s.lat,s.lon,a,b,s.id===focus?.id?1.2:.7),{color:"#1f8a4c",weight:1,fillColor:"#2fbf6a",fillOpacity:.28,interactive:false}).addTo(arcs);
+    const h=st?.h, w=h&&h.ws!=null?` · forecast ${comp(h.wd)} ${kt(h.ws)} kt`:"";
+    L.marker([s.lat,s.lon],{icon:L.divIcon({className:"",html:`<div class="tp-site" style="width:30px;height:30px;background:${col}">${st?esc(st.score):"–"}</div>`,iconSize:[30,30],iconAnchor:[15,15]}),title:s.name,zIndexOffset:1000})
+      .bindTooltip(esc(s.name),{direction:"right",offset:[14,0],className:"tp-lab",permanent:!!focus&&s.id===focus.id})
+      .bindPopup(`<b>${esc(s.name)}</b><br>${esc(s.sub||"")}<br>Launch ${s.height!=null?esc(s.height)+" m":"height n/a"} · ${s.dirs.length?esc(s.dirs.map(d=>d[2]).join(", ")):"any direction"}<br>${st?`${verdictText[st.verdict]} ${esc(st.score)} (${esc(st.label)})${w}`:"No forecast for this day"}<br><button type="button" data-open-site="${esc(s.id)}">Open site details</button>`)
+      .addTo(sites);
+  }
+  const area=L.latLngBounds(S.data.sites.map(x=>[x.lat,x.lon])).pad(.6);
+  for(const p of lvPoints()){ if(p.dir==null&&!p.calm) continue; if(!area.contains([p.lat,p.lon])) continue; const k=p.kmh==null?null:Math.round(p.kmh/1.852), age=p.at?Date.now()-p.at:null; if(age!=null&&age>3*3600000) continue;
+    const to=((p.dir||0)+180)%360, c=lvColour(k);
+    L.marker([p.lat,p.lon],{icon:L.divIcon({className:"tp-wind",iconSize:[40,40],iconAnchor:[20,20],
+      html:`<svg width="40" height="40" viewBox="-20 -20 40 40" aria-hidden="true">${p.calm?`<circle r="4" fill="${c}"/>`:`<g transform="rotate(${to})"><path d="M0,13 L0,-8 M-6,-4 L0,-13 L6,-4" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,13 L0,-8 M-6,-4 L0,-13 L6,-4" stroke="${c}" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`}<text x="12" y="16" font-size="12" font-weight="700" fill="#132430" stroke="#fff" stroke-width="3" paint-order="stroke">${p.calm?0:esc(k)}</text></svg>`})})
+      .bindPopup(`<b>${esc(p.name)}</b><br>${p.calm?"Calm":`${esc(k)} kt from the ${esc(comp(p.dir))}`}${p.gust!=null?`, gusts ${esc(Math.round(p.gust/1.852))} kt`:""}<br>${esc(p.kind)} · ${age==null?"time unknown":esc(liveAgo(age))}`).addTo(wind); }
+  if(LV.pos) L.circleMarker(LV.pos,{radius:8,color:"#fff",weight:2,fillColor:"#1d5fa8",fillOpacity:1}).bindTooltip("You",{className:"tp-lab"}).addTo(m);
+  L.control.layers({"Topographic (peaks, contours)":topo,"Street map":osm},{"Sites and scores":sites,"Launch directions":arcs,"Live wind":wind},{collapsed:true}).addTo(m);
+  L.control.scale({metric:true,imperial:false}).addTo(m);
+  if(focus) m.setView([focus.lat,focus.lon],13);
+  else m.fitBounds(L.latLngBounds(S.data.sites.map(x=>[x.lat,x.lon])).pad(.1));
+  setTimeout(()=>m.invalidateSize(),60);
+}
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-topo]"); if(b) openTopo(b.dataset.topo); });
+$("topoOpen").addEventListener("click",()=>openTopo(null));
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeTopo(true); });
+window.addEventListener("popstate",()=>closeTopo(false));
 
 function renderLadder(){
   if(!S.data||!S.day) return;
@@ -846,18 +902,11 @@ function renderMap(){
   if(!S.data||!MAP) return;
   const svg=$("map");
   svg.setAttribute("viewBox",`0 0 400 ${MAP.H}`);
-  svg.classList.toggle("routing",S.drawing);
   let g=`<path class="land" d="${MAP.land}"/><path class="border" d="${MAP.border}"/>`;
   for(const [n,la,lo] of MAP.towns){const [x,y]=proj(lo,la); g+=`<g class="town"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.8"/><text x="${(x+(x<60?3:-3)).toFixed(1)}" y="${(y+9).toFixed(1)}" text-anchor="${x<60?"start":"end"}">${esc(n)}</text></g>`;}
-  const near=new Set(routeStations().map(x=>x.st.id));
   for(const st of S.data.stations){
-    const [x,y]=proj(st.lon,st.lat); const cls=S.follow.has(st.id)?"fol":near.has(st.id)?"near":"";
+    const [x,y]=proj(st.lon,st.lat); const cls="";
     g+=`<g class="stn ${cls}"><rect x="${(x-2.5).toFixed(1)}" y="${(y-2.5).toFixed(1)}" width="5" height="5"><title>${esc(st.name)}</title></rect></g>`;
-  }
-  if(S.route.length){
-    const P=S.route.map(([la,lo])=>proj(lo,la));
-    if(P.length>1) g+=`<path class="route" d="M${P.map(p=>p.map(v=>v.toFixed(1)).join(",")).join("L")}"/>`;
-    P.forEach(([x,y],k)=>{ g+=`<circle class="wp" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6"/><text class="wp-t" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${k===0?"L":k}</text>`; });
   }
   const many=S.data.sites.length>20, rows=[];
   for(const s of S.day?S.data.sites.filter(shown):[]){
@@ -892,10 +941,10 @@ function renderMap(){
     }
   }
   svg.innerHTML=g+`<g class="mk-labels" aria-hidden="true">${labels}</g>`;
-  if(!S.day){ $("mapDay").textContent=S.drawing?"Tap the map to add route points":"Forecast out of date"; return; }
+  if(!S.day){ $("mapDay").textContent="Forecast out of date"; return; }
   rows.sort((a,b)=>b.st.score-a.st.score);
   $("maplist").innerHTML=rows.map(({s,st})=>`<button type="button" data-site="${esc(s.id)}"><span class="sc ${st.verdict}">${st.score}</span><span>${esc(s.name)} <span class="w">${esc(st.label)}</span></span><span class="w">${st.h&&st.h.ws!=null?`${comp(st.h.wd)} ${kt(st.h.ws)} kt`:""}</span></button>`).join("");
-  $("mapDay").textContent=`${dayLabel(S.day)} · ${S.hour==null?"best window per site":String(S.hour).padStart(2,"0")+":00"}${S.drawing?" · tap the map to add route points":""}`;
+  $("mapDay").textContent=`${dayLabel(S.day)} · ${S.hour==null?"best window per site":String(S.hour).padStart(2,"0")+":00"}`;
 }
 
 // ---- Route & stations
@@ -906,32 +955,6 @@ function kmTo(lat,lon,a,b){ // distance from point to segment a-b in km (local f
   const dx=B[0]-A[0], dy=B[1]-A[1], L=dx*dx+dy*dy;
   let t=L?((P[0]-A[0])*dx+(P[1]-A[1])*dy)/L:0; t=clamp(t,0,1);
   return Math.hypot(A[0]+t*dx,A[1]+t*dy);
-}
-function routeStations(){
-  if(!S.data||!S.route.length) return [];
-  const segs=S.route.length===1?[[S.route[0],S.route[0]]]:S.route.slice(1).map((p,k)=>[S.route[k],p]);
-  return S.data.stations.map(st=>({st,km:Math.min(...segs.map(([a,b])=>kmTo(st.lat,st.lon,a,b)))})).filter(x=>x.km<=S.width).sort((a,b)=>a.km-b.km);
-}
-function routeKm(){ let d=0; for(let k=1;k<S.route.length;k++){ const [a,b]=[S.route[k-1],S.route[k]]; d+=kmTo(a[0],a[1],b,b); } return d; }
-function saveRoute(){ store.set(`sw-route-${S.region}`,JSON.stringify(S.route)); store.set(`sw-follow-${S.region}`,JSON.stringify([...S.follow])); }
-function renderRoute(){
-  if(!S.data) return;
-  if(typeof renderLive==="function"){ if(LV.mode==="route"&&!S.route.length) LV.mode=null; renderLive(); }
-  $("rDraw").setAttribute("aria-pressed",S.drawing); $("rDraw").textContent=S.drawing?"Done drawing":"Draw route";
-  const near=routeStations(), nearIds=new Set(near.map(x=>x.st.id));
-  const followedOut=[...S.follow].map(id=>S.data.stations.find(x=>x.id===id)).filter(st=>st&&!nearIds.has(st.id)).map(st=>({st,km:null}));
-  const list=[...near,...followedOut];
-  $("routeInfo").textContent=S.route.length?`${S.route.length} point${S.route.length>1?"s":""} · ${Math.round(routeKm())} km · ${near.length} station${near.length===1?"":"s"} within ${S.width} km`:"No route yet";
-  if(!list.length){ $("stlist").innerHTML=`<div class="note">${S.route.length?"No BOM station inside this corridor. Widen the corridor or extend the route.":"Draw a route to list the stations along it."}</div>`; return; }
-  const fol=list.filter(x=>S.follow.has(x.st.id)), rest=list.filter(x=>!S.follow.has(x.st.id));
-  $("stlist").innerHTML=[...fol,...rest].map(({st,km})=>{
-    const o=st.obs?.[0], on=S.follow.has(st.id);
-    const tt=o?.t?`${o.t.slice(8,10)}:${o.t.slice(10,12)}`:"";
-    return `<div class="st${on?" fol":""}"><input type="checkbox" data-st="${esc(st.id)}" ${on?"checked":""} aria-label="Follow ${esc(st.name)}">
-      <div><div class="nm">${esc(st.name)}</div><div class="rd">${o?`${esc(o.dir||"–")} ${kt(o.ws)} g${kt(o.wg)} kt · ${fmt(o.temp,1)}°C`:"No reading"}</div></div>
-      <a class="live" href="${esc(bomLive(st))}" target="_blank" rel="noopener">Live ↗</a>
-      <div class="meta">${km!=null?`${Math.round(km)} km from route · `:"Outside this route · "}${o?`as at ${esc(tt)} on refresh`:""}${on&&st.obs?.length>1?` · trend ${st.obs.slice(0,4).reverse().map(x=>`${x.dir||"–"} ${kt(x.ws)}`).map(esc).join(" → ")}`:""}</div></div>`;
-  }).join("");
 }
 
 // ---- Region loading
@@ -964,7 +987,7 @@ function renderPicker(){
   const groups=[...new Set(regs.map(r=>STATE[r.slug]||"Other"))];
   $("regionSel").innerHTML=`<option value="">Choose a region…</option>`+groups.map(g=>`<optgroup label="${esc(g)}">${regs.filter(r=>(STATE[r.slug]||"Other")===g).map(r=>`<option value="${esc(r.slug)}"${r.slug===S.region?" selected":""}>${esc(r.name)}</option>`).join("")}</optgroup>`).join("");
 }
-function showMain(on){ if(typeof LV!=="undefined"){ if(!on&&LV.mode==="route") LV.mode=null; setTimeout(renderLive,0); } for(const id of ["filters","weekCard","mapCard","routeCard","dayCard","toolbar"]) if($(id)) $(id).hidden=!on; $("start").hidden=on;
+function showMain(on){ for(const id of ["filters","weekCard","mapCard","dayCard","toolbar"]) if($(id)) $(id).hidden=!on; $("start").hidden=on;
   if(!on){ $("obs").hidden=true; $("status").innerHTML=`<span class="chip">Choose a region on the map</span>`; document.title="Sky Window"; } }
 // Navigation: the address carries the region (#seq), so links can be shared and the phone's Back button returns to the map
 const REGION_RE=/^(seq|nq|nnsw|syd|snsw|vicc|vici)$/, OLDHASH={qld:"seq",nsw:"nnsw"};
@@ -973,7 +996,8 @@ function goRegion(slug){ if(location.hash!=="#"+slug) location.hash=slug; else r
 function goHome(){ if(location.hash){ history.pushState(null,"",location.pathname+location.search); } route(); }
 function route(){
   const slug=hashRegion();
-  if(REGION_RE.test(slug)&&S.regions?.regions.some(r=>r.slug===slug)){ 
+  if(REGION_RE.test(slug)&&S.regions?.regions.some(r=>r.slug===slug)){
+    if(S.region===slug&&S.data&&$("start").hidden) return;   // already showing it (e.g. Back after closing the terrain map) 
     if(S.loaded===slug&&S.data){ S.region=slug; store.set("sw-region",slug); renderPicker(); showMain(true); renderStatus(); renderObs(); window.scrollTo(0,0);
       document.title=`${S.regions.regions.find(r=>r.slug===slug)?.name||""} · Sky Window`; }
     else if(S.region!==slug||!S.data) loadRegion(slug); }
@@ -983,7 +1007,7 @@ let PREFETCH=null; // the saved region's forecast starts downloading with the re
 async function loadRegion(slug){
   S.region=slug; store.set("sw-region",slug); renderPicker();
   showMain(true); window.scrollTo(0,0); document.title=`${S.regions.regions.find(r=>r.slug===slug)?.name||""} · Sky Window`; $("grid").innerHTML=`<tbody><tr><td class="empty">Loading ${esc(S.regions.regions.find(r=>r.slug===slug)?.name||"")}…</td></tr></tbody>`;
-  $("ladder").innerHTML=""; $("maplist").innerHTML=""; $("map").innerHTML=""; $("stlist").innerHTML="";
+  $("ladder").innerHTML=""; $("maplist").innerHTML=""; $("map").innerHTML="";
   try{
     const pre=PREFETCH&&PREFETCH.slug===slug?PREFETCH.p:null; PREFETCH=null;
     const r=(pre&&await pre)||await fetch(`forecast-${slug}.json`,{cache:"no-store"}); if(!r.ok) throw new Error("HTTP "+r.status);
@@ -995,23 +1019,22 @@ async function loadRegion(slug){
     $("grid").innerHTML=`<tbody><tr><td class="empty">No forecast data for this region yet.</td></tr></tbody>`; return;
   }
   MAP=S.maps[S.data.region];
-  try{ S.route=JSON.parse(store.get(`sw-route-${slug}`)||"[]"); S.follow=new Set(JSON.parse(store.get(`sw-follow-${slug}`)||"[]")); }catch(_){ S.route=[]; S.follow=new Set(); }
-  S.open=new Set(); S.drawing=false;
+  S.open=new Set();
   renderStatus(); renderObs();
   const ds=dates();
   if(!ds.length){
     const gd=parseISO(S.data.generated).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short",timeZone:TZ});
     const msg=`The forecast was last refreshed on ${esc(gd)}, so every day it covers is in the past. The next automatic refresh should fix this within a few hours.`;
     $("grid").innerHTML=`<tbody><tr><td class="empty"><span class="flag">${msg}</span></td></tr></tbody>`;
-    $("ladder").innerHTML=`<div class="empty">${msg}</div>`; S.day=null; renderMap(); $("maplist").innerHTML=`<span class="note">${msg}</span>`; renderRoute(); return;
+    $("ladder").innerHTML=`<div class="empty">${msg}</div>`; S.day=null; renderMap(); $("maplist").innerHTML=`<span class="note">${msg}</span>`; return;
   }
   const nowH=+bneParts().hour;
   S.day=(ds[0]===todayStr()&&nowH>=16&&ds[1])?ds[1]:ds[0];
   renderAll();
 }
-function renderAll(){ renderGrid(); renderMap(); renderLadder(); renderRoute(); if(Date.now()-LIVE_AT>3*60000) loadLive(); }
+function renderAll(){ renderGrid(); renderMap(); renderLadder(); if(Date.now()-LIVE_AT>3*60000) loadLive(); }
 // after a wing or size change: redraw what is on screen first, the 7-day grid just after
-function renderSoon(){ renderMap(); renderLadder(); renderRoute(); setTimeout(()=>{ if(S.data&&S.day) renderGrid(); },0); }
+function renderSoon(){ renderMap(); renderLadder(); setTimeout(()=>{ if(S.data&&S.day) renderGrid(); },0); }
 function selectDay(d){
   S.day=d;
   document.querySelectorAll("#grid .sel").forEach(x=>x.classList.remove("sel"));
@@ -1036,11 +1059,6 @@ $("homeLink").addEventListener("click",e=>{ e.preventDefault(); goHome(); });
 window.addEventListener("hashchange",route);
 window.addEventListener("popstate",route);
 $("map").addEventListener("click",e=>{
-  if(S.drawing&&MAP){
-    const svg=$("map"), r=svg.getBoundingClientRect(), vb=svg.viewBox.baseVal;
-    const x=(e.clientX-r.left)*vb.width/r.width, y=(e.clientY-r.top)*vb.height/r.height;
-    const [lon,lat]=unproj(x,y); S.route.push([+lat.toFixed(4),+lon.toFixed(4)]); saveRoute(); renderMap(); renderRoute(); return;
-  }
   const g=e.target.closest(".mk"); if(g) openSite(g.dataset.site);
 });
 $("map").addEventListener("keydown",e=>{const g=e.target.closest(".mk"); if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openSite(g.dataset.site);}});
@@ -1055,11 +1073,6 @@ $("filters").addEventListener("click",e=>{
     syncWing(); if(S.data&&S.day){ renderAll(); return; } }
   renderLadder();
 });
-$("rDraw").addEventListener("click",()=>{ S.drawing=!S.drawing; renderMap(); renderRoute(); if(S.drawing) $("mapCard").scrollIntoView({behavior:"auto",block:"start"}); });
-$("rUndo").addEventListener("click",()=>{ S.route.pop(); saveRoute(); renderMap(); renderRoute(); });
-$("rClear").addEventListener("click",()=>{ S.route=[]; S.follow.clear(); saveRoute(); renderMap(); renderRoute(); });   // clearing the route also unticks its stations
-$("rWidth").addEventListener("change",e=>{ S.width=+e.target.value; store.set("sw-width",S.width); renderMap(); renderRoute(); });
-$("stlist").addEventListener("change",e=>{ const c=e.target.closest("input[data-st]"); if(!c) return; c.checked?S.follow.add(c.dataset.st):S.follow.delete(c.dataset.st); saveRoute(); renderMap(); renderRoute(); });
 
 // ---- Start
 // scrolled-to cards and panels stop below the sticky filter bar, not under it
@@ -1068,7 +1081,6 @@ $("stlist").addEventListener("change",e=>{ const c=e.target.closest("input[data-
 (async function init(){
   const f=store.get("sw-filter"); if(f){ S.filter=f; document.querySelectorAll("#filters [data-f]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===f)); }
   const pw=store.get("sw-pkwing"); S.pkWing=pw&&WINGS.some(x=>x.id===pw)?pw:"m2-18";
-  const wd=+store.get("sw-width"); if([10,20,40].includes(wd)){ S.width=wd; $("rWidth").value=String(wd); }
   syncWing();
   const saved0=hashRegion();
   if(REGION_RE.test(saved0)) PREFETCH={slug:saved0,p:fetch(`forecast-${saved0}.json`,{cache:"no-store"}).catch(()=>null)};
