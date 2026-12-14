@@ -241,6 +241,45 @@ svg.map.routing{cursor:crosshair}
 </section>
 
 <style>
+.lv-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lv-wrap{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:700px){.lv-wrap{grid-template-columns:minmax(0,1fr)}}
+#lvMap{width:100%;max-width:340px;aspect-ratio:1;display:block;margin:0 auto;background:var(--sea);border-radius:50%}
+#lvMap .ring{fill:none;stroke:var(--coast);stroke-width:1;stroke-dasharray:4 4}
+#lvMap .rl{font:11px var(--f-body);fill:var(--muted)}
+#lvMap .cn{font:700 12px var(--f-display);fill:var(--muted)}
+#lvMap .me{fill:var(--accent);stroke:#fff;stroke-width:2}
+#lvMap .rt{fill:none;stroke:var(--route);stroke-width:2.5;stroke-linejoin:round}
+#lvMap .sv{font:700 12px var(--f-data);paint-order:stroke;stroke:var(--sea);stroke-width:3px;fill:var(--ink)}
+#lvMap .ar{stroke:#fff;stroke-width:.8}
+.lv-list{display:flex;flex-direction:column;gap:4px;font-size:.88rem}
+.lv-row{display:grid;grid-template-columns:22px minmax(0,1fr) auto 64px;gap:2px 10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.lv-row .nm{font-weight:700;overflow-wrap:anywhere}
+.lv-row .sub{grid-column:2/-1;font-size:.78rem;color:var(--muted)}
+.lv-row .sub .old{color:var(--risk);font-weight:700}
+.lv-row .v{font-family:var(--f-data);white-space:nowrap;text-align:right}
+.lv-row .v b{font-size:1.15rem}
+.lv-dot{width:14px;height:14px;border-radius:50%}
+.lv-spark{width:64px;height:22px}
+.lv-key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78rem;color:var(--muted)}
+.lv-key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+</style>
+<section class="panel" id="liveCard" aria-labelledby="lvTitle">
+  <div class="head"><h2 id="lvTitle">Live wind</h2><span class="note" id="lvInfo">Latest readings from weather and launch stations around you or along your route.</span></div>
+  <div class="lv-tools">
+    <button type="button" class="btn" id="lvNear" aria-pressed="false">Near me</button>
+    <button type="button" class="btn" id="lvRoute" aria-pressed="false">Along my route</button>
+    <label class="note" for="lvRad">Radius <select id="lvRad" class="sel"><option value="20" selected>20 km</option><option value="35">35 km</option><option value="50">50 km</option></select></label>
+  </div>
+  <div class="lv-wrap" id="lvBody" hidden>
+    <svg id="lvMap" viewBox="0 0 320 320" role="img" aria-label="Wind arrows around you"></svg>
+    <div><div class="lv-key"><span><i style="background:#8a96a0"></i>under 6 kt</span><span><i style="background:var(--go)"></i>6–12</span><span><i style="background:var(--maybe)"></i>12–18</span><span><i style="background:#e0722f"></i>18–25</span><span><i style="background:var(--risk)"></i>25+ kt</span></div>
+      <div class="lv-list" id="lvList"></div></div>
+  </div>
+  <p class="note" id="lvFoot">Arrows point the way the wind is blowing. <b>Near me</b> asks your device for its location; it stays on your device and is only used to pick the nearby stations. Readings refresh every few minutes while this page is open (launch stations about every 10 minutes, BOM stations every 30).</p>
+</section>
+
+<style>
 .daybar{display:flex;flex-direction:column;gap:12px}
 .dayline{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
 .filters{display:flex;flex-wrap:wrap;gap:6px}
@@ -676,10 +715,80 @@ async function loadLive(){
   if(document.hidden) return;
   try{ const r=await fetch(OBS_URL+"?t="+Math.floor(Date.now()/120000),{cache:"no-store"}); if(!r.ok) return; LIVE=await r.json(); LIVE_AT=Date.now(); }
   catch(e){ return; }
+  if(LV.mode) renderLive();
   document.querySelectorAll(".livebox[data-id]").forEach(el=>{ const s=S.data?.sites.find(x=>x.id===el.dataset.id), d=el.querySelector(".live-data"); if(s&&d) d.innerHTML=liveHTML(s,""); });   // Holfuy widgets refresh themselves
 }
 setInterval(loadLive,4*60000);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&Date.now()-LIVE_AT>3*60000) loadLive(); });
+
+// ---------- Live wind: near me / along my route ----------
+const LV={mode:null,pos:null,watch:null};
+function lvColour(k){ return k==null?"#8a96a0":k<6?"#8a96a0":k<12?"var(--go)":k<18?"var(--maybe)":k<25?"#e0722f":"var(--risk)"; }
+const COMPI={N:0,NNE:22.5,NE:45,ENE:67.5,E:90,ESE:112.5,SE:135,SSE:157.5,S:180,SSW:202.5,SW:225,WSW:247.5,W:270,WNW:292.5,NW:315,NNW:337.5};
+function lvPoints(){ // every station with a reading: {name,lat,lon,kmh,gust,dir,at,trend,kind}
+  if(!LIVE) return [];
+  const out=[];
+  for(const [id,obs] of Object.entries(LIVE.bom||{})){ const m=LIVE.meta?.[id]; const o=obs?.[0]; if(!m||!o||o.ws==null) continue;
+    out.push({name:m[0],lat:m[1],lon:m[2],kmh:o.ws,gust:o.wg,dir:COMPI[o.dir]??null,calm:o.dir==="CALM",at:utcToMs(o.t),trend:obs.slice(0,6).reverse().map(x=>x.ws),kind:"BOM",link:null,id}); }
+  for(const [slug,o] of Object.entries(LIVE.ff||{})){ const m=LIVE.ffmeta?.[slug]; if(!m||!o) continue;
+    out.push({name:`${m[0]} (launch)`,lat:m[1],lon:m[2],kmh:o.ws,gust:o.wg,dir:o.wd,at:localToMsTz(o.t,m[3]||TZ),trend:null,kind:"FreeFlightWx",link:`https://www.freeflightwx.com/${slug}/index.php`}); }
+  return out;
+}
+function localToMsTz(str,tz){ const keep=TZ; TZ=tz; try{ return localToMs(str); } finally{ TZ=keep; } }
+function kmXY(lat0,lon0,lat,lon){ return [(lon-lon0)*111.32*Math.cos(lat0*Math.PI/180),(lat-lat0)*110.57]; }
+function brg(dx,dy){ return comp((Math.atan2(dx,dy)*180/Math.PI+360)%360); }
+function spark(vals){
+  if(!vals||vals.filter(v=>v!=null).length<2) return "";
+  const mx=Math.max(10,...vals.filter(v=>v!=null)), w=64/vals.length;
+  return `<svg class="lv-spark" viewBox="0 0 64 22" aria-hidden="true">${vals.map((v,i)=>v==null?"":`<rect x="${(i*w+1).toFixed(1)}" y="${(22-20*v/mx).toFixed(1)}" width="${(w-2).toFixed(1)}" height="${(20*v/mx).toFixed(1)}" rx="1" fill="${lvColour(Math.round(v/1.852))}"/>`).join("")}</svg>`;
+}
+function renderLive(){
+  const body=$("lvBody"); $("lvNear").setAttribute("aria-pressed",LV.mode==="near"); $("lvRoute").setAttribute("aria-pressed",LV.mode==="route");
+  $("lvRoute").disabled=!(S.data&&S.route.length>=1&&!$("routeCard").hidden);
+  $("lvRad").parentElement.hidden=LV.mode==="route";
+  if(!LV.mode){ body.hidden=true; return; }
+  if(!LIVE){ body.hidden=true; $("lvInfo").textContent="Loading the latest readings…"; return; }
+  let lat0,lon0,R=+$("lvRad").value, routePts=[];
+  if(LV.mode==="near"){ if(!LV.pos){ body.hidden=true; return; } [lat0,lon0]=LV.pos; }
+  else { const pts=S.route; lat0=(Math.min(...pts.map(p=>p[0]))+Math.max(...pts.map(p=>p[0])))/2; lon0=(Math.min(...pts.map(p=>p[1]))+Math.max(...pts.map(p=>p[1])))/2;
+    routePts=pts.map(p=>kmXY(lat0,lon0,p[0],p[1])); R=Math.max(15,...routePts.map(([x,y])=>Math.hypot(x,y)))+S.width; }
+  const segs=routePts.length>1?routePts.slice(1).map((p,k)=>[routePts[k],p]):routePts.map(p=>[p,p]);
+  const segDist=([x,y])=>Math.min(...segs.map(([a,b])=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/L)):0;return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy);}));
+  const all=lvPoints().map(p=>{const [x,y]=kmXY(lat0,lon0,p.lat,p.lon);return {...p,x,y,d:Math.hypot(x,y)};});
+  let pts=LV.mode==="near"?all.filter(p=>p.d<=R):all.filter(p=>segDist([p.x,p.y])<=S.width&&p.d<=R);
+  pts.sort((a,b)=>LV.mode==="near"?a.d-b.d:a.x-b.x);
+  const C=160, sc=148/R, P=([x,y])=>[C+x*sc,C-y*sc];
+  let g=`<circle class="ring" cx="${C}" cy="${C}" r="148"/><circle class="ring" cx="${C}" cy="${C}" r="74"/>
+    <text class="rl" x="${C}" y="${C+148-6}" text-anchor="middle">${Math.round(R)} km</text><text class="rl" x="${C}" y="${C+74-6}" text-anchor="middle">${Math.round(R/2)} km</text>
+    <text class="cn" x="${C}" y="10" text-anchor="middle" dominant-baseline="hanging">N</text>`;
+  if(routePts.length) g+=`<polyline class="rt" points="${routePts.map(p=>P(p).map(v=>v.toFixed(1)).join(",")).join(" ")}"/>`;
+  for(const p of pts){ const [x,y]=P([p.x,p.y]), k=p.kmh==null?null:Math.round(p.kmh/1.852), len=16+Math.min(28,(k||0)*1.4);
+    if(p.dir!=null&&!p.calm){ const to=(p.dir+180)%360;
+      g+=`<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${to})"><path class="ar" d="M0,${(len/2).toFixed(1)} L0,${(-len/2+7).toFixed(1)} M-5,${(-len/2+8).toFixed(1)} L0,${(-len/2).toFixed(1)} L5,${(-len/2+8).toFixed(1)}" stroke="${lvColour(k)}" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`; }
+    else g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${lvColour(k)}"/>`;
+    g+=`<text class="sv" x="${(x+8).toFixed(1)}" y="${(y+4).toFixed(1)}">${p.calm?"0":esc(k)}</text>`; }
+  if(LV.mode==="near") g+=`<circle class="me" cx="${C}" cy="${C}" r="6"/>`;
+  $("lvMap").innerHTML=g; $("lvMap").setAttribute("aria-label",LV.mode==="near"?`Wind arrows within ${R} km of you`:"Wind arrows along your route");
+  $("lvList").innerHTML=pts.length?pts.map(p=>{ const k=p.kmh==null?null:Math.round(p.kmh/1.852), age=p.at?Date.now()-p.at:null, old=age==null||age>(p.kind==="BOM"?90:30)*60000;
+    return `<div class="lv-row"><span class="lv-dot" style="background:${lvColour(k)}"></span><span class="nm">${p.link?`<a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.name)}</a>`:esc(p.name)}</span>
+      <span class="v"><b>${p.calm?"Calm":esc(k)}</b>${p.calm?"":" kt"}${p.gust!=null?` g${esc(Math.round(p.gust/1.852))}`:""} ${p.dir!=null&&!p.calm?esc(comp(p.dir)):""}</span>${spark(p.trend)||"<span></span>"}
+      <span class="sub">${LV.mode==="near"?`${Math.round(p.d)} km ${esc(brg(p.x,p.y))} of you · `:""}${esc(p.kind)} · <span class="${old?"old":""}">${age==null?"time unknown":liveAgo(age)}</span>${p.trend?" · bars: last 3 hours":""}</span></div>`; }).join("")
+    :`<div class="note">No station with a recent reading ${LV.mode==="near"?`within ${R} km of you. Try a larger radius.`:"along this route. Widen the corridor in Route & stations."}</div>`;
+  $("lvInfo").textContent=`${pts.length} station${pts.length===1?"":"s"} ${LV.mode==="near"?`within ${R} km of you`:"along your route"} · checked ${liveAgo(Date.now()-LIVE_AT)}`;
+  body.hidden=false;
+}
+function startNear(){
+  LV.mode="near"; renderLive();
+  if(!("geolocation" in navigator)){ $("lvInfo").textContent="This browser can't share its location. Use Along my route instead."; return; }
+  $("lvInfo").textContent="Asking your device for its location…";
+  if(LV.watch!=null) navigator.geolocation.clearWatch(LV.watch);
+  LV.watch=navigator.geolocation.watchPosition(p=>{ LV.pos=[p.coords.latitude,p.coords.longitude]; if(!LIVE) loadLive().then(renderLive); else renderLive(); },
+    e=>{ LV.mode=null; renderLive(); $("lvInfo").textContent=e.code===1?"Location permission was refused. Allow location for this site in your browser settings to use Near me.":"Couldn't get your location just now. Try again in a moment."; },
+    {enableHighAccuracy:false,maximumAge:60000,timeout:20000});
+}
+$("lvNear").addEventListener("click",()=>{ if(LV.mode==="near"){ LV.mode=null; if(LV.watch!=null) navigator.geolocation.clearWatch(LV.watch); LV.watch=null; renderLive(); } else startNear(); });
+$("lvRoute").addEventListener("click",()=>{ LV.mode=LV.mode==="route"?null:"route"; if(!LIVE) loadLive().then(renderLive); renderLive(); });
+$("lvRad").addEventListener("change",renderLive);
 
 function renderLadder(){
   if(!S.data||!S.day) return;
@@ -807,6 +916,7 @@ function routeKm(){ let d=0; for(let k=1;k<S.route.length;k++){ const [a,b]=[S.r
 function saveRoute(){ store.set(`sw-route-${S.region}`,JSON.stringify(S.route)); store.set(`sw-follow-${S.region}`,JSON.stringify([...S.follow])); }
 function renderRoute(){
   if(!S.data) return;
+  if(typeof renderLive==="function"){ if(LV.mode==="route"&&!S.route.length) LV.mode=null; renderLive(); }
   $("rDraw").setAttribute("aria-pressed",S.drawing); $("rDraw").textContent=S.drawing?"Done drawing":"Draw route";
   const near=routeStations(), nearIds=new Set(near.map(x=>x.st.id));
   const followedOut=[...S.follow].map(id=>S.data.stations.find(x=>x.id===id)).filter(st=>st&&!nearIds.has(st.id)).map(st=>({st,km:null}));
@@ -854,7 +964,7 @@ function renderPicker(){
   const groups=[...new Set(regs.map(r=>STATE[r.slug]||"Other"))];
   $("regionSel").innerHTML=`<option value="">Choose a region…</option>`+groups.map(g=>`<optgroup label="${esc(g)}">${regs.filter(r=>(STATE[r.slug]||"Other")===g).map(r=>`<option value="${esc(r.slug)}"${r.slug===S.region?" selected":""}>${esc(r.name)}</option>`).join("")}</optgroup>`).join("");
 }
-function showMain(on){ for(const id of ["filters","weekCard","mapCard","routeCard","dayCard","toolbar"]) if($(id)) $(id).hidden=!on; $("start").hidden=on;
+function showMain(on){ if(typeof LV!=="undefined"){ if(!on&&LV.mode==="route") LV.mode=null; setTimeout(renderLive,0); } for(const id of ["filters","weekCard","mapCard","routeCard","dayCard","toolbar"]) if($(id)) $(id).hidden=!on; $("start").hidden=on;
   if(!on){ $("obs").hidden=true; $("status").innerHTML=`<span class="chip">Choose a region on the map</span>`; document.title="Sky Window"; } }
 // Navigation: the address carries the region (#seq), so links can be shared and the phone's Back button returns to the map
 const REGION_RE=/^(seq|nq|nnsw|syd|snsw|vicc|vici)$/, OLDHASH={qld:"seq",nsw:"nnsw"};

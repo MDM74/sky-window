@@ -2,7 +2,7 @@
 """Sky Window live observations (stdlib only).
 
 Writes obs.json with the latest readings for
-  - the BOM station nearest each site (the ones named in forecast-*.json), and
+  - every BOM station in stations.json (used by site pages and "Live wind near me"), and
   - the FreeFlightWx launch stations the page links to (last ~5 minutes, averaged).
 Run every ~10 minutes by .github/workflows/obs.yml, which publishes obs.json to the `live` branch;
 the page reads it from raw.githubusercontent.com and re-reads it every few minutes while open.
@@ -10,7 +10,7 @@ BOM stations only update every 10-30 minutes, so they are re-fetched only when 2
 
 Run: python3 obs.py [previous obs.json] [out obs.json]
 """
-import glob, json, re, sys, time, urllib.request
+import json, re, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
@@ -24,19 +24,24 @@ def get(url, timeout=30):
 
 
 def bom_stations():
-    st = {s["id"]: s for s in json.load(open("stations.json"))}
-    ids = set()
-    for f in glob.glob("forecast-*.json"):
-        for s in json.load(open(f)).get("sites", []):
-            i = (s.get("bom") or {}).get("id")
-            if i:
-                ids.add(i)
-    return [st[i] for i in sorted(ids) if i in st]
+    """Every station in stations.json: the page's "Live wind near me" can be used anywhere in the regions."""
+    return json.load(open("stations.json"))
 
 
-def ff_slugs():
+def ff_beacons():
+    """FreeFlightWx slug -> (label, lat, lon, time zone), taking the position of the site that links to it."""
     html = open("index.html", encoding="utf-8").read()
-    return sorted(set(re.findall(r'FF\("([^"]+)"', html)))
+    sites = {s["id"]: s for s in json.load(open("sites.json"))}
+    body = html[html.index("const BEACON_LINKS={"):]
+    body = body[:body.index("};")]
+    out = {}
+    for sid, entries in re.findall(r'"?([\w-]+)"?:\[((?:(?:FF|HF)\([^)]*\),?)+)\]', body):
+        for slug, label in re.findall(r'FF\("([^"]+)","([^"]*)"\)', entries):
+            s = sites.get(sid)
+            if s and slug not in out:
+                tz = "Australia/Brisbane" if "Queensland" in s["region"] else "Australia/Melbourne" if "Victoria" in s["region"] else "Australia/Sydney"
+                out[slug] = (label, s["lat"], s["lon"], tz)
+    return out
 
 
 def fetch_bom(s):
@@ -92,16 +97,20 @@ def main():
     except Exception:  # noqa: BLE001
         prev = {}
     now = time.time()
+    stations = bom_stations()
+    beacons = ff_beacons()
     out = dict(generated=datetime.now(timezone.utc).isoformat(timespec="seconds"),
-               bom=prev.get("bom", {}), bom_at=prev.get("bom_at", 0), ff={})
+               bom=prev.get("bom", {}), bom_at=prev.get("bom_at", 0), ff={},
+               meta={s["id"]: [s["name"], s["lat"], s["lon"]] for s in stations},
+               ffmeta={k: list(v) for k, v in beacons.items()})
     if now - out["bom_at"] >= BOM_EVERY:
         with ThreadPoolExecutor(4) as ex:
-            for i, o in ex.map(fetch_bom, bom_stations()):
+            for i, o in ex.map(fetch_bom, stations):
                 if o:
                     out["bom"][i] = o
         out["bom_at"] = int(now)
     with ThreadPoolExecutor(4) as ex:
-        for slug, o in ex.map(fetch_ff, ff_slugs()):
+        for slug, o in ex.map(fetch_ff, sorted(beacons)):
             out["ff"][slug] = o if o else (prev.get("ff") or {}).get(slug)
     json.dump(out, open(out_path, "w"), separators=(",", ":"))
     print("obs:", len(out["bom"]), "BOM stations,", sum(1 for v in out["ff"].values() if v), "FreeFlightWx stations")

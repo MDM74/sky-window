@@ -56,6 +56,11 @@ notes or "ask Claude" wording.
   itself; hourly cron restarts it and exits when obs.json is under 20 min old.
 - The page reads `https://raw.githubusercontent.com/MDM74/sky-window/live/obs.json` (CORS open; browsers cannot
   fetch BOM directly: it answers 403 to cross-origin requests) and re-reads it every 4 min while visible.
+- **Live wind card** (`#liveCard`, on the front page and in every region): *Near me* uses the browser's
+  geolocation (watchPosition; never sent anywhere) and draws every station with a reading within 20/35/50 km as
+  arrows on a compass ring plus a list with 3-hour bar trends; *Along my route* does the same for the drawn route's
+  corridor. obs.json therefore covers all 289 BOM stations (`meta` gives name/lat/lon) and FreeFlightWx beacons
+  (`ffmeta` gives label/lat/lon/time zone). About 9 MB of BOM requests every 30 min.
 - BOM refuses some User-Agents with a URL in them; keep `SkyWindow/1.0 (paragliding planning dashboard)`.
 - A private claude.ai version ("Sky Window Live", via Mark's Parallel Search connector) was built first and deleted
   on 14 Dec at Mark's request: it only worked for people with that connector, so the public panel replaced it.
