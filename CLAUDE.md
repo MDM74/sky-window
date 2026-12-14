@@ -79,7 +79,9 @@ notes or "ask Claude" wording.
   station: compass dial (green arc = launch sectors, arrow downwind, colour = speed band), big knots + gusts,
   direction in words and degrees, launch check badge for launch stations (On / Crosswind / Gusty / Strong / Off /
   Light), trend bars (FreeFlightWx: last hour in 10-min averages from `tr` in obs.json; BOM: last 3 hours), reading
-  age and station link. Holfuy stations get a matching tile around Holfuy's own widget.
+  age and station link. Holfuy stations (Tamborine 1312, Beechmont 1342, Buchy's 1622, Hinchcliffe's 1341, Sunrise Beach 569,
+  Bald Hill 156) get a matching tile holding two Holfuy widgets: `mode=wind` (now) and `mode=average` (15-min table);
+  Holfuy's data may not be copied without station-owner permission, so no numbers of ours for them.
 
 - **Inline topo map** (Mark: "main map topographical layout and zoom isn't working"): the region Map box itself is now
   a Leaflet/OpenTopoMap map (`#lmap`, `inlineMap()` called from `renderMap()`), following the day, hour slider and

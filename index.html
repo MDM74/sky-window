@@ -344,12 +344,11 @@ body.tp-open{overflow:hidden}
 .lv-foot{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;font-size:.75rem;color:var(--muted);border-top:1px solid var(--line);padding-top:5px}
 .lv-foot .age.old{color:var(--risk);font-weight:700}
 .lv-foot a{color:var(--accent)}
-.hfws{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px}
-.hfw{margin:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px;display:flex;gap:12px;align-items:center}
-.hfw iframe{border:0;width:132px;height:156px;border-radius:8px;background:#fff;flex:none}
-.hfw figcaption{font-size:.8rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
-.hfw figcaption b{font-family:var(--f-display);font-size:.95rem;color:var(--ink)}
-.hfw figcaption a{color:var(--accent)}
+.hf-tile{grid-template-columns:minmax(0,1fr);background:var(--bg)}
+.hfws{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.hf-tile iframe{border:0;width:100%;max-width:320px;border-radius:6px;background:#fff;display:block}
+.hf-now{height:92px}
+.hf-avg{height:168px}
 </style>
 <section class="daybar" id="dayCard" hidden>
   <div class="dayline">
@@ -762,9 +761,13 @@ function beaconsOf(s){
   if(s.holfuy&&!beacons.some(b=>b.k==="hf"&&b.id===String(s.holfuy))) beacons.push({k:"hf",id:String(s.holfuy),t:s.name,u:`https://holfuy.com/en/weather/${s.holfuy}`});
   return beacons;
 }
-function holfuyHTML(s){
-  const hf=beaconsOf(s).filter(b=>b.k==="hf").map(b=>`<figure class="hfw"><iframe title="Holfuy wind station ${esc(b.id)}" loading="lazy" src="https://widget.holfuy.com/?station=${encodeURIComponent(b.id)}&su=knots&t=C&lang=en&mode=rose&size=130"></iframe><figcaption><b>${esc(b.t.replace(/^Live wind: /,"").replace(/ \(Holfuy\)$/,""))}</b><span>Launch station · Holfuy</span><span>Live dial: green is the launch's flyable directions, the arrow the wind now; big number = average, small = gust (knots).</span><a href="${esc(b.u)}" target="_blank" rel="noopener">Station page ↗</a></figcaption></figure>`).join("");
-  return hf?`<div class="hfws">${hf}</div>`:"";
+function holfuyHTML(s){ // Holfuy only allows its own widgets (no data reuse without the station owner's permission): two compact ones in our tile frame
+  const W=(id,mode)=>`https://widget.holfuy.com/?station=${encodeURIComponent(id)}&su=knots&t=C&lang=en&mode=${mode}`;
+  const hf=beaconsOf(s).filter(b=>b.k==="hf").map(b=>`<article class="lv-tile hf-tile"><div class="tt"><b>${esc(b.t.replace(/^Live wind: /,"").replace(/ \(Holfuy\)$/,""))}</b><span class="k">Launch station · Holfuy</span></div>
+    <iframe class="hf-now" title="Holfuy station ${esc(b.id)}: wind now" loading="lazy" src="${W(b.id,"wind")}"></iframe>
+    <iframe class="hf-avg" title="Holfuy station ${esc(b.id)}: last 90 minutes" loading="lazy" src="${W(b.id,"average")}"></iframe>
+    <div class="lv-foot"><span>Live from Holfuy · wind now, then 15-minute averages (knots)</span><a href="${esc(b.u)}" target="_blank" rel="noopener">Station page ↗</a></div></article>`).join("");
+  return hf?`<div class="lv-tiles hfws">${hf}</div>`:"";
 }
 function liveHTML(s,fallback){
   SITE_FOR_TILE=s;
