@@ -267,6 +267,16 @@ svg.map.routing{cursor:crosshair}
 .scorebar b{display:block;height:100%}
 .models{color:var(--muted)}
 .links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.85rem}
+.live-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:baseline;padding:5px 0;border-top:1px solid var(--line)}
+.live-src{font-size:.85rem;color:var(--muted)}
+.live-val{font-family:var(--f-data);text-align:right;white-space:nowrap}
+.live-val b{font-size:1.3rem}
+.live-age{grid-column:1/-1;font-size:.78rem;color:var(--muted)}
+.live-age.old{color:var(--risk);font-weight:700}
+.live-stamp{font-weight:400;font-size:.75rem;color:var(--muted)}
+.hfws{display:flex;flex-wrap:wrap;gap:8px}
+.hfw{margin:0;display:flex;flex-direction:column;gap:2px;font-size:.78rem}
+.hfw iframe{border:0;width:168px;height:196px;border-radius:6px;background:#fff}
 </style>
 <section class="daybar" id="dayCard" hidden>
   <div class="dayline">
@@ -614,11 +624,63 @@ function detailHTML(s,dc){
     ${s.note?`<div class="note">${esc(s.note)}</div>`:""}
     <div class="table-scroll"><table class="hours"><thead>${head}</thead><tbody>${rows}</tbody></table></div>
     <div class="cols">${xc}
-      <div class="box"><h4>Latest observation · ${esc(s.bom?.name||"–")}</h4>${obsHTML}</div>
+      <div class="box livebox" data-id="${esc(s.id)}"><div class="live-data">${liveHTML(s,obsHTML)}</div>${holfuyHTML(s)}</div>
       ${tideHTML}
       <div class="box"><h4>Check before you go</h4><div class="links">${links.map(([u,t])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("")}</div></div>
     </div>`;
 }
+// ---------- Live now: launch stations and the nearest BOM station ----------
+// obs.json is rebuilt every ~10 min by .github/workflows/obs.yml and published on the "live" branch;
+// raw.githubusercontent.com serves it to any browser. Holfuy stations are shown with Holfuy's own widget.
+const OBS_URL="https://raw.githubusercontent.com/MDM74/sky-window/live/obs.json";
+let LIVE=null, LIVE_AT=0;
+function liveAgo(ms){ const m=Math.max(0,Math.round(ms/60000)); return m<1?"just now":m<90?`${m} min ago`:`${Math.floor(m/60)} h ${m%60} min ago`; }
+function localToMs(str){ // FreeFlightWx "14 Dec 18:05:50" in the region's local time
+  const m=/^(\d{1,2}) (\w{3}) (\d\d):(\d\d):(\d\d)/.exec(str||""); if(!m) return null;
+  const mon=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].indexOf(m[2]), now=new Date();
+  const guess=Date.UTC(now.getFullYear()-(mon===11&&now.getMonth()===0?1:0),mon,+m[1],+m[3],+m[4],+m[5]);
+  const p=Object.fromEntries(new Intl.DateTimeFormat("en-AU",{timeZone:TZ,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}).formatToParts(new Date(guess)).map(x=>[x.type,x.value]));
+  const off=Math.round((Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute)-Math.floor(guess/60000)*60000)/900000)*900000;
+  return guess-off;
+}
+const utcToMs=t=>t&&t.length>=12?Date.UTC(+t.slice(0,4),+t.slice(4,6)-1,+t.slice(6,8),+t.slice(8,10),+t.slice(10,12)):null;
+function liveRow(label,link,ws,wg,dirTxt,at,maxAge){
+  const age=at?Date.now()-at:null, old=age==null||age>maxAge;
+  return `<div class="live-row"><div class="live-src">${link?`<a href="${esc(link)}" target="_blank" rel="noopener">${esc(label)}</a>`:esc(label)}</div>
+    <div class="live-val"><b>${ws==null?"–":kt(ws)}</b> kt${wg!=null?` <span>g${kt(wg)}</span>`:""} ${esc(dirTxt||"")}</div>
+    <div class="live-age${old?" old":""}">${age==null?"no recent reading":liveAgo(age)}</div></div>`;
+}
+function beaconsOf(s){
+  const beacons=(BEACON_LINKS[s.id]||[]).map(([u,t])=>{const f=/freeflightwx\.com\/(.+)\/index\.php/.exec(u), h=/holfuy\.com\/en\/weather\/(\d+)/.exec(u); return f?{k:"ff",id:f[1],t,u}:h?{k:"hf",id:h[1],t,u}:null;}).filter(Boolean);
+  if(s.holfuy&&!beacons.some(b=>b.k==="hf"&&b.id===String(s.holfuy))) beacons.push({k:"hf",id:String(s.holfuy),t:s.name,u:`https://holfuy.com/en/weather/${s.holfuy}`});
+  return beacons;
+}
+function holfuyHTML(s){
+  const hf=beaconsOf(s).filter(b=>b.k==="hf").map(b=>`<figure class="hfw"><iframe title="Holfuy wind station ${esc(b.id)}" loading="lazy" src="https://widget.holfuy.com/?station=${encodeURIComponent(b.id)}&su=knots&t=C&lang=en&mode=rose&size=160"></iframe><figcaption><a href="${esc(b.u)}" target="_blank" rel="noopener">${esc(b.t.replace(/^Live wind: /,"").replace(/ \(Holfuy\)$/,""))} · Holfuy</a></figcaption></figure>`).join("");
+  return hf?`<div class="hfws">${hf}</div>`:"";
+}
+function liveHTML(s,fallback){
+  const beacons=beaconsOf(s), rows=[];
+  for(const b of beacons.filter(b=>b.k==="ff")){
+    const o=LIVE?.ff?.[b.id]; rows.push(liveRow(`Launch: ${b.t.replace(/^Live wind: /,"")}`,b.u,o?.ws,o?.wg,o?.wd!=null?comp(o.wd):"",o?localToMs(o.t):null,30*60000));
+  }
+  const bo=s.bom?.id&&LIVE?.bom?.[s.bom.id];
+  if(bo&&bo.length){ const o=bo[0]; rows.push(liveRow(`BOM: ${s.bom.name}${s.bom.km!=null?` (${s.bom.km} km)`:""}`,null,o.ws,o.wg,o.dir&&o.dir!=="-"?o.dir:"",utcToMs(o.t),90*60000)
+      +`<div class="note">Trend: ${bo.slice(0,6).reverse().map(x=>`${x.dir&&x.dir!=="-"?x.dir:"–"} ${kt(x.ws)}`).map(esc).join(" → ")}</div>`); }
+  const hf=beacons.some(b=>b.k==="hf");
+  const head=`<h4>Live now${LIVE_AT?` <span class="live-stamp">checked ${liveAgo(Date.now()-LIVE_AT)}</span>`:""}</h4>`;
+  if(!rows.length&&!hf) return head+(LIVE?"":fallback);
+  return head+rows.join("")+`<span class="note">Launch stations update every minute; BOM stations every 10–30 min. Refreshes by itself while this page is open.</span>`;
+}
+async function loadLive(){
+  if(document.hidden) return;
+  try{ const r=await fetch(OBS_URL+"?t="+Math.floor(Date.now()/120000),{cache:"no-store"}); if(!r.ok) return; LIVE=await r.json(); LIVE_AT=Date.now(); }
+  catch(e){ return; }
+  document.querySelectorAll(".livebox[data-id]").forEach(el=>{ const s=S.data?.sites.find(x=>x.id===el.dataset.id), d=el.querySelector(".live-data"); if(s&&d) d.innerHTML=liveHTML(s,""); });   // Holfuy widgets refresh themselves
+}
+setInterval(loadLive,4*60000);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&Date.now()-LIVE_AT>3*60000) loadLive(); });
+
 function renderLadder(){
   if(!S.data||!S.day) return;
   $("dayTitle").textContent=`Sites · ${dayLabel(S.day)}`;
@@ -837,7 +899,7 @@ async function loadRegion(slug){
   S.day=(ds[0]===todayStr()&&nowH>=16&&ds[1])?ds[1]:ds[0];
   renderAll();
 }
-function renderAll(){ renderGrid(); renderMap(); renderLadder(); renderRoute(); }
+function renderAll(){ renderGrid(); renderMap(); renderLadder(); renderRoute(); if(Date.now()-LIVE_AT>3*60000) loadLive(); }
 // after a wing or size change: redraw what is on screen first, the 7-day grid just after
 function renderSoon(){ renderMap(); renderLadder(); renderRoute(); setTimeout(()=>{ if(S.data&&S.day) renderGrid(); },0); }
 function selectDay(d){

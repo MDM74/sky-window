@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Sky Window live observations (stdlib only).
+
+Writes obs.json with the latest readings for
+  - the BOM station nearest each site (the ones named in forecast-*.json), and
+  - the FreeFlightWx launch stations the page links to (last ~5 minutes, averaged).
+Run every ~10 minutes by .github/workflows/obs.yml, which publishes obs.json to the `live` branch;
+the page reads it from raw.githubusercontent.com and re-reads it every few minutes while open.
+BOM stations only update every 10-30 minutes, so they are re-fetched only when 25+ minutes old.
+
+Run: python3 obs.py [previous obs.json] [out obs.json]
+"""
+import glob, json, re, sys, time, urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+
+UA = {"User-Agent": "SkyWindow/1.0 (paragliding planning dashboard)"}  # BOM refuses agents with a URL in them
+BOM_EVERY = 25 * 60
+
+
+def get(url, timeout=30):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
+        return r.read().decode("utf-8", "replace")
+
+
+def bom_stations():
+    st = {s["id"]: s for s in json.load(open("stations.json"))}
+    ids = set()
+    for f in glob.glob("forecast-*.json"):
+        for s in json.load(open(f)).get("sites", []):
+            i = (s.get("bom") or {}).get("id")
+            if i:
+                ids.add(i)
+    return [st[i] for i in sorted(ids) if i in st]
+
+
+def ff_slugs():
+    html = open("index.html", encoding="utf-8").read()
+    return sorted(set(re.findall(r'FF\("([^"]+)"', html)))
+
+
+def fetch_bom(s):
+    pr = s.get("prod", "60801")
+    try:
+        d = json.loads(get(f"https://www.bom.gov.au/fwo/ID{s['st']}{pr}/ID{s['st']}{pr}.{s['wmo']}.json"))
+        data = d["observations"]["data"][:6]
+        return s["id"], [dict(t=o.get("aifstime_utc"), dir=o.get("wind_dir"), ws=o.get("wind_spd_kmh"),
+                              wg=o.get("gust_kmh"), temp=o.get("air_temp"), rh=o.get("rel_hum")) for o in data]
+    except Exception as e:  # noqa: BLE001
+        print("bom failed", s["id"], e, file=sys.stderr)
+        return s["id"], None
+
+
+def ff_rows(html):
+    rows = []
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S):
+        cells = [re.sub(r"<[^>]+>|&deg;", "", c).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
+        if len(cells) < 6:
+            continue
+        m = re.search(r"\((\d+)", cells[5])
+        try:
+            rows.append((cells[1], float(cells[3].split()[0]), float(cells[4]), float(m.group(1)) if m else None))
+        except (ValueError, IndexError):
+            continue
+    return rows
+
+
+def fetch_ff(slug):
+    import math
+    try:
+        rows = ff_rows(get(f"https://www.freeflightwx.com/{slug}/table.php?h=1"))[:5]
+        if not rows:
+            return slug, None
+        mph = 1.609344
+        avg = sum(r[1] for r in rows) / len(rows)
+        mx = max(r[2] for r in rows)
+        ds = [r[3] for r in rows if r[3] is not None]
+        u = sum(math.sin(math.radians(d)) for d in ds)
+        v = sum(math.cos(math.radians(d)) for d in ds)
+        return slug, dict(t=rows[0][0], ws=round(avg * mph, 1), wg=round(mx * mph, 1),
+                          wd=round((math.degrees(math.atan2(u, v)) + 360) % 360) if ds else None)
+    except Exception as e:  # noqa: BLE001
+        print("ff failed", slug, e, file=sys.stderr)
+        return slug, None
+
+
+def main():
+    prev_path = sys.argv[1] if len(sys.argv) > 1 else "obs.json"
+    out_path = sys.argv[2] if len(sys.argv) > 2 else "obs.json"
+    try:
+        prev = json.load(open(prev_path))
+    except Exception:  # noqa: BLE001
+        prev = {}
+    now = time.time()
+    out = dict(generated=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+               bom=prev.get("bom", {}), bom_at=prev.get("bom_at", 0), ff={})
+    if now - out["bom_at"] >= BOM_EVERY:
+        with ThreadPoolExecutor(4) as ex:
+            for i, o in ex.map(fetch_bom, bom_stations()):
+                if o:
+                    out["bom"][i] = o
+        out["bom_at"] = int(now)
+    with ThreadPoolExecutor(4) as ex:
+        for slug, o in ex.map(fetch_ff, ff_slugs()):
+            out["ff"][slug] = o if o else (prev.get("ff") or {}).get(slug)
+    json.dump(out, open(out_path, "w"), separators=(",", ":"))
+    print("obs:", len(out["bom"]), "BOM stations,", sum(1 for v in out["ff"].values() if v), "FreeFlightWx stations")
+
+
+if __name__ == "__main__":
+    main()

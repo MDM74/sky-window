@@ -46,6 +46,20 @@ notes or "ask Claude" wording.
 - Theme switch (top right of the header): Auto (device setting) / Light / Dark, saved per device as `sw-theme`
   and applied by a tiny script in `<head>` before the page paints; uses the existing `:root[data-theme]` CSS.
 
+## Live now (added 14 Dec 2026)
+
+- Each site panel has a **Live now** box: the site's FreeFlightWx launch station (last ~5 min averaged), the nearest
+  BOM station with its 3-hour trend, and Holfuy launch stations as Holfuy's own embeddable widget (rose mode, knots).
+- `obs.py` builds `obs.json` (BOM stations named in forecast-*.json, re-fetched when 25+ min old; FreeFlightWx
+  `table.php?h=1` for every `FF(...)` slug in index.html). `.github/workflows/obs.yml` loops every 10 min for
+  ~5.5 h, force-pushes obs.json as the only file on the orphan `live` branch (no history on main), then dispatches
+  itself; hourly cron restarts it and exits when obs.json is under 20 min old.
+- The page reads `https://raw.githubusercontent.com/MDM74/sky-window/live/obs.json` (CORS open; browsers cannot
+  fetch BOM directly: it answers 403 to cross-origin requests) and re-reads it every 4 min while visible.
+- BOM refuses some User-Agents with a URL in them; keep `SkyWindow/1.0 (paragliding planning dashboard)`.
+- A private claude.ai version ("Sky Window Live", via Mark's Parallel Search connector) also exists; it only works
+  for people with that connector, which is why the public panel was built.
+
 ## Verification on 14 Dec 2026 (before publishing)
 
 - All 739 outside links returned 200: 126 site-guide/club pages (each with its own page title, no

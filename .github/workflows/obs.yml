@@ -1,0 +1,49 @@
+name: Live observations
+# Every ~10 minutes: python3 obs.py rebuilds obs.json (nearest BOM stations, re-fetched every 25+ min,
+# and FreeFlightWx launch stations) and force-pushes it as the only file on the `live` branch, so it adds
+# no history to main. The page reads it from raw.githubusercontent.com.
+# One job loops for ~5 h 30 min, then queues the next run. The hourly schedule only restarts the chain
+# if it breaks: it exits at once when obs.json is under 20 min old.
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: obs
+  cancel-in-progress: false
+jobs:
+  obs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+      - name: Fetch observations every 10 minutes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          git fetch -q origin live 2>/dev/null && git show origin/live:obs.json > prev.json 2>/dev/null || echo '{}' > prev.json
+          if [ "$EVENT" = "schedule" ] && python3 -c "
+          import json,sys,datetime as d
+          g=d.datetime.fromisoformat(json.load(open('prev.json'))['generated'])
+          sys.exit(0 if (d.datetime.now(d.timezone.utc)-g).total_seconds()<20*60 else 1)" 2>/dev/null; then
+            echo "Observations are fresh: another run is looping"; exit 0
+          fi
+          publish() {
+            tmp=$(mktemp -d); cp obs.json "$tmp/"; (
+              cd "$tmp" && git init -q -b live && git add obs.json &&
+              git -c user.name="sky-window-bot" -c user.email="actions@users.noreply.github.com" commit -q -m "Live observations" &&
+              git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" live ) || echo "publish failed"
+            rm -rf "$tmp"
+          }
+          end=$((SECONDS + 330*60))
+          while [ $SECONDS -lt $end ]; do
+            git pull -q --ff-only origin main || true      # picks up new forecast files / site changes
+            if python3 obs.py prev.json obs.json; then cp obs.json prev.json; publish; fi
+            sleep 600
+          done
+          gh workflow run obs.yml --repo "$REPO" --ref main
