@@ -73,16 +73,19 @@ def ff_rows(html):
 def fetch_ff(slug):
     import math
     try:
-        rows = ff_rows(get(f"https://www.freeflightwx.com/{slug}/table.php?h=1"))[:5]
+        allrows = ff_rows(get(f"https://www.freeflightwx.com/{slug}/table.php?h=1"))
+        rows = allrows[:5]
         if not rows:
             return slug, None
         mph = 1.609344
+        # last hour as six 10-row (~10 min) averages, oldest first, km/h
+        tr = [round(sum(r[1] for r in allrows[i:i + 10]) / len(allrows[i:i + 10]) * mph, 1) for i in range(0, min(60, len(allrows)), 10)][::-1]
         avg = sum(r[1] for r in rows) / len(rows)
         mx = max(r[2] for r in rows)
         ds = [r[3] for r in rows if r[3] is not None]
         u = sum(math.sin(math.radians(d)) for d in ds)
         v = sum(math.cos(math.radians(d)) for d in ds)
-        return slug, dict(t=rows[0][0], ws=round(avg * mph, 1), wg=round(mx * mph, 1),
+        return slug, dict(t=rows[0][0], ws=round(avg * mph, 1), wg=round(mx * mph, 1), tr=tr,
                           wd=round((math.degrees(math.atan2(u, v)) + 360) % 360) if ds else None)
     except Exception as e:  # noqa: BLE001
         print("ff failed", slug, e, file=sys.stderr)

@@ -302,16 +302,40 @@ body.tp-open{overflow:hidden}
 .tp-wind svg{overflow:visible}
 .leaflet-tooltip.tp-lab{font:600 11px var(--f-body);padding:1px 5px;color:#132430;background:#ffffffe6;border:1px solid #13243040;box-shadow:none}
 .leaflet-tooltip.tp-lab:before{display:none}
-.live-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:baseline;padding:5px 0;border-top:1px solid var(--line)}
-.live-src{font-size:.85rem;color:var(--muted)}
-.live-val{font-family:var(--f-data);text-align:right;white-space:nowrap}
-.live-val b{font-size:1.3rem}
-.live-age{grid-column:1/-1;font-size:.78rem;color:var(--muted)}
-.live-age.old{color:var(--risk);font-weight:700}
-.live-stamp{font-weight:400;font-size:.75rem;color:var(--muted)}
-.hfws{display:flex;flex-wrap:wrap;gap:8px}
-.hfw{margin:0;display:flex;flex-direction:column;gap:2px;font-size:.78rem}
-.hfw iframe{border:0;width:168px;height:196px;border-radius:6px;background:#fff}
+.livebox{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px;display:flex;flex-direction:column;gap:10px;margin:4px 0 8px}
+.lv-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px}
+.lv-head h4{margin:0;font-family:var(--f-display);font-size:1.15rem;letter-spacing:.01em;display:flex;align-items:center;gap:8px}
+.lv-head h4::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--go);box-shadow:0 0 0 3px color-mix(in srgb,var(--go) 25%,transparent)}
+.lv-head.stale h4::before{background:var(--muted);box-shadow:none}
+.lv-head .note{font-size:.78rem}
+.lv-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px}
+.lv-tile{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px;display:grid;grid-template-columns:92px minmax(0,1fr);gap:4px 12px;align-items:center}
+.lv-tile .tt{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.78rem;color:var(--muted)}
+.lv-tile .tt b{font-family:var(--f-display);font-size:.95rem;color:var(--ink);font-weight:700;overflow-wrap:anywhere}
+.lv-tile .tt .k{text-transform:none;white-space:nowrap}
+.lv-dial{width:92px;height:92px}
+.lv-dial .rim{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+.lv-dial .tk{stroke:var(--muted);stroke-width:1}
+.lv-dial .cp{font:700 9px var(--f-display);fill:var(--muted)}
+.lv-dial .sec{fill:none;stroke:var(--go);stroke-width:7;opacity:.55}
+.lv-num{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.lv-num .v{font-family:var(--f-display);font-weight:700;font-size:2.3rem;line-height:1}
+.lv-num .u{font-size:.85rem;color:var(--muted)}
+.lv-num .g{font-family:var(--f-data);font-size:.85rem}
+.lv-dir{font-size:.85rem}
+.lv-badge{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:999px;font-size:.75rem;font-weight:700;background:var(--no-bg);color:var(--no)}
+.lv-badge.go{background:var(--go-bg);color:var(--go)}.lv-badge.maybe{background:var(--maybe-bg);color:var(--maybe)}.lv-badge.no{background:var(--risk-bg);color:var(--risk)}
+.lv-trend{grid-column:1/-1;display:flex;align-items:flex-end;gap:8px;font-size:.72rem;color:var(--muted)}
+.lv-trend svg{width:120px;height:26px;flex:none}
+.lv-foot{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;font-size:.75rem;color:var(--muted);border-top:1px solid var(--line);padding-top:5px}
+.lv-foot .age.old{color:var(--risk);font-weight:700}
+.lv-foot a{color:var(--accent)}
+.hfws{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px}
+.hfw{margin:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px;display:flex;gap:12px;align-items:center}
+.hfw iframe{border:0;width:132px;height:156px;border-radius:8px;background:#fff;flex:none}
+.hfw figcaption{font-size:.8rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.hfw figcaption b{font-family:var(--f-display);font-size:.95rem;color:var(--ink)}
+.hfw figcaption a{color:var(--accent)}
 </style>
 <section class="daybar" id="dayCard" hidden>
   <div class="dayline">
@@ -657,9 +681,9 @@ function detailHTML(s,dc){
     </div>
     ${s.cond?`<div class="note">Site guide conditions: ${esc(s.cond)}</div>`:""}
     ${s.note?`<div class="note">${esc(s.note)}</div>`:""}
+    <section class="livebox" data-id="${esc(s.id)}" aria-label="Live wind at ${esc(s.name)}"><div class="live-data">${liveHTML(s,obsHTML)}</div>${holfuyHTML(s)}</section>
     <div class="table-scroll"><table class="hours"><thead>${head}</thead><tbody>${rows}</tbody></table></div>
     <div class="cols">${xc}
-      <div class="box livebox" data-id="${esc(s.id)}"><div class="live-data">${liveHTML(s,obsHTML)}</div>${holfuyHTML(s)}</div>
       ${tideHTML}
       <div class="box"><h4>Check before you go</h4><div class="links">${links.map(([u,t])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("")}</div></div>
     </div>`;
@@ -679,33 +703,71 @@ function localToMs(str){ // FreeFlightWx "14 Dec 18:05:50" in the region's local
   return guess-off;
 }
 const utcToMs=t=>t&&t.length>=12?Date.UTC(+t.slice(0,4),+t.slice(4,6)-1,+t.slice(6,8),+t.slice(8,10),+t.slice(10,12)):null;
-function liveRow(label,link,ws,wg,dirTxt,at,maxAge){
-  const age=at?Date.now()-at:null, old=age==null||age>maxAge;
-  return `<div class="live-row"><div class="live-src">${link?`<a href="${esc(link)}" target="_blank" rel="noopener">${esc(label)}</a>`:esc(label)}</div>
-    <div class="live-val"><b>${ws==null?"–":kt(ws)}</b> kt${wg!=null?` <span>g${kt(wg)}</span>`:""} ${esc(dirTxt||"")}</div>
-    <div class="live-age${old?" old":""}">${age==null?"no recent reading":liveAgo(age)}</div></div>`;
+const SPEEDCOL=k=>k==null?"#8a96a0":k<6?"#8a96a0":k<12?"#1f9d55":k<18?"#d49b00":k<25?"#e0722f":"#d64531";
+function dialSVG(s,dir,k,calm){ // compass: launch sectors in green, arrow pointing the way the wind blows
+  const C=46,R=40,P=(d,r)=>[C+r*Math.sin(d*Math.PI/180),C-r*Math.cos(d*Math.PI/180)];
+  let g=`<circle class="rim" cx="${C}" cy="${C}" r="${R}"/>`;
+  for(const [a,b] of s.dirs){ let e=b<a?b+360:b; const [x1,y1]=P(a,R-4),[x2,y2]=P(e,R-4); g+=`<path class="sec" d="M${x1.toFixed(1)},${y1.toFixed(1)}A${R-4},${R-4} 0 ${e-a>180?1:0} 1 ${x2.toFixed(1)},${y2.toFixed(1)}"/>`; }
+  for(let d=0;d<360;d+=30){ const [x1,y1]=P(d,R),[x2,y2]=P(d,d%90?R-4:R-7); g+=`<line class="tk" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`; }
+  for(const [t,d] of [["N",0],["E",90],["S",180],["W",270]]){ const [x,y]=P(d,R-14); g+=`<text class="cp" x="${x.toFixed(1)}" y="${(y+3).toFixed(1)}" text-anchor="middle">${t}</text>`; }
+  const col=SPEEDCOL(k);
+  if(calm||dir==null) g+=`<circle cx="${C}" cy="${C}" r="5" fill="${col}"/>`;
+  else { const to=(dir+180)%360; g+=`<g transform="rotate(${to} ${C} ${C})"><path d="M${C},${C+27} L${C},${C-18}" stroke="${col}" stroke-width="4" stroke-linecap="round"/><path d="M${C-8},${C-12} L${C},${C-28} L${C+8},${C-12} Z" fill="${col}"/></g><circle cx="${C}" cy="${C}" r="3" fill="var(--ink)"/>`; }
+  return `<svg class="lv-dial" viewBox="0 0 92 92" role="img" aria-label="${calm?"Calm":dir==null?"Direction unknown":`Wind from ${comp(dir)}`}">${g}</svg>`;
 }
+function trendSVG(vals){
+  const v=(vals||[]).filter(x=>x!=null); if(v.length<2) return "";
+  const mx=Math.max(10,...v), n=vals.length, w=120/n;
+  return `<svg viewBox="0 0 120 26" aria-hidden="true">${vals.map((x,i)=>x==null?"":`<rect x="${(i*w+1).toFixed(1)}" y="${(26-24*x/mx).toFixed(1)}" width="${(w-2).toFixed(1)}" height="${(24*x/mx).toFixed(1)}" rx="1.5" fill="${SPEEDCOL(Math.round(x/1.852))}"/>`).join("")}</svg>`;
+}
+function launchCheck(s,dir,kmh,gust){ // only for stations on launch
+  if(kmh==null) return null;
+  const [mn,,hi,mx]=s.wind, g=gust??kmh, light=s.mode!=="ridge";
+  if(kmh>mx) return ["no","Too strong"];
+  if(kmh<mn) return light?["go","Light, thermal"]:["no","Too light"];
+  const f=dirFactor(s,dir,kmh,light).f;
+  if(f===0) return ["no","Off the hill"];
+  if(f<1) return ["maybe","Crosswind"];
+  if(g>mx) return ["maybe","Gusty"];
+  if(kmh>hi) return ["maybe","Strong"];
+  return ["go","On, in range"];
+}
+function tile({kind,name,link,kmh,gust,dir,calm,at,maxAge,trend,trendLabel,check,extra}){
+  const k=kmh==null?null:Math.round(kmh/1.852), age=at?Date.now()-at:null, old=age==null||age>maxAge;
+  return `<article class="lv-tile"><div class="tt"><b>${esc(name)}</b><span class="k">${esc(kind)}</span></div>
+    ${dialSVG(SITE_FOR_TILE,dir,k,calm)}
+    <div><div class="lv-num"><span class="v">${calm?"0":k==null?"–":esc(k)}</span><span class="u">kt</span>${gust!=null?`<span class="g">gusts ${esc(Math.round(gust/1.852))}</span>`:""}</div>
+      <div class="lv-dir">${calm?"Calm":dir!=null?`from the <b>${esc(comp(dir))}</b> (${esc(Math.round(dir))}°)`:"direction n/a"}${kmh!=null?` · ${esc(Math.round(kmh))} km/h`:""}</div>
+      ${check?`<span class="lv-badge ${check[0]}">${esc(check[1])}</span>`:""}${extra?`<div class="note">${extra}</div>`:""}</div>
+    ${trendSVG(trend)?`<div class="lv-trend">${trendSVG(trend)}<span>${esc(trendLabel)}</span></div>`:""}
+    <div class="lv-foot"><span class="age${old?" old":""}">${age==null?"no recent reading":`Reading ${liveAgo(age)}`}</span>${link?`<a href="${esc(link)}" target="_blank" rel="noopener">Station page ↗</a>`:""}</div></article>`;
+}
+let SITE_FOR_TILE=null;
 function beaconsOf(s){
   const beacons=(BEACON_LINKS[s.id]||[]).map(([u,t])=>{const f=/freeflightwx\.com\/(.+)\/index\.php/.exec(u), h=/holfuy\.com\/en\/weather\/(\d+)/.exec(u); return f?{k:"ff",id:f[1],t,u}:h?{k:"hf",id:h[1],t,u}:null;}).filter(Boolean);
   if(s.holfuy&&!beacons.some(b=>b.k==="hf"&&b.id===String(s.holfuy))) beacons.push({k:"hf",id:String(s.holfuy),t:s.name,u:`https://holfuy.com/en/weather/${s.holfuy}`});
   return beacons;
 }
 function holfuyHTML(s){
-  const hf=beaconsOf(s).filter(b=>b.k==="hf").map(b=>`<figure class="hfw"><iframe title="Holfuy wind station ${esc(b.id)}" loading="lazy" src="https://widget.holfuy.com/?station=${encodeURIComponent(b.id)}&su=knots&t=C&lang=en&mode=rose&size=160"></iframe><figcaption><a href="${esc(b.u)}" target="_blank" rel="noopener">${esc(b.t.replace(/^Live wind: /,"").replace(/ \(Holfuy\)$/,""))} · Holfuy</a></figcaption></figure>`).join("");
+  const hf=beaconsOf(s).filter(b=>b.k==="hf").map(b=>`<figure class="hfw"><iframe title="Holfuy wind station ${esc(b.id)}" loading="lazy" src="https://widget.holfuy.com/?station=${encodeURIComponent(b.id)}&su=knots&t=C&lang=en&mode=rose&size=130"></iframe><figcaption><b>${esc(b.t.replace(/^Live wind: /,"").replace(/ \(Holfuy\)$/,""))}</b><span>Launch station · Holfuy</span><span>Live dial: green is the launch's flyable directions, the arrow the wind now; big number = average, small = gust (knots).</span><a href="${esc(b.u)}" target="_blank" rel="noopener">Station page ↗</a></figcaption></figure>`).join("");
   return hf?`<div class="hfws">${hf}</div>`:"";
 }
 function liveHTML(s,fallback){
-  const beacons=beaconsOf(s), rows=[];
+  SITE_FOR_TILE=s;
+  const beacons=beaconsOf(s), tiles=[];
   for(const b of beacons.filter(b=>b.k==="ff")){
-    const o=LIVE?.ff?.[b.id]; rows.push(liveRow(`Launch: ${b.t.replace(/^Live wind: /,"")}`,b.u,o?.ws,o?.wg,o?.wd!=null?comp(o.wd):"",o?localToMs(o.t):null,30*60000));
+    const o=LIVE?.ff?.[b.id];
+    tiles.push(tile({kind:"Launch station",name:b.t.replace(/^Live wind: /,"").replace(/ \(FreeFlightWx\)$/,""),link:b.u,kmh:o?.ws,gust:o?.wg,dir:o?.wd,at:o?localToMs(o.t):null,maxAge:30*60000,
+      trend:o?.tr||null,trendLabel:"last hour, 10-min averages",check:o?launchCheck(s,o.wd,o.ws,o.wg):null}));
   }
   const bo=s.bom?.id&&LIVE?.bom?.[s.bom.id];
-  if(bo&&bo.length){ const o=bo[0]; rows.push(liveRow(`BOM: ${s.bom.name}${s.bom.km!=null?` (${s.bom.km} km)`:""}`,null,o.ws,o.wg,o.dir&&o.dir!=="-"?o.dir:"",utcToMs(o.t),90*60000)
-      +`<div class="note">Trend: ${bo.slice(0,6).reverse().map(x=>`${x.dir&&x.dir!=="-"?x.dir:"–"} ${kt(x.ws)}`).map(esc).join(" → ")}</div>`); }
-  const hf=beacons.some(b=>b.k==="hf");
-  const head=`<h4>Live now${LIVE_AT?` <span class="live-stamp">checked ${liveAgo(Date.now()-LIVE_AT)}</span>`:""}</h4>`;
-  if(!rows.length&&!hf) return head+(LIVE?"":fallback);
-  return head+rows.join("")+`<span class="note">Launch stations update every minute; BOM stations every 10–30 min. Refreshes by itself while this page is open.</span>`;
+  if(bo&&bo.length){ const o=bo[0], d=o.dir&&o.dir!=="-"&&o.dir!=="CALM"?COMPI[o.dir]:null;
+    tiles.push(tile({kind:"Nearest BOM station",name:s.bom.name,link:null,kmh:o.ws,gust:o.wg,dir:d??null,calm:o.dir==="CALM",at:utcToMs(o.t),maxAge:90*60000,
+      trend:bo.slice(0,6).reverse().map(x=>x.ws),trendLabel:"last 3 hours",extra:s.bom.km!=null?`${esc(s.bom.km)} km from launch; may differ from launch conditions.`:""})); }
+  const hf=beacons.some(b=>b.k==="hf"), fresh=LIVE_AT&&Date.now()-LIVE_AT<15*60000;
+  const head=`<div class="lv-head${fresh?"":" stale"}"><h4>Live now</h4><span class="note">${LIVE_AT?`Updated ${liveAgo(Date.now()-LIVE_AT)} · refreshes automatically · green arc = launch directions, arrow = where the wind is blowing`:"Loading live readings…"}</span></div>`;
+  if(!tiles.length&&!hf) return head+(LIVE?`<span class="note">No live station near this site.</span>`:fallback);
+  return head+(tiles.length?`<div class="lv-tiles">${tiles.join("")}</div>`:"");
 }
 async function loadLive(){
   if(document.hidden) return;

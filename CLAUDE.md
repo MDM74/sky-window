@@ -75,6 +75,12 @@ notes or "ask Claude" wording.
   site it centres on the launch at zoom 13. Back button / Esc / ✕ close it and return to the same scroll position.
   Tile servers are free community services: on-demand viewing only.
 
+- **Live now redesign** (Mark: "more professional"): full-width box at the top of each site panel, one tile per
+  station: compass dial (green arc = launch sectors, arrow downwind, colour = speed band), big knots + gusts,
+  direction in words and degrees, launch check badge for launch stations (On / Crosswind / Gusty / Strong / Off /
+  Light), trend bars (FreeFlightWx: last hour in 10-min averages from `tr` in obs.json; BOM: last 3 hours), reading
+  age and station link. Holfuy stations get a matching tile around Holfuy's own widget.
+
 ## Verification on 14 Dec 2026 (before publishing)
 
 - All 739 outside links returned 200: 126 site-guide/club pages (each with its own page title, no
