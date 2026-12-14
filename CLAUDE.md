@@ -87,6 +87,9 @@ notes or "ask Claude" wording.
   details", Live wind as an optional layer. Scroll-wheel zoom is off so the page still scrolls; "⤢ Full screen"
   opens the overlay. The old SVG map is kept as the fallback if Leaflet can't load (SVG elements have no `.hidden`
   property: use the attribute).
+- Map markers scale with zoom (`labelZoom()`): dots below zoom 7, 75% at 7–9, full size from 9. Never give Leaflet
+  icon elements `position:relative`: it put every marker in normal flow and shifted them (sites appeared stacked and
+  misplaced until 14 Dec).
 
 ## Verification on 14 Dec 2026 (before publishing)
 

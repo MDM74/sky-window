@@ -289,10 +289,14 @@ svg.map{width:100%;height:auto;display:block;border-radius:8px;background:var(--
 .lmap{width:100%;height:min(62vh,560px);min-height:340px;border-radius:8px;background:#dfe6e9;z-index:0}
 .lmap .leaflet-popup-content,#topo .leaflet-popup-content{font:13px/1.45 var(--f-body);color:#132430;margin:10px 12px}
 .lmap .leaflet-popup-content button{margin-top:6px;min-height:36px;border-radius:8px;border:0;background:#1d5fa8;color:#fff;padding:4px 12px;font-weight:700;cursor:pointer}
-.tp-mk{position:relative}
 .tp-mk .tp-fw{position:absolute;left:0;top:0}
 .tp-mk .tp-site{position:absolute;left:12px;top:12px;width:30px;height:30px}
 .tp-zlow .tp-lab{display:none}
+.tp-site{transition:transform .15s}
+.tp-zmid .tp-mk .tp-site{transform:scale(.75)}
+.tp-zmid .tp-mk .tp-fw{transform:scale(.8)}
+.tp-zdot .tp-mk .tp-site{transform:scale(.4);font-size:0;border-width:3px}
+.tp-zdot .tp-mk .tp-fw{display:none}
 svg.map[hidden],.lmap[hidden]{display:none}
 .detail > .topo-btn{margin-bottom:8px}
 body.tp-open{overflow:hidden}
@@ -910,7 +914,9 @@ function drawWind(wind){
       html:`<svg width="40" height="40" viewBox="-20 -20 40 40" aria-hidden="true">${p.calm?`<circle r="4" fill="${c}"/>`:`<g transform="rotate(${to})"><path d="M0,13 L0,-8 M-6,-4 L0,-13 L6,-4" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,13 L0,-8 M-6,-4 L0,-13 L6,-4" stroke="${c}" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`}<text x="12" y="16" font-size="12" font-weight="700" fill="#132430" stroke="#fff" stroke-width="3" paint-order="stroke">${p.calm?0:esc(k)}</text></svg>`})})
       .bindPopup(`<b>${esc(p.name)}</b><br>${p.calm?"Calm":`${esc(k)} kt from the ${esc(comp(p.dir))}`}${p.gust!=null?`, gusts ${esc(Math.round(p.gust/1.852))} kt`:""}<br>${esc(p.kind)} · ${age==null?"time unknown":esc(liveAgo(age))}`).addTo(wind); }
 }
-function labelZoom(m,el){ const f=()=>el.classList.toggle("tp-zlow",m.getZoom()<8); m.on("zoomend",f); f(); }
+function labelZoom(m,el){ // markers shrink to dots when zoomed out so they don't pile up; names from zoom 8
+  const f=()=>{ const z=m.getZoom(); el.classList.toggle("tp-zlow",z<8); el.classList.toggle("tp-zdot",z<7); el.classList.toggle("tp-zmid",z>=7&&z<9); };
+  m.on("zoomend",f); f(); }
 function buildTopo(focus){
   const el=$("tpmap"); if(!el) return; el.innerHTML="";
   const m=L.map(el,{zoomSnap:.5}); TP=m;
