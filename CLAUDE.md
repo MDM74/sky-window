@@ -57,8 +57,8 @@ notes or "ask Claude" wording.
 - The page reads `https://raw.githubusercontent.com/MDM74/sky-window/live/obs.json` (CORS open; browsers cannot
   fetch BOM directly: it answers 403 to cross-origin requests) and re-reads it every 4 min while visible.
 - BOM refuses some User-Agents with a URL in them; keep `SkyWindow/1.0 (paragliding planning dashboard)`.
-- A private claude.ai version ("Sky Window Live", via Mark's Parallel Search connector) also exists; it only works
-  for people with that connector, which is why the public panel was built.
+- A private claude.ai version ("Sky Window Live", via Mark's Parallel Search connector) was built first and deleted
+  on 14 Dec at Mark's request: it only worked for people with that connector, so the public panel replaced it.
 
 ## Verification on 14 Dec 2026 (before publishing)
 
