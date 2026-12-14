@@ -199,14 +199,15 @@ svg.map{width:100%;height:auto;display:block;border-radius:8px;background:var(--
 .sc.go{background:var(--go-bg);color:var(--go)} .sc.maybe{background:var(--maybe-bg);color:var(--maybe)} .sc.no{background:var(--no-bg);color:var(--no)}
 </style>
 <section class="panel" id="mapCard" aria-labelledby="mapTitle" hidden>
-  <div class="head"><h2 id="mapTitle">Map</h2><span class="note" id="mapDay"></span><button type="button" class="btn topo-btn" id="topoOpen">⤢ Terrain map</button></div>
+  <div class="head"><h2 id="mapTitle">Map</h2><span class="note" id="mapDay"></span><button type="button" class="btn topo-btn" id="topoOpen">⤢ Full screen</button></div>
   <div class="scrub-row">
     <label for="hourRange" class="eyebrow">Time</label>
     <input type="range" id="hourRange" min="5" max="18" step="1" value="5">
     <output id="hourOut" for="hourRange">Best</output>
   </div>
-  <div class="legend"><span><i style="background:var(--go)"></i>Good</span><span><i style="background:var(--maybe)"></i>Marginal</span><span><i style="background:var(--no)"></i>Unlikely</span><span><i class="sq"></i>BOM station</span><span>Arrow: wind, longer = stronger</span></div>
+  <div class="legend"><span><i style="background:var(--go)"></i>Good</span><span><i style="background:var(--maybe)"></i>Marginal</span><span><i style="background:var(--no)"></i>Unlikely</span><span>Number: score · small pointer: forecast wind direction · green wedges: launch directions. Pinch or use + / − to zoom; names appear as you zoom in. Layers button: street map or live wind.</span></div>
   <div class="mapwrap">
+    <div class="lmap" id="lmap" hidden role="region" aria-label="Topographic map of the sites: pinch or use + and − to zoom"></div>
     <svg class="map" id="map" viewBox="0 0 400 500" role="img" aria-label="Map of sites and weather stations"></svg>
     <div class="maplist" id="maplist" aria-label="Sites ranked for the selected time"></div>
   </div>
@@ -285,6 +286,14 @@ svg.map{width:100%;height:auto;display:block;border-radius:8px;background:var(--
 .models{color:var(--muted)}
 .links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.85rem}
 .topo-btn{font-weight:700;white-space:nowrap}
+.lmap{width:100%;height:min(62vh,560px);min-height:340px;border-radius:8px;background:#dfe6e9;z-index:0}
+.lmap .leaflet-popup-content,#topo .leaflet-popup-content{font:13px/1.45 var(--f-body);color:#132430;margin:10px 12px}
+.lmap .leaflet-popup-content button{margin-top:6px;min-height:36px;border-radius:8px;border:0;background:#1d5fa8;color:#fff;padding:4px 12px;font-weight:700;cursor:pointer}
+.tp-mk{position:relative}
+.tp-mk .tp-fw{position:absolute;left:0;top:0}
+.tp-mk .tp-site{position:absolute;left:12px;top:12px;width:30px;height:30px}
+.tp-zlow .tp-lab{display:none}
+svg.map[hidden],.lmap[hidden]{display:none}
 .detail > .topo-btn{margin-bottom:8px}
 body.tp-open{overflow:hidden}
 #topo{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:var(--bg)}
@@ -296,7 +305,6 @@ body.tp-open{overflow:hidden}
 #tpmap{flex:1;min-height:0;background:#dfe6e9}
 .tp-wait{padding:24px 16px;color:#33444f}
 .tp-foot{padding:6px 16px 8px;font-size:.78rem;color:var(--muted);background:var(--panel);border-top:1px solid var(--line)}
-#topo .leaflet-popup-content{font:13px/1.45 var(--f-body);color:#132430;margin:10px 12px}
 #topo .leaflet-popup-content button{margin-top:6px;min-height:36px;border-radius:8px;border:0;background:#1d5fa8;color:#fff;padding:4px 12px;font-weight:700;cursor:pointer}
 .tp-site{display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #fff;font:700 12px var(--f-data);color:#fff;box-shadow:0 1px 3px #0006}
 .tp-wind svg{overflow:visible}
@@ -874,35 +882,74 @@ function closeTopo(viaButton){
 function wedge(lat,lon,a,b,rKm){ if(b<a) b+=360; const pts=[[lat,lon]];
   for(let d=a;d<=b+0.01;d+=Math.max(3,(b-a)/24)){ const r=d*Math.PI/180; pts.push([lat+rKm/110.57*Math.cos(r),lon+rKm/(111.32*Math.cos(lat*Math.PI/180))*Math.sin(r)]); }
   return pts; }
-function buildTopo(focus){
-  const el=$("tpmap"); if(!el) return; el.innerHTML="";
-  const m=L.map(el,{zoomSnap:.5}); TP=m;
+function topoBase(m){
   const topo=L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{subdomains:"abc",maxZoom:17,
     attribution:'Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM · Style © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'}).addTo(m);
   const osm=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
-  const sites=L.layerGroup().addTo(m), arcs=L.layerGroup().addTo(m), wind=L.layerGroup().addTo(m);
-  for(const s of S.data.sites){
-    const st=S.day?mapState(s):null, col=st?TPCOL[st.verdict]:"#8a96a0";
-    for(const [a,b] of s.dirs) L.polygon(wedge(s.lat,s.lon,a,b,s.id===focus?.id?1.2:.7),{color:"#1f8a4c",weight:1,fillColor:"#2fbf6a",fillOpacity:.28,interactive:false}).addTo(arcs);
-    const h=st?.h, w=h&&h.ws!=null?` · forecast ${comp(h.wd)} ${kt(h.ws)} kt`:"";
-    L.marker([s.lat,s.lon],{icon:L.divIcon({className:"",html:`<div class="tp-site" style="width:30px;height:30px;background:${col}">${st?esc(st.score):"–"}</div>`,iconSize:[30,30],iconAnchor:[15,15]}),title:s.name,zIndexOffset:1000})
-      .bindTooltip(esc(s.name),{direction:"right",offset:[14,0],className:"tp-lab",permanent:!!focus&&s.id===focus.id})
+  return {topo,osm};
+}
+function drawSites(sites,arcs,focus){ // site circles (score for the selected day/hour, forecast wind arrow) and launch wedges
+  sites.clearLayers(); arcs.clearLayers();
+  for(const s of S.data.sites.filter(shown)){
+    const st=S.day?mapState(s):null, col=st?TPCOL[st.verdict]:"#8a96a0", h=st?.h;
+    for(const [a,b] of s.dirs) L.polygon(wedge(s.lat,s.lon,a,b,s.id===focus?.id?1.2:.8),{color:"#1f8a4c",weight:1,fillColor:"#2fbf6a",fillOpacity:.28,interactive:false}).addTo(arcs);
+    const arrow=h&&h.wd!=null&&h.ws!=null?`<svg class="tp-fw" width="54" height="54" viewBox="-27 -27 54 54" aria-hidden="true"><g transform="rotate(${(h.wd+180)%360})"><path d="M0,25 L-5,17 L5,17 Z" fill="#132430" stroke="#fff" stroke-width="1.2"/></g></svg>`:"";
+    const w=h&&h.ws!=null?` · forecast ${comp(h.wd)} ${kt(h.ws)} kt`:"";
+    L.marker([s.lat,s.lon],{icon:L.divIcon({className:"tp-mk",html:`${arrow}<div class="tp-site" style="background:${col}">${st?esc(st.score):"–"}</div>`,iconSize:[54,54],iconAnchor:[27,27]}),title:s.name,zIndexOffset:1000})
+      .bindTooltip(esc(s.name),{direction:"right",offset:[16,0],className:"tp-lab",permanent:true})
       .bindPopup(`<b>${esc(s.name)}</b><br>${esc(s.sub||"")}<br>Launch ${s.height!=null?esc(s.height)+" m":"height n/a"} · ${s.dirs.length?esc(s.dirs.map(d=>d[2]).join(", ")):"any direction"}<br>${st?`${verdictText[st.verdict]} ${esc(st.score)} (${esc(st.label)})${w}`:"No forecast for this day"}<br><button type="button" data-open-site="${esc(s.id)}">Open site details</button>`)
       .addTo(sites);
   }
+}
+function drawWind(wind){
+  wind.clearLayers();
   const area=L.latLngBounds(S.data.sites.map(x=>[x.lat,x.lon])).pad(.6);
   for(const p of lvPoints()){ if(p.dir==null&&!p.calm) continue; if(!area.contains([p.lat,p.lon])) continue; const k=p.kmh==null?null:Math.round(p.kmh/1.852), age=p.at?Date.now()-p.at:null; if(age!=null&&age>3*3600000) continue;
     const to=((p.dir||0)+180)%360, c=lvColour(k);
     L.marker([p.lat,p.lon],{icon:L.divIcon({className:"tp-wind",iconSize:[40,40],iconAnchor:[20,20],
       html:`<svg width="40" height="40" viewBox="-20 -20 40 40" aria-hidden="true">${p.calm?`<circle r="4" fill="${c}"/>`:`<g transform="rotate(${to})"><path d="M0,13 L0,-8 M-6,-4 L0,-13 L6,-4" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,13 L0,-8 M-6,-4 L0,-13 L6,-4" stroke="${c}" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`}<text x="12" y="16" font-size="12" font-weight="700" fill="#132430" stroke="#fff" stroke-width="3" paint-order="stroke">${p.calm?0:esc(k)}</text></svg>`})})
       .bindPopup(`<b>${esc(p.name)}</b><br>${p.calm?"Calm":`${esc(k)} kt from the ${esc(comp(p.dir))}`}${p.gust!=null?`, gusts ${esc(Math.round(p.gust/1.852))} kt`:""}<br>${esc(p.kind)} · ${age==null?"time unknown":esc(liveAgo(age))}`).addTo(wind); }
+}
+function labelZoom(m,el){ const f=()=>el.classList.toggle("tp-zlow",m.getZoom()<8); m.on("zoomend",f); f(); }
+function buildTopo(focus){
+  const el=$("tpmap"); if(!el) return; el.innerHTML="";
+  const m=L.map(el,{zoomSnap:.5}); TP=m;
+  const {topo,osm}=topoBase(m);
+  const sites=L.layerGroup().addTo(m), arcs=L.layerGroup().addTo(m), wind=L.layerGroup().addTo(m);
+  drawSites(sites,arcs,focus); drawWind(wind);
   if(LV.pos) L.circleMarker(LV.pos,{radius:8,color:"#fff",weight:2,fillColor:"#1d5fa8",fillOpacity:1}).bindTooltip("You",{className:"tp-lab"}).addTo(m);
   L.control.layers({"Topographic (peaks, contours)":topo,"Street map":osm},{"Sites and scores":sites,"Launch directions":arcs,"Live wind":wind},{collapsed:true}).addTo(m);
   L.control.scale({metric:true,imperial:false}).addTo(m);
   if(focus) m.setView([focus.lat,focus.lon],13);
   else m.fitBounds(L.latLngBounds(S.data.sites.map(x=>[x.lat,x.lon])).pad(.1));
+  labelZoom(m,el);
   setTimeout(()=>m.invalidateSize(),60);
 }
+// Inline topographic map in the region's Map box (the SVG map stays as the fallback if Leaflet can't load)
+const IM={map:null,region:null,sites:null,arcs:null,wind:null};
+function inlineMap(){
+  if(!S.data||$("mapCard").hidden) return;
+  loadLeaflet().then(()=>{
+    const el=$("lmap");
+    if(IM.map&&IM.region!==S.region){ IM.map.remove(); IM.map=null; }
+    if(!IM.map){
+      el.hidden=false; $("map").setAttribute("hidden",""); el.innerHTML="";   // SVG elements have no .hidden property
+      const m=L.map(el,{zoomSnap:.5,scrollWheelZoom:false}); IM.map=m; IM.region=S.region;
+      const {topo,osm}=topoBase(m);
+      IM.sites=L.layerGroup().addTo(m); IM.arcs=L.layerGroup().addTo(m); IM.wind=L.layerGroup();
+      L.control.layers({"Topographic (peaks, contours)":topo,"Street map":osm},{"Sites and scores":IM.sites,"Launch directions":IM.arcs,"Live wind":IM.wind},{collapsed:true}).addTo(m);
+      L.control.scale({metric:true,imperial:false}).addTo(m);
+      m.fitBounds(L.latLngBounds(S.data.sites.map(x=>[x.lat,x.lon])).pad(.08));
+      labelZoom(m,el);
+      m.on("overlayadd",e=>{ if(e.layer===IM.wind){ if(!LIVE) loadLive().then(()=>drawWind(IM.wind)); else drawWind(IM.wind); } });
+      setTimeout(()=>m.invalidateSize(),60);
+    }
+    IM.map.invalidateSize();
+    drawSites(IM.sites,IM.arcs,null);
+    if(IM.map.hasLayer(IM.wind)) drawWind(IM.wind);
+  }).catch(()=>{ $("lmap").hidden=true; $("map").removeAttribute("hidden"); });
+}
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-open-site]"); if(b&&!e.target.closest("#topo")){ IM.map?.closePopup(); openSite(b.dataset.openSite); } });
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-topo]"); if(b) openTopo(b.dataset.topo); });
 $("topoOpen").addEventListener("click",()=>openTopo(null));
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeTopo(true); });
@@ -961,6 +1008,7 @@ function mapState(s){
   return {score:h.score,verdict:h.score>=60?"go":h.score>=35?"maybe":"no",h,label:`${String(S.hour).padStart(2,"0")}:00`};
 }
 function renderMap(){
+  if(S.data) setTimeout(inlineMap,0);
   if(!S.data||!MAP) return;
   const svg=$("map");
   svg.setAttribute("viewBox",`0 0 400 ${MAP.H}`);

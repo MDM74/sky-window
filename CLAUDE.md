@@ -81,6 +81,13 @@ notes or "ask Claude" wording.
   Light), trend bars (FreeFlightWx: last hour in 10-min averages from `tr` in obs.json; BOM: last 3 hours), reading
   age and station link. Holfuy stations get a matching tile around Holfuy's own widget.
 
+- **Inline topo map** (Mark: "main map topographical layout and zoom isn't working"): the region Map box itself is now
+  a Leaflet/OpenTopoMap map (`#lmap`, `inlineMap()` called from `renderMap()`), following the day, hour slider and
+  filters; site circles with score + forecast-wind pointer, launch wedges, names from zoom 8, popups with "Open site
+  details", Live wind as an optional layer. Scroll-wheel zoom is off so the page still scrolls; "⤢ Full screen"
+  opens the overlay. The old SVG map is kept as the fallback if Leaflet can't load (SVG elements have no `.hidden`
+  property: use the attribute).
+
 ## Verification on 14 Dec 2026 (before publishing)
 
 - All 739 outside links returned 200: 126 site-guide/club pages (each with its own page title, no
