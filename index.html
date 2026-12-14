@@ -947,7 +947,7 @@ $("filters").addEventListener("click",e=>{
 });
 $("rDraw").addEventListener("click",()=>{ S.drawing=!S.drawing; renderMap(); renderRoute(); if(S.drawing) $("mapCard").scrollIntoView({behavior:"auto",block:"start"}); });
 $("rUndo").addEventListener("click",()=>{ S.route.pop(); saveRoute(); renderMap(); renderRoute(); });
-$("rClear").addEventListener("click",()=>{ S.route=[]; saveRoute(); renderMap(); renderRoute(); });
+$("rClear").addEventListener("click",()=>{ S.route=[]; S.follow.clear(); saveRoute(); renderMap(); renderRoute(); });   // clearing the route also unticks its stations
 $("rWidth").addEventListener("change",e=>{ S.width=+e.target.value; store.set("sw-width",S.width); renderMap(); renderRoute(); });
 $("stlist").addEventListener("change",e=>{ const c=e.target.closest("input[data-st]"); if(!c) return; c.checked?S.follow.add(c.dataset.st):S.follow.delete(c.dataset.st); saveRoute(); renderMap(); renderRoute(); });
 
