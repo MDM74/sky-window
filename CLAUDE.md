@@ -43,6 +43,9 @@ notes or "ask Claude" wording.
   button returns to the map and links can be shared. The front page always shows first unless the link has a
   region; the last region viewed is outlined and offered as "Continue to …".
 
+- Theme switch (top right of the header): Auto (device setting) / Light / Dark, saved per device as `sw-theme`
+  and applied by a tiny script in `<head>` before the page paints; uses the existing `:root[data-theme]` CSS.
+
 ## Verification on 14 Dec 2026 (before publishing)
 
 - All 739 outside links returned 200: 126 site-guide/club pages (each with its own page title, no
