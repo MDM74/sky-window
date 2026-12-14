@@ -33,6 +33,16 @@ notes or "ask Claude" wording.
 - No `quality_check` like the old version: if every model fails, refresh.py crashes and the previous
   files stay live.
 
+## Front page map (added 14 Dec 2026, Mark's request)
+
+- The start page is a clickable map of eastern Australia with the 7 regions coloured (`AUS` const in index.html:
+  Natural Earth 50 m states clipped into region bands with shapely, simplified 0.04°, ~15 KB; `RCOL` colours,
+  `RLAB` label/leader positions, site dots from `sites.json`). The old region cards were removed; the dropdown
+  stays in the region view's toolbar next to a **Map** button. The site title also goes home.
+- The address carries the region (`#seq` … `#vici`; old `#qld`/`#nsw` map to seq/nnsw), so the phone's Back
+  button returns to the map and links can be shared. The front page always shows first unless the link has a
+  region; the last region viewed is outlined and offered as "Continue to …".
+
 ## Verification on 14 Dec 2026 (before publishing)
 
 - All 739 outside links returned 200: 126 site-guide/club pages (each with its own page title, no

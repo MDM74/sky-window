@@ -70,25 +70,41 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
 .eyebrow{font-family:var(--f-display);text-transform:uppercase;letter-spacing:.12em;font-size:.78rem;color:var(--muted);font-weight:600}
 .status{font-size:.85rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
 .regionpick{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.9rem}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 <header>
   <div class="brand">
     <span class="eyebrow">Eastern Australia free flight · knots &amp; metres</span>
-    <h1>Sky Window</h1>
+    <h1><a href="./" id="homeLink" class="homelink">Sky Window</a></h1>
   </div>
   <div class="status" id="status"><span class="chip">Choose a region to load its forecast</span></div>
 </header>
 
 <style>
-.picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-.picker button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:12px 14px;cursor:pointer;min-height:44px}
-.picker button b{font-family:var(--f-display);font-size:1.2rem}
-.picker button:hover{border-color:var(--accent)}
+.homelink{color:inherit;text-decoration:none}
+.ausmap{display:block;width:100%;max-width:520px;margin:0 auto;height:auto;border-radius:10px;background:var(--sea);touch-action:manipulation}
+.ausmap .rest{fill:var(--landfill);stroke:none}
+.ausmap .states{fill:none;stroke:var(--coast);stroke-width:.6;stroke-linejoin:round;pointer-events:none}
+.ausmap .rg{cursor:pointer;outline:none}
+.ausmap .rg path{stroke:var(--panel);stroke-width:.8;stroke-linejoin:round;transition:filter .15s,opacity .15s}
+.ausmap .rg:hover path,.ausmap .rg:focus-visible path{filter:brightness(1.12) saturate(1.15);stroke:var(--ink);stroke-width:1.6}
+.ausmap .rg.last path{stroke:var(--ink);stroke-width:1.4;stroke-dasharray:3 2}
+.ausmap .rg text{font-family:var(--f-display);font-weight:700;font-size:12.5px;fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:3px;stroke-linejoin:round}
+.ausmap .rg text .n{font-family:var(--f-body);font-weight:400;font-size:9.5px;fill:var(--muted)}
+.ausmap .rg:hover text,.ausmap .rg:focus-visible text{text-decoration:underline}
+.ausmap .lead{stroke:var(--ink);stroke-width:.7;opacity:.55}
+.ausmap .hit{fill:transparent;stroke:none}
+.ausmap .sdot{fill:#fff;stroke:#132430;stroke-width:.6;pointer-events:none}
+.ausmap .oth{font-family:var(--f-body);font-size:9px;fill:var(--muted);pointer-events:none}
+.home-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.home-btn{display:inline-flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap}
+.home-btn svg{width:16px;height:16px;flex:none}
 </style>
 <section class="panel" id="start" aria-labelledby="startTitle">
   <h2 id="startTitle">Where are you flying?</h2>
-  <p class="note">Pick a region. Only that region's forecast loads, so it stays quick on a phone. You can switch any time from the Region menu at the top.</p>
-  <div class="picker" id="picker"></div>
+  <p class="note">Tap a region on the map to see its sites and forecast. Use the <b>Map</b> button at the top of a region to come back here.</p>
+  <div class="home-actions" id="homeActions"></div>
+  <svg class="ausmap" id="picker" role="group" aria-label="Map of the flying regions of eastern Australia"></svg>
 </section>
 
 <style>
@@ -107,7 +123,8 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
 .wingbox .rng{font-family:var(--f-data);font-weight:500}
 </style>
 <nav class="toolbar" id="toolbar" aria-label="Region and site filters">
-  <label class="regionpick" for="regionSel">Region <select id="regionSel" class="sel"></select></label>
+  <div class="regionpick"><button type="button" class="btn home-btn" id="homeBtn" aria-label="Back to the map of all regions"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button>
+    <label for="regionSel" class="vh">Region</label><select id="regionSel" class="sel"></select></div>
     <div class="filters" id="filters" role="group" aria-label="Filter sites" hidden>
       <button type="button" class="btn" id="f-all" data-f="all" aria-pressed="true">All</button>
       <button type="button" class="btn" id="f-coast" data-f="coast" aria-pressed="false">Coastal soaring</button>
@@ -734,25 +751,61 @@ function renderRoute(){
 }
 
 // ---- Region loading
+const AUS={"W0":128.6,"N0":-9.6,"C":0.891007,"K":12.0,"w":373.2,"h":415.2,"land":"M126.1,339.6L124.2,336.5L119.6,331.8L119.1,329.5L120.4,324.7L119.0,321.3L116.2,316.9L111.0,312.2L113.1,311.1L114.3,312.1L114.7,309.9L114.2,309.3L113.3,309.0L109.9,311.2L106.1,312.5L102.5,312.2L104.8,308.7L106.0,305.1L105.7,302.0L101.5,294.8L99.6,298.3L99.2,301.5L97.2,306.5L88.6,307.7L90.0,303.8L94.0,303.8L95.1,300.0L95.1,294.7L96.8,291.1L99.8,287.7L98.9,283.2L100.4,281.9L99.6,278.0L98.2,275.7L98.3,278.7L94.5,283.1L92.4,288.4L83.7,293.2L78.0,300.7L78.8,304.6L76.9,303.2L75.4,304.1L71.9,300.5L69.7,299.8L70.7,298.6L72.5,300.0L73.2,299.8L70.8,292.3L67.2,288.3L65.4,283.9L64.2,283.1L61.0,282.8L58.8,277.8L60.2,277.6L60.2,275.4L54.2,271.3L49.3,271.0L44.5,268.3L38.6,268.9L33.4,265.2L27.2,262.7L23.3,264.0L16.4,263.7L6.3,264.7L0.0,267.2L0.0,62.1L4.9,63.4L6.0,64.7L6.6,66.7L7.1,63.3L9.2,64.0L11.1,66.5L11.1,63.0L13.4,62.7L10.7,60.6L11.7,59.5L10.8,59.5L8.3,57.5L9.2,55.4L11.9,52.6L13.2,47.7L16.4,46.2L17.7,44.4L16.4,42.5L16.8,40.3L18.4,39.4L19.2,37.1L21.6,36.6L21.6,34.0L22.8,33.9L24.2,35.5L24.3,33.2L25.9,32.9L25.9,31.4L28.0,30.9L28.8,29.6L29.3,31.3L30.3,32.1L35.2,31.6L37.0,32.2L39.1,31.0L40.7,32.3L41.8,30.4L44.0,30.3L43.1,29.2L43.6,24.6L41.4,22.7L37.8,22.8L34.5,20.4L35.9,19.0L38.0,20.5L39.2,19.2L39.9,19.5L43.7,22.9L45.5,21.5L46.6,21.7L49.0,25.3L52.7,26.6L56.7,26.8L62.2,29.4L65.5,28.6L68.7,31.1L70.8,31.5L78.3,26.7L77.3,28.2L77.9,28.7L76.0,31.3L76.4,31.7L78.5,30.6L79.2,31.1L80.0,33.9L81.9,34.0L82.6,32.5L81.8,30.9L83.9,28.2L84.9,28.3L86.8,31.5L88.7,31.7L89.3,33.0L84.9,38.2L85.5,40.8L84.0,43.5L82.3,42.5L78.3,44.5L79.0,50.5L78.6,52.0L77.9,54.6L72.8,61.9L73.0,63.1L74.1,64.8L81.3,69.6L82.2,71.6L85.4,73.3L86.7,73.0L86.6,74.8L87.5,75.5L89.8,75.3L97.3,79.6L99.6,82.5L103.1,85.4L111.3,87.6L113.9,92.7L115.9,93.4L118.6,95.3L120.8,96.1L122.3,97.2L121.9,97.0L121.9,165.6L202.1,165.6L202.1,232.8L213.8,232.8L213.8,269.4L205.3,269.4L205.3,294.2L168.9,294.2L169.2,315.7L166.4,312.4L161.6,309.7L158.3,306.8L157.4,302.3L151.5,299.8L149.4,302.1L147.8,299.9L147.3,296.8L145.0,294.9L140.7,294.1L137.6,295.0L132.2,292.9L132.2,341.7L128.6,341.1ZM85.7,71.3L85.4,72.3L84.6,72.3L84.7,71.3ZM83.0,55.5L83.7,54.3L83.7,51.2L85.4,49.5L86.6,49.0L87.2,50.9L88.2,49.8L88.6,50.2L87.1,53.7L87.5,54.7L89.3,55.0L88.7,56.3ZM80.4,50.6L81.4,48.8L82.1,50.3ZM15.7,25.0L17.1,24.7L16.6,22.5L18.6,20.8L19.9,25.0L21.2,25.6L21.5,26.6L18.4,26.1L15.8,26.7ZM83.9,22.6L83.2,23.8L81.0,24.9L82.0,23.7ZM21.9,25.7L19.5,22.1L19.3,19.0L21.6,21.3L23.0,21.4L24.7,20.5L25.9,20.8L28.5,19.1L31.4,22.0L30.6,23.9L29.8,23.8L28.8,25.3L25.1,27.9ZM84.8,22.1L87.5,16.9L87.0,19.1ZM41.5,17.2L42.5,16.4L43.1,18.8L42.5,20.6ZM198.5,406.0L199.8,404.1L200.1,404.2L200.5,405.6L200.0,406.8L198.4,406.8L197.9,405.8ZM211.0,391.9L209.4,389.6L210.0,389.1L209.7,388.4L207.7,391.9L206.6,395.7L206.8,403.0L205.1,403.4L204.2,402.3L203.7,401.0L205.0,400.8L205.3,399.9L202.9,398.9L202.5,400.8L201.6,401.2L199.9,398.3L200.5,399.9L199.4,403.4L198.6,403.9L196.7,402.7L196.6,403.4L197.6,404.1L195.4,408.1L193.5,408.0L191.9,406.9L186.5,407.4L186.0,405.3L188.5,405.1L188.3,404.6L183.9,403.7L180.6,399.9L178.2,395.3L177.5,391.6L179.3,392.9L180.4,394.7L181.0,393.5L178.9,390.6L177.9,391.2L177.9,389.0L173.0,381.8L171.6,376.6L172.3,372.9L175.8,374.2L178.4,374.0L184.1,377.1L189.4,378.8L193.8,377.7L195.1,378.8L195.2,377.5L196.6,376.7L200.2,376.3L201.6,376.8L203.4,374.9L206.1,375.3L207.8,374.2L210.6,376.2ZM173.1,370.1L173.0,370.9L172.7,371.9L172.3,370.6ZM163.6,366.2L162.9,363.6L163.2,361.7L164.7,359.8L165.6,360.5L166.2,364.2L165.0,365.7ZM96.1,317.1L94.6,317.7L92.1,316.6L91.4,317.3L87.2,317.2L84.9,315.5L86.0,313.8L93.4,311.9L96.1,312.2L96.6,312.7L96.2,313.7L101.0,313.9L101.8,315.0L100.6,315.7L97.0,315.6ZM116.5,88.7L117.3,89.9L115.7,90.4ZM115.0,85.2L112.8,85.4L114.3,82.4L117.5,81.5L118.7,83.0L117.2,83.2ZM89.2,73.3L89.9,71.9L90.5,72.8L90.4,74.7ZM200.2,402.2L201.0,402.2L201.4,403.7L200.5,403.6ZM207.9,397.4L208.2,395.9L209.2,396.6ZM209.4,371.9L208.8,371.3L208.7,371.1L210.0,371.0ZM207.5,369.4L210.9,368.5L212.5,370.0L211.2,370.8L210.8,370.0L208.5,370.2ZM208.6,367.9L206.3,365.0L206.1,363.7L204.9,363.2L206.7,361.5L210.6,364.6L210.1,366.0L210.8,366.9Z","regions":{"nq":"M121.9,97.0L127.4,96.3L130.8,93.8L132.2,89.0L135.7,82.4L137.0,77.6L137.4,72.1L139.3,65.5L138.2,58.4L138.9,54.6L137.6,50.4L139.5,43.9L139.1,40.1L140.9,38.1L142.4,38.4L142.5,37.7L141.7,35.7L139.8,34.7L139.9,33.0L141.9,28.5L142.9,29.5L145.1,16.2L146.8,15.4L148.2,13.3L149.1,13.3L149.7,13.8L149.2,15.3L151.0,16.9L152.2,20.5L152.6,26.7L153.8,27.8L155.9,28.3L155.1,32.4L156.7,33.6L158.3,36.5L160.2,46.1L159.8,49.7L162.1,57.0L164.2,58.4L166.9,56.4L169.7,55.6L171.6,58.7L178.4,64.1L178.3,70.5L180.2,77.5L179.9,81.7L183.4,87.4L185.1,87.7L185.0,89.6L187.4,96.4L186.4,104.1L188.4,106.9L189.6,107.4L189.2,110.9L190.1,112.5L193.4,115.0L196.8,115.9L198.2,117.5L201.2,117.3L204.7,122.0L211.3,125.9L213.8,126.5L215.5,128.3L216.9,130.6L215.2,130.4L214.7,131.8L220.3,138.3L221.6,142.5L223.0,143.7L223.7,149.1L225.6,154.1L226.9,153.5L228.5,155.4L228.2,152.5L228.6,151.0L229.6,150.8L231.3,153.3L234.6,155.5L234.9,153.4L236.0,153.8L237.0,155.7L237.7,165.6L121.9,165.6ZM217.9,126.6L218.6,128.3L217.5,128.2ZM189.0,103.6L189.7,105.6L189.2,106.6L187.1,103.8ZM145.4,11.9L146.2,13.3L145.3,13.9L144.6,12.8ZM145.6,6.6L146.9,7.1L145.6,7.6ZM144.9,5.4L145.1,6.6L144.8,7.0L144.3,6.3Z","seq":"M237.7,165.6L241.1,170.2L244.9,172.9L248.4,174.3L251.6,180.0L255.1,182.4L257.2,187.2L260.0,190.0L260.0,193.1L261.2,195.2L262.7,196.4L261.8,200.4L262.6,208.6L262.1,211.1L266.4,222.5L265.0,223.6L263.0,223.9L262.1,225.0L258.2,225.1L255.5,223.9L249.8,227.2L250.9,229.3L250.5,231.3L248.3,232.5L247.3,231.4L245.4,232.3L243.7,234.5L242.0,231.6L239.3,229.3L233.8,228.6L232.5,227.6L223.6,227.8L217.8,232.8L202.1,232.8L202.1,165.6ZM265.7,217.3L265.1,216.8L265.5,213.7L266.6,214.0ZM265.9,209.3L265.6,212.6L265.4,212.8L264.8,210.5L264.9,209.4ZM263.9,181.7L264.6,185.6L261.4,194.1L260.6,191.4L261.5,188.4L261.3,187.1L263.3,184.9L263.5,183.9L262.4,182.6L263.3,181.7ZM242.1,167.2L242.3,169.9L241.5,169.7L239.9,167.2L240.1,166.3Z","nnsw":"M217.8,232.8L223.6,227.8L232.5,227.6L233.8,228.6L239.3,229.3L242.0,231.6L243.7,234.5L245.4,232.3L247.3,231.4L248.3,232.5L250.5,231.3L250.9,229.3L249.8,227.2L255.5,223.9L258.2,225.1L262.1,225.0L263.0,223.9L265.0,223.6L266.4,222.5L267.0,223.7L267.4,231.1L264.6,236.3L263.8,243.5L261.2,251.6L261.4,255.7L260.3,262.0L258.6,266.2L256.2,269.4L213.8,269.4L213.8,232.8Z","syd":"M256.2,269.4L255.2,274.1L252.5,276.9L251.7,276.9L252.0,277.9L248.2,279.6L244.7,285.0L244.1,287.1L242.6,287.8L242.5,291.9L240.8,292.9L242.0,293.2L240.9,294.2L205.3,294.2L205.3,269.4Z","snsw":"M236.2,306.9L234.9,307.4L230.9,314.8L228.4,326.9L228.2,334.8L208.8,326.1L209.5,324.3L207.2,317.3L204.9,316.3L201.6,316.3L200.2,317.6L198.4,317.2L197.2,318.1L195.6,318.0L191.1,316.7L188.4,317.5L180.0,314.8L175.4,315.4L174.5,318.1L171.8,317.9L168.9,315.1L168.9,294.2L240.9,294.2L239.1,296.4L238.1,298.8L237.4,305.0L236.3,305.3Z","vici":"M132.2,292.9L137.6,295.0L140.7,294.1L145.0,294.9L147.3,296.8L147.8,299.9L149.4,302.1L151.5,299.8L157.4,302.3L158.3,306.8L161.6,309.7L166.4,312.4L171.8,317.9L174.5,318.1L175.4,315.4L180.0,314.8L188.4,317.5L191.1,316.7L197.2,318.1L198.4,317.2L200.2,317.6L201.6,316.3L206.7,317.0L209.5,324.3L208.8,326.1L228.1,335.1L225.7,336.2L132.2,336.2Z","vicc":"M132.2,336.2L225.7,336.2L223.3,338.1L210.2,338.8L206.1,340.0L201.0,343.4L195.2,348.8L188.4,349.5L189.6,351.5L191.0,350.9L191.2,353.6L190.3,354.5L187.7,351.2L186.8,350.8L185.3,351.6L183.8,348.8L181.8,348.7L179.6,347.2L181.1,345.5L180.4,343.7L178.5,343.7L177.4,345.4L174.9,346.8L172.3,344.9L174.4,344.9L176.6,341.9L174.2,339.6L168.9,342.4L171.8,343.3L165.7,346.3L162.6,349.2L159.7,350.7L156.4,349.7L148.1,345.4L145.3,345.6L142.5,344.2L140.3,344.1L138.9,345.5L137.1,345.2L134.9,342.9L132.2,341.7ZM177.7,346.3L179.1,347.5L176.7,347.1ZM180.6,345.1L178.9,345.9L178.3,345.5L178.5,344.6Z"},"centroid":{"nq":[158.6,89.3],"seq":[232.1,198.4],"nnsw":[238.5,245.8],"syd":[226.4,280.8],"snsw":[200.2,313.9],"vici":[150.2,314.1],"vicc":[157.6,345.4]},"states":"M4.3,265.1L0.0,267.2L0.0,62.1L4.3,63.2ZM4.3,63.2L6.0,64.7L6.6,66.7L7.1,63.3L9.2,64.0L11.1,66.5L11.1,63.0L13.4,62.7L10.7,60.6L11.7,59.5L10.8,59.5L8.3,57.5L9.2,55.4L11.9,52.6L13.2,47.7L16.4,46.2L17.7,44.4L16.4,42.5L16.8,40.3L18.4,39.4L19.2,37.1L21.6,36.6L21.6,34.0L22.8,33.9L24.2,35.5L24.3,33.2L25.9,32.9L25.9,31.4L28.0,30.9L28.8,29.6L29.3,31.3L30.3,32.1L35.2,31.6L37.0,32.2L39.1,31.0L40.7,32.3L41.8,30.4L44.0,30.3L43.1,29.2L43.6,24.6L41.4,22.7L37.8,22.8L34.5,20.4L35.9,19.0L38.0,20.5L39.2,19.2L39.9,19.5L43.7,22.9L45.5,21.5L46.6,21.7L49.0,25.3L52.7,26.6L56.7,26.8L62.2,29.4L65.5,28.6L68.7,31.1L70.8,31.5L78.3,26.7L77.3,28.2L77.9,28.7L76.0,31.3L76.4,31.7L78.5,30.6L79.2,31.1L80.0,33.9L81.9,34.0L82.6,32.5L81.8,30.9L83.9,28.2L84.9,28.3L86.8,31.5L88.7,31.7L89.3,33.0L84.9,38.2L85.5,40.8L84.0,43.5L82.3,42.5L78.3,44.5L79.0,50.5L77.9,54.6L72.8,61.9L74.1,64.8L81.3,69.6L82.2,71.6L85.4,73.3L86.7,73.0L86.6,74.8L87.5,75.5L89.8,75.3L97.3,79.6L100.5,83.5L100.5,196.8L4.3,196.8ZM89.3,55.0L88.7,56.3L82.7,55.3L83.7,54.3L83.7,51.2L86.1,48.9L87.2,50.9L88.2,49.8L88.6,50.2L87.1,54.2ZM21.4,26.1L20.3,26.8L18.4,26.1L16.4,26.7L15.4,26.2L15.7,25.0L17.1,24.7L16.6,22.5L18.1,20.8L18.6,20.8L19.9,25.0ZM31.2,21.8L30.6,23.9L29.8,23.8L28.8,25.3L25.1,27.9L20.4,24.2L18.9,19.4L19.5,19.0L21.6,21.3L23.0,21.4L24.7,20.5L25.9,20.8L28.5,19.1ZM4.3,196.8L132.6,196.8L132.9,293.3L132.2,292.9L132.2,341.7L128.6,341.1L126.1,339.6L124.2,336.5L119.6,331.8L119.1,329.5L120.4,324.7L119.0,321.3L117.1,318.0L110.9,311.8L111.9,312.0L113.1,311.1L114.3,312.1L114.7,309.9L114.2,309.3L113.3,309.0L109.9,311.2L106.1,312.5L102.5,312.2L104.8,308.7L106.0,305.1L105.7,302.0L101.5,294.8L99.6,298.3L99.2,301.5L97.2,306.5L88.6,307.7L90.0,303.8L94.0,303.8L95.1,300.0L95.1,294.7L96.8,291.1L99.8,287.7L98.9,283.2L100.4,281.9L99.6,278.0L98.2,275.7L98.3,278.7L94.5,283.1L92.4,288.4L83.7,293.2L78.0,300.7L78.8,304.6L76.9,303.2L75.4,304.1L71.9,300.5L69.7,299.8L70.7,298.6L72.5,300.0L73.2,299.8L70.8,292.3L67.2,288.3L65.4,283.9L64.2,283.1L61.0,282.8L58.8,277.8L60.2,277.6L60.2,275.4L54.2,271.3L49.3,271.0L44.5,268.3L38.6,268.9L33.4,265.2L27.2,262.7L23.3,264.0L16.4,263.7L4.3,265.1ZM101.0,313.9L101.8,315.0L101.2,315.6L97.0,315.6L96.1,317.1L94.6,317.7L92.1,316.6L91.4,317.3L87.2,317.2L84.9,315.5L86.0,313.8L93.4,311.9L96.1,312.2L96.6,312.7L96.2,313.7ZM100.5,83.5L103.1,85.4L111.3,87.6L113.9,92.7L122.3,97.2L127.4,96.3L130.8,93.8L132.2,89.0L135.7,82.4L137.0,77.6L137.4,72.1L139.3,65.5L138.2,58.4L138.9,54.6L137.6,50.4L139.5,43.9L139.1,40.1L140.9,38.1L142.4,38.4L142.5,37.7L141.7,35.7L139.8,34.7L139.9,33.0L141.9,28.5L142.9,29.5L145.1,16.2L146.8,15.4L148.2,13.3L149.7,13.8L149.2,15.3L151.0,16.9L152.2,20.5L152.6,26.7L153.8,27.8L155.9,28.3L155.1,32.4L156.7,33.6L158.3,36.5L160.2,46.1L159.8,49.7L162.1,57.0L164.2,58.4L166.9,56.4L169.7,55.6L171.6,58.7L178.4,64.1L178.3,70.5L180.2,77.5L179.9,81.7L183.4,87.4L185.1,87.7L185.0,89.6L187.4,96.4L186.4,104.1L188.4,106.9L189.6,107.4L189.2,110.9L191.2,113.7L196.8,115.9L198.2,117.5L201.2,117.3L204.7,122.0L211.3,125.9L213.8,126.5L215.5,128.3L216.9,130.6L215.2,130.4L214.7,131.8L220.3,138.3L221.6,142.5L223.0,143.7L223.7,149.1L225.6,154.1L226.9,153.5L228.5,155.4L228.2,152.5L228.6,151.0L229.6,150.8L231.3,153.3L234.6,155.5L234.9,153.4L236.0,153.8L237.0,155.7L237.8,166.3L241.1,170.2L244.9,172.9L248.4,174.3L251.6,180.0L255.1,182.4L257.2,187.2L260.0,190.0L260.0,193.1L261.2,195.2L262.7,196.4L261.8,200.4L262.6,208.6L262.1,211.1L266.4,222.5L265.0,223.6L263.0,223.9L262.1,225.0L258.2,225.1L255.5,223.9L249.8,227.2L250.9,229.3L250.5,231.3L248.3,232.5L247.3,231.4L245.4,232.3L243.7,234.5L242.0,231.6L239.3,229.3L230.4,227.5L223.6,227.8L217.8,232.8L132.6,232.8L132.6,196.8L100.5,196.8ZM263.9,181.7L264.6,185.6L261.4,194.1L260.6,191.4L261.5,188.4L261.3,187.1L263.3,184.9L263.5,183.9L262.4,182.6L263.3,181.7ZM117.7,81.6L118.7,83.0L117.2,83.2L115.8,84.7L112.9,85.7L112.9,84.3L114.3,82.4ZM210.6,376.2L211.0,391.9L210.5,391.9L210.4,390.4L209.4,389.6L210.0,389.1L209.7,388.4L207.7,391.9L206.5,396.7L206.8,403.0L205.1,403.4L204.2,402.3L203.7,401.0L205.0,400.8L205.3,399.9L202.9,398.9L202.5,400.8L201.6,401.2L199.9,398.3L200.5,399.9L199.4,403.4L198.6,403.9L196.7,402.7L196.6,403.4L197.6,404.1L195.4,408.1L193.5,408.0L191.9,406.9L186.5,407.4L186.0,405.3L188.5,405.1L188.3,404.6L183.9,403.7L180.6,399.9L178.2,395.3L177.5,391.6L179.3,392.9L180.4,394.7L181.0,393.5L178.9,390.6L177.9,391.2L177.9,389.0L173.0,381.8L171.6,376.6L172.3,372.9L175.8,374.2L178.4,374.0L184.1,377.1L189.4,378.8L193.8,377.7L195.1,378.8L195.2,377.5L196.6,376.7L200.2,376.3L201.6,376.8L203.4,374.9L206.1,375.3L207.1,374.2L209.7,375.1ZM210.9,366.5L208.6,367.9L206.3,365.0L206.1,363.7L204.9,363.2L206.7,361.5L207.4,361.9L210.6,364.6L210.1,366.0ZM165.6,360.5L165.9,365.1L163.6,366.2L162.9,363.6L164.1,359.8ZM132.2,292.9L137.6,295.0L140.7,294.1L145.0,294.9L147.3,296.8L147.8,299.9L149.4,302.1L151.5,299.8L157.4,302.3L158.3,306.8L161.6,309.7L166.4,312.4L171.8,317.9L174.5,318.1L175.4,315.4L180.0,314.8L188.4,317.5L191.1,316.7L197.2,318.1L198.4,317.2L200.2,317.6L201.6,316.3L206.7,317.0L209.5,324.3L208.8,326.1L228.1,335.1L226.8,335.4L223.3,338.1L210.2,338.8L206.1,340.0L201.0,343.4L195.2,348.8L188.4,349.5L189.6,351.5L191.0,350.9L191.2,353.6L190.3,354.5L187.7,351.2L186.8,350.8L185.3,351.6L183.8,348.8L181.8,348.7L179.6,347.2L181.1,345.5L180.4,343.7L178.5,343.7L177.4,345.4L174.9,346.8L172.3,344.9L174.4,344.9L176.6,341.9L174.2,339.6L168.9,342.4L171.8,343.3L165.7,346.3L162.6,349.2L159.7,350.7L156.4,349.7L148.1,345.4L145.3,345.6L142.5,344.2L140.3,344.1L138.9,345.5L137.1,345.2L134.9,342.9L132.2,341.7ZM222.4,308.8L220.1,309.4L219.0,312.1L219.2,314.8L218.7,315.8L217.6,315.4L215.7,312.4L216.3,308.5L219.2,306.6ZM132.6,232.8L217.8,232.8L223.6,227.8L230.4,227.5L239.3,229.3L242.0,231.6L243.7,234.5L245.4,232.3L247.3,231.4L248.3,232.5L250.5,231.3L250.9,229.3L249.8,227.2L255.5,223.9L258.2,225.1L262.1,225.0L263.0,223.9L265.0,223.6L266.4,222.5L267.0,223.7L267.5,228.9L267.4,231.1L264.6,236.3L263.8,243.5L261.2,251.6L261.4,255.7L260.3,262.0L258.6,266.2L256.2,269.3L255.2,274.1L252.5,276.9L251.7,276.9L252.0,277.9L248.2,279.6L244.7,285.0L244.1,287.1L242.6,287.8L242.5,291.9L240.8,292.9L242.0,293.2L239.1,296.4L238.1,298.8L237.4,305.0L236.3,305.3L236.4,306.2L234.9,307.4L230.9,314.8L228.4,326.9L228.2,334.8L208.8,326.1L209.5,324.3L206.7,317.0L201.6,316.3L200.2,317.6L198.4,317.2L197.2,318.1L191.1,316.7L188.4,317.5L180.0,314.8L175.4,315.4L174.7,316.5L175.0,317.7L173.2,318.3L170.3,316.7L166.4,312.4L161.6,309.7L158.3,306.8L157.4,302.3L151.5,299.8L149.4,302.1L147.8,299.9L147.3,296.8L145.0,294.9L140.7,294.1L137.6,295.0L132.9,293.3Z"};
+const RCOL={nq:"#f08c3a",seq:"#e5484d",nnsw:"#e0ad1b",syd:"#30a46c",snsw:"#3e7bd9",vici:"#c44fc0",vicc:"#1fa3b3"};
+const RSHORT={nq:"North Queensland",seq:"South-East Qld",nnsw:"Northern NSW",syd:"Sydney & central",snsw:"Southern NSW & ACT",vici:"Victoria inland",vicc:"Victoria coast"};
+// label position [lon,lat], text anchor, leader-line end [lon,lat]
+const RLAB={nq:[151.6,-16.6,"start",146.2,-18.4],seq:[154.4,-25.2,"start",153.0,-26.4],nnsw:[154.4,-29.6,"start",153.1,-29.9],
+  syd:[154.4,-32.9,"start",151.4,-33.3],snsw:[154.4,-36.3,"start",150.0,-35.7],vicc:[149.6,-41.0,"start",146.0,-38.7],vici:[137.4,-34.2,"end",142.8,-36.0]};
+const ausP=(lon,lat)=>[(lon-AUS.W0)*AUS.C*AUS.K,(AUS.N0-lat)*AUS.K];
+let SITES_ALL=null;
 function renderPicker(){
   const regs=S.regions?.regions||[];
-  $("picker").innerHTML=regs.map(r=>`<button type="button" data-region="${esc(r.slug)}"><b>${esc(r.name)}</b><span class="note">${r.sites} sites · ${r.stations} weather stations</span></button>`).join("");
+  const last=store.get("sw-region");
+  const g=regs.filter(r=>AUS.regions[r.slug]).map(r=>{
+    const L=RLAB[r.slug], [lx,ly]=ausP(L[0],L[1]), [ex,ey]=ausP(L[3],L[4]);
+    return `<g class="rg${r.slug===last?" last":""}" data-region="${esc(r.slug)}" role="button" tabindex="0" aria-label="${esc(r.name)}: ${r.sites} sites. Open forecast">
+      <path d="${AUS.regions[r.slug]}" fill="${RCOL[r.slug]}"/>
+      <line class="lead" x1="${(L[2]==="start"?lx-3:lx+3).toFixed(1)}" y1="${(ly-4).toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}"/>
+      <rect class="hit" x="${(L[2]==="start"?lx-4:lx-104).toFixed(1)}" y="${(ly-15).toFixed(1)}" width="108" height="28"/>
+      <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${L[2]}">${esc(RSHORT[r.slug]||r.name)}<tspan class="n" x="${lx.toFixed(1)}" dy="11">${r.sites} sites</tspan></text></g>`;}).join("");
+  const dots=(SITES_ALL||[]).map(x=>{const [a,b]=ausP(x.lon,x.lat); return `<circle class="sdot" cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="1.5"/>`;}).join("");
+  const [tx,ty]=ausP(146.3,-42.0), [ax,ay]=ausP(133.5,-24.5);
+  $("picker").setAttribute("viewBox",`0 0 ${AUS.w} ${AUS.h}`);
+  $("picker").innerHTML=`<path class="rest" d="${AUS.land}"/>${g}<path class="states" d="${AUS.states}"/>${dots}
+    <text class="oth" x="${ax.toFixed(1)}" y="${ay.toFixed(1)}" text-anchor="middle">Northern Territory · SA</text><text class="oth" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle">Tas</text>`;
+  const lr=regs.find(r=>r.slug===last);
+  $("homeActions").innerHTML=lr?`<button type="button" class="btn home-btn" data-region="${esc(lr.slug)}">Continue to ${esc(lr.name)} →</button>`:"";
   const STATE={seq:"Queensland",nq:"Queensland",nnsw:"New South Wales & ACT",syd:"New South Wales & ACT",snsw:"New South Wales & ACT",vicc:"Victoria",vici:"Victoria"};
   const groups=[...new Set(regs.map(r=>STATE[r.slug]||"Other"))];
   $("regionSel").innerHTML=`<option value="">Choose a region…</option>`+groups.map(g=>`<optgroup label="${esc(g)}">${regs.filter(r=>(STATE[r.slug]||"Other")===g).map(r=>`<option value="${esc(r.slug)}"${r.slug===S.region?" selected":""}>${esc(r.name)}</option>`).join("")}</optgroup>`).join("");
 }
-function showMain(on){ for(const id of ["filters","weekCard","mapCard","routeCard","dayCard"]) $(id).hidden=!on; $("start").hidden=on; }
+function showMain(on){ for(const id of ["filters","weekCard","mapCard","routeCard","dayCard","toolbar"]) if($(id)) $(id).hidden=!on; $("start").hidden=on;
+  if(!on){ $("obs").hidden=true; $("status").innerHTML=`<span class="chip">Choose a region on the map</span>`; document.title="Sky Window"; } }
+// Navigation: the address carries the region (#seq), so links can be shared and the phone's Back button returns to the map
+const REGION_RE=/^(seq|nq|nnsw|syd|snsw|vicc|vici)$/, OLDHASH={qld:"seq",nsw:"nnsw"};
+function hashRegion(){ const h=decodeURIComponent(location.hash.slice(1)).toLowerCase(); return OLDHASH[h]||h; }
+function goRegion(slug){ if(location.hash!=="#"+slug) location.hash=slug; else route(); }
+function goHome(){ if(location.hash){ history.pushState(null,"",location.pathname+location.search); } route(); }
+function route(){
+  const slug=hashRegion();
+  if(REGION_RE.test(slug)&&S.regions?.regions.some(r=>r.slug===slug)){ 
+    if(S.loaded===slug&&S.data){ S.region=slug; store.set("sw-region",slug); renderPicker(); showMain(true); renderStatus(); renderObs(); window.scrollTo(0,0);
+      document.title=`${S.regions.regions.find(r=>r.slug===slug)?.name||""} · Sky Window`; }
+    else if(S.region!==slug||!S.data) loadRegion(slug); }
+  else { S.region=null; renderPicker(); showMain(false); window.scrollTo(0,0); }
+}
 let PREFETCH=null; // the saved region's forecast starts downloading with the region list
 async function loadRegion(slug){
   S.region=slug; store.set("sw-region",slug); renderPicker();
-  showMain(true); $("grid").innerHTML=`<tbody><tr><td class="empty">Loading ${esc(S.regions.regions.find(r=>r.slug===slug)?.name||"")}…</td></tr></tbody>`;
+  showMain(true); window.scrollTo(0,0); document.title=`${S.regions.regions.find(r=>r.slug===slug)?.name||""} · Sky Window`; $("grid").innerHTML=`<tbody><tr><td class="empty">Loading ${esc(S.regions.regions.find(r=>r.slug===slug)?.name||"")}…</td></tr></tbody>`;
   $("ladder").innerHTML=""; $("maplist").innerHTML=""; $("map").innerHTML=""; $("stlist").innerHTML="";
   try{
     const pre=PREFETCH&&PREFETCH.slug===slug?PREFETCH.p:null; PREFETCH=null;
     const r=(pre&&await pre)||await fetch(`forecast-${slug}.json`,{cache:"no-store"}); if(!r.ok) throw new Error("HTTP "+r.status);
     S.data=await r.json();
     if(S.data.t) for(const st of S.data.sites) st.t??=S.data.t;
-    TZ=S.data.tz||"Australia/Brisbane"; DC.clear();
+    TZ=S.data.tz||"Australia/Brisbane"; DC.clear(); S.loaded=slug;
   }catch(err){
     $("status").innerHTML=`<span class="flag">Forecast data could not load (${esc(err.message)}). Reload the page in a few minutes.</span>`;
     $("grid").innerHTML=`<tbody><tr><td class="empty">No forecast data for this region yet.</td></tr></tbody>`; return;
@@ -785,8 +838,14 @@ function selectDay(d){
 function openSite(id){ S.open.add(id); renderLadder(); const el=document.getElementById("site-"+id); if(el) el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}); }
 
 // ---- Events
-$("picker").addEventListener("click",e=>{const b=e.target.closest("button[data-region]"); if(b) loadRegion(b.dataset.region);});
-$("regionSel").addEventListener("change",e=>{ if(e.target.value) loadRegion(e.target.value); });
+$("picker").addEventListener("click",e=>{const b=e.target.closest("[data-region]"); if(b) goRegion(b.dataset.region);});
+$("picker").addEventListener("keydown",e=>{const b=e.target.closest("[data-region]"); if(b&&(e.key==="Enter"||e.key===" ")){ e.preventDefault(); goRegion(b.dataset.region);} });
+$("homeActions").addEventListener("click",e=>{const b=e.target.closest("[data-region]"); if(b) goRegion(b.dataset.region);});
+$("regionSel").addEventListener("change",e=>{ if(e.target.value) goRegion(e.target.value); });
+$("homeBtn").addEventListener("click",goHome);
+$("homeLink").addEventListener("click",e=>{ e.preventDefault(); goHome(); });
+window.addEventListener("hashchange",route);
+window.addEventListener("popstate",route);
 $("map").addEventListener("click",e=>{
   if(S.drawing&&MAP){
     const svg=$("map"), r=svg.getBoundingClientRect(), vb=svg.viewBox.baseVal;
@@ -822,15 +881,14 @@ $("stlist").addEventListener("change",e=>{ const c=e.target.closest("input[data-
   const pw=store.get("sw-pkwing"); S.pkWing=pw&&WINGS.some(x=>x.id===pw)?pw:"m2-18";
   const wd=+store.get("sw-width"); if([10,20,40].includes(wd)){ S.width=wd; $("rWidth").value=String(wd); }
   syncWing();
-  const saved0=store.get("sw-region");
-  if(/^(seq|nq|nnsw|syd|snsw|vicc|vici)$/.test(saved0||"")) PREFETCH={slug:saved0,p:fetch(`forecast-${saved0}.json`,{cache:"no-store"}).catch(()=>null)};
+  const saved0=hashRegion();
+  if(REGION_RE.test(saved0)) PREFETCH={slug:saved0,p:fetch(`forecast-${saved0}.json`,{cache:"no-store"}).catch(()=>null)};
   try{
     const [rg,mp]=await Promise.all([fetch("regions.json",{cache:"no-store"}).then(r=>r.json()),fetch("maps.json").then(r=>r.json())]);
     S.regions=rg; S.maps=mp;
   }catch(err){ $("status").innerHTML=`<span class="flag">Region list could not load (${esc(err.message)}). Reload the page.</span>`; return; }
-  renderPicker();
-  const saved=store.get("sw-region");
-  if(saved&&S.regions.regions.some(r=>r.slug===saved)) loadRegion(saved); else showMain(false);
+  route();
+  fetch("sites.json").then(r=>r.json()).then(a=>{ SITES_ALL=a; if($("start").hidden===false) renderPicker(); }).catch(()=>{});
   window.__ready=true;
 })();
 }
