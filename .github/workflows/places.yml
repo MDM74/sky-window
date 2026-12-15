@@ -1,0 +1,38 @@
+name: Update landings and airspace
+# Landing fields, no-landing zones, powerlines and airspace come from the Australian National Site Guide
+# (siteguide.org.au). They change rarely, so this runs a few times a day (GitHub drops some scheduled runs)
+# and only commits when the content really changed. If the download fails or looks wrong, places.py exits
+# with an error and the previous landings.json / airspace.json stay live. It never touches the forecast or
+# live-wind files.
+on:
+  schedule:
+    - cron: "41 */6 * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: places
+  cancel-in-progress: false
+jobs:
+  places:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build landings.json and airspace.json
+        timeout-minutes: 8
+        run: python3 places.py .
+      - name: Commit if changed
+        timeout-minutes: 5
+        run: |
+          git config user.name "sky-window-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add landings.json airspace.json
+          git diff --cached --quiet && { echo "No changes"; exit 0; }
+          git commit -m "Update landings and airspace from the Site Guide"
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main || true
+            git push && exit 0
+            echo "push failed (attempt $i), retrying"; sleep $((i * 20))
+          done
+          exit 1

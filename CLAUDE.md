@@ -76,6 +76,28 @@ notes or "ask Claude" wording.
 - A private claude.ai version ("Sky Window Live", via Mark's Parallel Search connector) was built first and deleted
   on 14 Dec at Mark's request: it only worked for people with that connector, so the public panel replaced it.
 
+## Radar, airspace, landings and glide check (added 16 Dec 2026, Mark's request)
+
+- **Extra map layers** on every Leaflet map (`addExtras(m,ctl,opt)`: inline region map, full-screen terrain, Live wind
+  terrain, Flight terrain), in each map's layers menu, remembered per device as `sw-x-radar` / `sw-x-air` / `sw-x-land`
+  (defaults: radar off except Flight mode, airspace off, landings on):
+  - *Rain radar (live)*: RainViewer public API (`api.rainviewer.com/public/weather-maps.json`, latest past frame,
+    colour scheme 2, free tiles max zoom 7 so `maxNativeZoom:7`; personal/community use, credit RainViewer). Refreshed
+    every 5 min while visible; time shown top right of the map.
+  - *Airspace* and *Landings & no-landing zones*: `airspace.json` / `landings.json`, built by `places.py` from the
+    Australian National Site Guide downloads (siteguide.org.au/Downloads: XCTrack JSON for landings/no-landing/
+    powerlines; OpenAir "including airspace below FL125" for airspace; eastern states only; NOTAM-activated danger and
+    restricted areas drawn dotted without fill). LZ elevations from AWS terrarium tiles (zoom 12).
+    `.github/workflows/places.yml` reruns it every 6 h and commits only if changed; on bad data it exits and the old
+    files stay. It does not touch forecast or obs files.
+- **Site panels**: "Landing fields" box (`landHTML()`): Site Guide landings within 12 km of launch, distance/bearing,
+  elevation, height below launch, still-air glide needed, Google Maps directions; count of no-landing/no-fly/powerlines.
+- **Flight mode safety strip** (`renderSafe()`): glide check to the best mapped landing within 30 km (`flyReach()`:
+  pilot's glide ratio `sw-glide` from the footer, trim 10.5 m/s or 12.5 m/s for 1:10+, wind from the nearest station;
+  IN REACH ≥150 m arrival margin, MARGINAL 0–150, TOO FAR), drawn as a line on Compass and Terrain; airspace at the
+  pilot's position (point in polygon, GPS height in ft): red "IN AIRSPACE" for controlled/always-active, amber for
+  NOTAM-activated areas, "Airspace above" otherwise. Guide only; phone GPS height can differ ~40 m from sea level.
+
 ## Changes later on 14 Dec 2026 (Mark's requests)
 
 - **Route planner removed** (Draw route, corridor stations, "Along my route"): *Near me* replaces it. Old code is in

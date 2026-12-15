@@ -298,6 +298,35 @@ body.fly-on{overflow:hidden}
 .fy-row .v small{font:800 .95rem var(--f-body)}
 .fy-empty{padding:24px 16px;font:700 1.2rem/1.4 var(--f-body)}
 .fy-foot{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 10px;border-top:3px solid var(--fl);font:700 .85rem/1.3 var(--f-body);color:var(--fm)}
+.fy-foot #fyWake{flex:1;min-width:0;font-size:.75rem}
+.fy-foot label{white-space:nowrap}
+.fy-safe{border-bottom:3px solid var(--fl);padding:6px 10px;display:flex;flex-direction:column;gap:4px}
+.fy-safe[hidden]{display:none}
+.fy-reach{display:flex;align-items:center;gap:10px;font:800 1.05rem/1.2 var(--f-body)}
+.fy-reach .st{flex:none;min-width:86px;text-align:center;padding:6px 8px;border-radius:10px;font:800 .95rem/1.1 var(--f-body);border:3px solid var(--fl)}
+.fy-reach .st.ok{background:#1f9d55;color:#fff;border-color:#1f9d55}
+.fy-reach .st.mg{background:#f2b705;color:#000;border-color:#f2b705}
+.fy-reach .st.no{background:#d64531;color:#fff;border-color:#d64531}
+.fy-reach .st.na{background:transparent;color:var(--fi)}
+.fy-reach .t{min-width:0}
+.fy-reach .t small{display:block;font:700 .8rem/1.25 var(--f-body);color:var(--fm)}
+.fy-air{font:800 .9rem/1.25 var(--f-body);padding:4px 8px;border-radius:8px;border:2px solid var(--fl)}
+.fy-air.in{background:#d64531;color:#fff;border-color:#d64531}
+.fy-air.up{background:transparent}
+.fy-air.nt{background:#f2b705;color:#000;border-color:#f2b705}
+.xl-time{background:#fffffff0;padding:2px 6px;border-radius:4px;font:600 11px var(--f-body);color:#132430;box-shadow:0 0 0 1px #13243033}
+.xl-time[hidden]{display:none}
+.tp-lz span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:700 11px var(--f-body);color:#fff;background:#1f8a4c;border:2px solid #fff;border-radius:6px;padding:0 4px;box-shadow:0 1px 2px #0004}
+.tp-lz.e span{background:#d07a00}
+.tp-zlow .tp-lz{display:none}
+.tp-zmid .tp-lz span{font-size:0;padding:4px;border-radius:50%}
+.tp-zfar .tp-lz em{display:none}
+.tp-lz em{font-style:normal}
+.lzlist{display:flex;flex-direction:column;gap:6px}
+.lzrow{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:baseline}
+.lzrow .k{font-weight:700;font-size:.72rem;padding:1px 6px;border-radius:5px;color:#fff;background:#1f8a4c}
+.lzrow .k.e{background:#d07a00}
+.lzrow .sub{grid-column:2/4;color:var(--muted);font-size:.78rem}
 .fy-foot select{font:800 1rem var(--f-body);min-height:48px;border:3px solid var(--fl);border-radius:12px;background:var(--fb);color:var(--fi);padding:0 8px}
 </style>
 <div id="fly" hidden role="dialog" aria-modal="true" aria-label="Flight mode: live wind near you">
@@ -308,8 +337,10 @@ body.fly-on{overflow:hidden}
   </div>
   <div class="fy-me" aria-label="Your GPS"><div><small>GPS HEIGHT</small><b id="fyAlt">–</b></div><div><small>GROUND SPEED</small><b id="fySpd">–</b></div><div><small>HEADING</small><b id="fyHdg">–</b></div></div>
   <div class="fy-seg" role="group" aria-label="Flight mode view"><button type="button" data-fyview="list" aria-pressed="false">NEAREST</button><button type="button" data-fyview="compass" aria-pressed="true">COMPASS</button><button type="button" data-fyview="terrain" aria-pressed="false">TERRAIN</button></div>
+  <div class="fy-safe" id="fySafe" hidden><div class="fy-reach" id="fyReach"></div><div class="fy-air" id="fyAir" hidden></div></div>
   <div class="fy-body" id="fyBody"><div id="fyGfx"></div><div id="fyMapBox" class="fy-mapbox" hidden><div id="fyMap" role="region" aria-label="Terrain map around you: pinch or use + and − to zoom"></div></div><div id="fyList"><div class="fy-empty">Waiting for your location. Allow location if your phone asks.</div></div></div>
-  <div class="fy-foot"><span id="fyWake">Screen stays on while this is open</span>
+  <div class="fy-foot"><span id="fyWake">Screen stays on</span>
+    <label>Glide 1:<select id="fyGlide" aria-label="Your glide ratio"><option>5</option><option>6</option><option selected>7</option><option>8</option><option>9</option><option>10</option><option>12</option><option>14</option></select></label>
     <label>Range <select id="fyRad" aria-label="Range"><option value="20">20 km</option><option value="35">35 km</option><option value="50">50 km</option></select></label></div>
 </div>
 <section class="panel" id="liveCard" aria-labelledby="lvTitle">
@@ -769,6 +800,7 @@ function detailHTML(s,dc){
     <div class="table-scroll"><table class="hours"><thead>${head}</thead><tbody>${rows}</tbody></table></div>
     <div class="cols">${xc}
       ${tideHTML}
+      <div class="box"><h4>Landing fields</h4><div class="lzbox" data-id="${esc(s.id)}">${landHTML(s)}</div></div>
       <div class="box"><h4>Check before you go</h4><div class="links">${links.map(([u,t])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("")}</div></div>
     </div>`;
 }
@@ -899,7 +931,7 @@ function renderLiveTopo(pts,lat0,lon0,R){
   if(!terrain) return;
   loadLeaflet().then(()=>{
     if(!LT.map){ const m=L.map(el,{zoomSnap:.5,scrollWheelZoom:false}); LT.map=m; LT.base=topoBase(m);
-      L.control.layers(LT.base.bases,{"Place names":LT.base.names},{collapsed:true}).addTo(m); L.control.scale({metric:true,imperial:false}).addTo(m);
+      const ctl=L.control.layers(LT.base.bases,{"Place names":LT.base.names},{collapsed:true}).addTo(m); L.control.scale({metric:true,imperial:false}).addTo(m); addExtras(m,ctl);
       LT.lay=L.layerGroup().addTo(m); labelZoom(m,el); LT.fit=null; }
     const m=LT.map; m.invalidateSize(); LT.lay.clearLayers();
     L.circle([lat0,lon0],{radius:R*1000,color:"#1d5fa8",weight:1.5,dashArray:"6 5",fill:false,interactive:false}).addTo(LT.lay);
@@ -984,6 +1016,12 @@ function flyCompass(pts,R){ // high-contrast compass: you in the middle, station
     if(p.calm||p.dir==null) g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="${c}" stroke="${ink}" stroke-width="3"/>`;
     else g+=`<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${(p.dir+180)%360})"><path d="M0,${len/2} L0,${-len/2+10} M-9,${-len/2+11} L0,${-len/2} L9,${-len/2+11}" stroke="${ink}" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,${len/2} L0,${-len/2+10} M-9,${-len/2+11} L0,${-len/2} L9,${-len/2+11}" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
     g+=`<text x="${(x+12).toFixed(1)}" y="${(y+7).toFixed(1)}" font-size="22" font-weight="800" fill="${ink}" stroke="${bg}" stroke-width="5" paint-order="stroke">${p.calm?0:k==null?"–":esc(k)}</text>`; }
+  for(const x of (XL.land||[])){ if(!(x.k==="lz"||x.k==="elz")||!x.c) continue; const [dx,dy]=kmXY(LV.pos[0],LV.pos[1],x.c[0],x.c[1]); if(Math.hypot(dx,dy)>R) continue;
+    g+=`<rect x="${(C+dx*sc-6).toFixed(1)}" y="${(C-dy*sc-6).toFixed(1)}" width="12" height="12" rx="2" fill="${x.k==="elz"?"#d07a00":"#1f8a4c"}" stroke="${bg}" stroke-width="2"/>`; }
+  const rb=FLY.reach&&FLY.reach.best;
+  if(rb&&Math.hypot(rb.dx,rb.dy)/1000<=R){ const col=reachCol[reachCls(FLY.reach)], x=C+rb.dx/1000*sc, y=C-rb.dy/1000*sc;
+    g+=`<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${ink}" stroke-width="7" stroke-linecap="round"/><line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="4" stroke-dasharray="10 6" stroke-linecap="round"/>
+      <rect x="${(x-9).toFixed(1)}" y="${(y-9).toFixed(1)}" width="18" height="18" rx="3" fill="${col}" stroke="${ink}" stroke-width="3"/><text x="${x.toFixed(1)}" y="${(y+5).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="900" fill="${ink==="#000"||ink==="#000000"?"#fff":"#000"}">L</text>`; }
   g+=hd!=null?`<g transform="translate(${C},${C}) rotate(${hd})"><path d="M0,-16 L11,12 L0,6 L-11,12 Z" fill="#1d5fa8" stroke="${bg}" stroke-width="3" stroke-linejoin="round"/></g>`
              :`<circle cx="${C}" cy="${C}" r="10" fill="#1d5fa8" stroke="${bg}" stroke-width="4"/>`;
   return `<svg class="fy-cmp" viewBox="0 0 340 340" role="img" aria-label="Compass of stations within ${R} km: you are in the middle">${g}</svg>`;
@@ -993,14 +1031,19 @@ function flyTerrain(pts,R,lat0,lon0){
     if(!FLY.on||FLY.view!=="terrain") return;
     const box=$("fyMap");
     if(!FLY.map){ const m=L.map(box,{zoomSnap:.5}); FLY.map=m; const base=topoBase(m);
-      L.control.layers(base.bases,{"Place names":base.names},{collapsed:true}).addTo(m);
-      FLY.lay=L.layerGroup().addTo(m); FLY.fit=null; }
+      const ctl=L.control.layers(base.bases,{"Place names":base.names},{collapsed:true}).addTo(m); addExtras(m,ctl,{radar:true});
+      FLY.lay=L.layerGroup().addTo(m); FLY.fit=null; labelZoom(m,box); }
     const m=FLY.map; m.invalidateSize(); FLY.lay.clearLayers();
     L.circle([lat0,lon0],{radius:R*1000,color:"#000",weight:3,dashArray:"8 6",fill:false,interactive:false}).addTo(FLY.lay);
     for(const p of pts){ const k=flyKt(p), c=lvColour(k), len=30+Math.min(30,(k||0)*1.4);
       L.marker([p.lat,p.lon],{zIndexOffset:500,icon:L.divIcon({className:"tp-wind",iconSize:[90,90],iconAnchor:[45,45],
         html:`<svg width="90" height="90" viewBox="-45 -45 90 90" aria-hidden="true">${p.calm||p.dir==null?`<circle r="9" fill="${c}" stroke="#000" stroke-width="3"/>`:`<g transform="rotate(${(p.dir+180)%360})"><path d="M0,${len/2} L0,${-len/2+10} M-10,${-len/2+11} L0,${-len/2} L10,${-len/2+11}" stroke="#000" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,${len/2} L0,${-len/2+10} M-10,${-len/2+11} L0,${-len/2} L10,${-len/2+11}" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`}<text x="13" y="30" font-size="22" font-weight="800" fill="#000" stroke="#fff" stroke-width="5" paint-order="stroke">${p.calm?0:k==null?"–":esc(k)}</text></svg>`})})
         .bindPopup(`<b>${esc(p.name)}</b><br>${p.calm?"Calm":`${esc(k)} kt from the ${esc(comp(p.dir))}`}${p.gust!=null?`, gusts ${esc(Math.round(p.gust/1.852))} kt`:""}<br>${Math.round(p.d)} km ${esc(brg(p.x,p.y))} of you · ${esc(flyAge(p))}`).addTo(FLY.lay); }
+    const rb=FLY.reach&&FLY.reach.best;
+    if(rb){ const col=reachCol[reachCls(FLY.reach)];
+      L.polyline([[lat0,lon0],rb.c],{color:"#000",weight:8,opacity:.7,interactive:false}).addTo(FLY.lay);
+      L.polyline([[lat0,lon0],rb.c],{color:col,weight:4,dashArray:"10 7",interactive:false}).addTo(FLY.lay);
+      L.circleMarker(rb.c,{radius:11,color:"#000",weight:3,fillColor:col,fillOpacity:1}).bindPopup(`<b>${esc(rb.n||"Landing field")}</b><br>${rb.e!=null?esc(rb.e)+" m above sea level":""}`).addTo(FLY.lay); }
     const hd=flyHeading();
     L.marker([lat0,lon0],{zIndexOffset:2000,interactive:false,icon:L.divIcon({className:"",iconSize:[44,44],iconAnchor:[22,22],
       html:hd!=null?`<svg class="fy-you" viewBox="-22 -22 44 44"><g transform="rotate(${hd})"><path d="M0,-18 L13,14 L0,7 L-13,14 Z" fill="#1d5fa8" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></g></svg>`
@@ -1008,6 +1051,56 @@ function flyTerrain(pts,R,lat0,lon0){
     const key=String(R);
     if(FLY.fit!==key){ FLY.fit=key; m.fitBounds(L.latLng(lat0,lon0).toBounds(R*2000*1.05)); } else m.panTo([lat0,lon0],{animate:false});
   }).catch(()=>{ FLY.view="list"; renderFly(); });
+}
+// Flight mode safety strip: straight-line glide check to mapped landings, and airspace at your position.
+// Guide only: trim speed ~38 km/h (paraglider) or ~45 km/h (glide 1:10 and up), wind from the nearest station.
+FLY.glide=(()=>{ try{ return +localStorage.getItem("sw-glide")||7; }catch(e){ return 7; } })();
+function inPoly(lat,lon,poly){ let c=false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const [yi,xi]=poly[i],[yj,xj]=poly[j];
+  if(((yi>lat)!==(yj>lat))&&(lon<(xj-xi)*(lat-yi)/(yj-yi)+xi)) c=!c; } return c; }
+function flyReach(lat0,lon0,pts){
+  if(!XL.land) return null;
+  const c=FLY.coords, GR=FLY.glide, V=GR>=10?12.5:10.5, sink=V/GR;
+  const w=pts.find(p=>p.calm||(p.kmh!=null&&p.dir!=null)), W=w&&!w.calm?w.kmh/3.6:0, wto=w&&!w.calm?(w.dir+180)%360:0;
+  const alt=c&&c.altitude!=null&&!isNaN(c.altitude)?c.altitude:null;
+  const cand=XL.land.filter(x=>(x.k==="lz"||x.k==="elz")&&x.c).map(x=>{
+    const [dx,dy]=kmXY(lat0,lon0,x.c[0],x.c[1]), d=Math.hypot(dx,dy)*1000, tr=(Math.atan2(dx,dy)*180/Math.PI+360)%360;
+    const rel=(wto-tr)*Math.PI/180, tail=W*Math.cos(rel), cross=W*Math.sin(rel), gs=Math.sqrt(Math.max(0,V*V-cross*cross))+tail;
+    const need=gs>.5?d/gs*sink:Infinity, have=alt!=null&&x.e!=null?alt-x.e:null;
+    return {...x,dx,dy,d,need,have,arr:have!=null?have-need:null}; }).filter(x=>x.d<=30000);
+  if(!cand.length) return {none:true};
+  if(alt==null) return {noalt:true,best:cand.sort((a,b)=>a.d-b.d)[0],wind:w,GR};
+  const ok=cand.filter(x=>x.arr>=150).sort((a,b)=>(a.k===b.k?0:a.k==="lz"?-1:1)||a.d-b.d);
+  return {best:ok[0]||cand.sort((a,b)=>b.arr-a.arr)[0],wind:w,GR};
+}
+const reachCls=r=>!r||!r.best||r.best.arr==null?"na":r.best.arr>=150?"ok":r.best.arr>=0?"mg":"no";
+const reachCol={ok:"#1f9d55",mg:"#f2b705",no:"#d64531",na:"#1d5fa8"};
+function flyAirspace(lat0,lon0){
+  if(!XL.air) return null;
+  const c=FLY.coords, ft=c&&c.altitude!=null&&!isNaN(c.altitude)?c.altitude*3.281:null;
+  const here=XL.air.filter(a=>(a.hi==null||ft==null||a.hi>ft)&&inPoly(lat0,lon0,a.p));
+  const nt=a=>/\[NOTAM\]/.test(a.n)?1:0;
+  const inside=here.filter(a=>ft!=null?ft>=(a.lo||0):(a.lo||0)===0).sort((a,b)=>nt(a)-nt(b)), above=here.filter(a=>!inside.includes(a)&&a.lo!=null).sort((a,b)=>a.lo-b.lo||nt(a)-nt(b));
+  return {ft,inside,above};
+}
+const airName=a=>a.n.replace(/\s*\[[^\]]*\]\s*$/,"").replace(/\b([A-Z])([A-Z]+)\b/g,(m,x,y)=>x+y.toLowerCase());
+function renderSafe(lat0,lon0,pts){
+  const r=flyReach(lat0,lon0,pts); FLY.reach=r;
+  const box=$("fySafe"); box.hidden=!r&&!XL.air;
+  if(r){ const k=reachCls(r), b=r.best, f=x=>Math.round(x).toLocaleString();
+    const where=b?`<b>${esc(b.k==="elz"?"Emergency LZ":"Landing")}${b.n?": "+esc(b.n):""}</b> ${b.d<1000?f(b.d)+" m":(b.d/1000).toFixed(1)+" km"} ${esc(brg(b.dx,b.dy))}`:"";
+    const wind=r.wind?(r.wind.calm?"calm":`wind ${Math.round(r.wind.kmh/1.852)} kt from ${comp(r.wind.dir)}`):"no wind reading";
+    $("fyReach").innerHTML=r.none?`<span class="st na">NO LZ</span><span class="t">No mapped landing within 30 km<small>Landings come from the Site Guide; keep your own options in mind.</small></span>`
+      :r.noalt?`<span class="st na">GLIDE ?</span><span class="t">${where}<small>The glide check needs GPS height, which this device isn't giving yet.</small></span>`
+      :`<span class="st ${k}">${k==="ok"?"IN REACH":k==="mg"?"MARGINAL":"TOO FAR"}</span><span class="t">${where}<small>Need ≈${f(b.need)} m, you're ${f(b.have)} m above it, ${b.arr>=0?"arrive +":"short "}${f(Math.abs(b.arr))} m · glide 1:${r.GR}, ${esc(wind)}</small></span>`;
+  } else $("fyReach").innerHTML="";
+  const a=flyAirspace(lat0,lon0), el=$("fyAir");
+  if(!a||(!a.inside.length&&!a.above.length)){ el.hidden=true; return; }
+  el.hidden=false;
+  if(a.inside.length){ const x=a.inside[0], n=/\[NOTAM\]/.test(x.n); el.className="fy-air "+(n?"nt":"in");
+    el.innerHTML=n?`Inside ${esc(airName(x))} (${esc(x.lot)} to ${esc(x.hit)}): only active when notified. Check NOTAMs.`
+      :`⚠ IN AIRSPACE: ${esc(airName(x))} (${esc(x.lot)} to ${esc(x.hit)})`; }
+  else { const x=a.above[0], gap=a.ft!=null?x.lo-a.ft:null; el.className="fy-air "+(gap!=null&&gap<500?(/\[NOTAM\]/.test(x.n)?"nt":"in"):"up");
+    el.innerHTML=`Airspace above: ${esc(airName(x))} from ${esc(x.lot)} (${Math.round(x.lo/3.281).toLocaleString()} m)${gap!=null?` · ${Math.round(gap).toLocaleString()} ft above you`:""}${/\[NOTAM\]/.test(x.n)?" if active":""}`; }
 }
 function renderFly(){
   if(!FLY.on) return;
@@ -1023,6 +1116,7 @@ function renderFly(){
   const pts=lvPoints().map(p=>{const [x,y]=kmXY(lat0,lon0,p.lat,p.lon);return {...p,x,y,d:Math.hypot(x,y)};}).filter(p=>p.d<=R)
     .filter(p=>!p.at||Date.now()-p.at<3*3600000).sort((a,b)=>a.d-b.d);
   $("fyStamp").textContent=`${pts.length} station${pts.length===1?"":"s"} within ${R} km · data ${LIVE_AT?liveAgo(Date.now()-LIVE_AT):"…"}`;
+  renderSafe(lat0,lon0,pts);
   if(FLY.view==="terrain"){ $("fyGfx").innerHTML=""; flyTerrain(pts,R,lat0,lon0); }
   else if(FLY.view==="compass") $("fyGfx").innerHTML=flyCompass(pts,R);
   if(!pts.length){ if(FLY.view==="list") $("fyGfx").innerHTML=""; $("fyList").innerHTML=`<div class="fy-empty">No station with a recent reading within ${R} km. Choose a longer range below.</div>`; return; }
@@ -1037,7 +1131,7 @@ function renderFly(){
   } else $("fyList").innerHTML=pts.slice(0,8).map(flyRow).join("");
 }
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-fyview]"); if(!b) return; FLY.view=b.dataset.fyview; try{ localStorage.setItem("sw-flyview2",FLY.view); }catch(_){} renderFly(); });
-async function flyWake(){ try{ if("wakeLock" in navigator){ FLY.lock=await navigator.wakeLock.request("screen"); $("fyWake").textContent="Screen stays on while this is open"; FLY.lock.addEventListener?.("release",()=>{FLY.lock=null;}); } else $("fyWake").textContent="Tip: set your screen not to turn off"; }catch(e){ $("fyWake").textContent="Tip: set your screen not to turn off"; } }
+async function flyWake(){ try{ if("wakeLock" in navigator){ FLY.lock=await navigator.wakeLock.request("screen"); $("fyWake").textContent="Screen stays on"; FLY.lock.addEventListener?.("release",()=>{FLY.lock=null;}); } else $("fyWake").textContent="Set screen to stay on"; }catch(e){ $("fyWake").textContent="Set screen to stay on"; } }
 function openFly(){
   const ov=$("fly"); FLY.on=true; ov.hidden=false; document.body.classList.add("fly-on");
   let night=false; try{ night=localStorage.getItem("sw-flynight")==="1"; }catch(e){}
@@ -1052,6 +1146,8 @@ function openFly(){
       e=>{ $("fyBody").innerHTML=`<div class="fy-empty">${e.code===1?"Location is turned off for this site. Allow location in your browser settings, then reopen Flight mode.":"Can't get your position right now. Waiting…"}</div>`; },
       {enableHighAccuracy:true,maximumAge:5000,timeout:30000}); }
   if(!LIVE) loadLive().then(renderFly);
+  $("fyGlide").value=String(FLY.glide);
+  Promise.allSettled([loadPlaces("land"),loadPlaces("air")]).then(()=>{ if(FLY.on) renderFly(); });
   clearInterval(FLY.timer); FLY.timer=setInterval(()=>{ if(Date.now()-LIVE_AT>3*60000) loadLive(); renderFly(); },30000);
   renderFly(); $("fyClose").focus();
 }
@@ -1067,6 +1163,7 @@ document.addEventListener("click",e=>{ if(e.target.closest("[data-fly]")) openFl
 $("fyClose").addEventListener("click",()=>closeFly(true));
 $("fyTheme").addEventListener("click",()=>{ const n=!$("fly").classList.contains("night"); $("fly").classList.toggle("night",n); $("fyTheme").textContent=n?"DAY":"NIGHT"; try{ localStorage.setItem("sw-flynight",n?"1":"0"); }catch(e){} renderFly(); });
 $("fyRad").addEventListener("change",renderFly);
+$("fyGlide").addEventListener("change",()=>{ FLY.glide=+$("fyGlide").value||7; try{ localStorage.setItem("sw-glide",String(FLY.glide)); }catch(e){} renderFly(); });
 window.addEventListener("popstate",()=>closeFly(false));
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeFly(true); });
 document.addEventListener("visibilitychange",()=>{ if(FLY.on&&!document.hidden&&!FLY.lock) flyWake(); });
@@ -1137,6 +1234,84 @@ function reliefLayer(){
     return tile; }});
   return new Relief({maxNativeZoom:14,maxZoom:17,attribution:'Terrain: <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a> (Mapzen; SRTM, GA and others)'});
 }
+
+// ---------- Extra map layers on every map: rain radar, airspace, landing fields ----------
+// Rain radar: RainViewer's free public tiles (latest 10-min frame; their free tiles stop at zoom 7, so it looks soft
+// when zoomed in). Airspace and landings: Australian National Site Guide data, rebuilt by places.py / places.yml.
+const XL={radar:null,radarAt:0,maps:[],air:null,land:null,airP:null,landP:null};
+function xlPref(k,def){ try{ const v=localStorage.getItem("sw-x-"+k); return v==null?def:v==="1"; }catch(e){ return def; } }
+function xlSave(k,v){ try{ localStorage.setItem("sw-x-"+k,v?"1":"0"); }catch(e){} }
+function radarInfo(force){
+  if(!force&&XL.radar&&Date.now()-XL.radarAt<4*60000) return Promise.resolve(XL.radar);
+  return fetch("https://api.rainviewer.com/public/weather-maps.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{
+    const f=j.radar.past[j.radar.past.length-1]; XL.radar={url:`${j.host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`,time:f.time*1000}; XL.radarAt=Date.now(); return XL.radar; });
+}
+function loadPlaces(kind){ // kind: "land" | "air"
+  const key=kind+"P"; if(XL[key]) return XL[key];
+  XL[key]=fetch(`${kind==="land"?"landings":"airspace"}.json?v=${Math.floor(Date.now()/36e5)}`).then(r=>{ if(!r.ok) throw 0; return r.json(); })
+    .then(j=>{ XL[kind]=j.items||[]; return XL[kind]; }).catch(e=>{ XL[key]=null; throw e; });
+  return XL[key];
+}
+const AIRCOL={C:"#1d5fa8",CTR:"#1d5fa8",D:"#2a7fd4",E:"#6a8caf",R:"#d64531",P:"#d64531",Q:"#e07a00"};
+function airText(a){ const when=/\[NOTAM\]/.test(a.n)?" · active when notified (NOTAM)":/\[H24\]/.test(a.n)?" · always active":/\[SEE AIP\]/.test(a.n)?" · hours: see AIP":"";
+  return `<b>${esc(a.n.replace(/\s*\[[^\]]*\]\s*$/,""))}</b><br>${esc(a.t)}: ${esc(a.lot)} to ${esc(a.hit)}${when}<br><small>Guide only. Check current charts and NOTAMs before flying.</small>`; }
+function drawAir(layer){
+  layer.clearLayers();
+  for(const a of XL.air||[]){ const c=AIRCOL[a.c]||"#555", nt=/\[NOTAM\]/.test(a.n)&&(a.c==="Q"||a.c==="R");
+    L.polygon(a.p,{color:c,weight:nt||a.c==="E"?1.1:1.7,dashArray:nt?"3 5":a.c==="D"||a.c==="E"?"6 4":null,fillColor:c,fillOpacity:nt?0:a.c==="R"||a.c==="P"?.1:.05}).bindPopup(airText(a)).addTo(layer); }
+}
+function drawLand(layer){
+  layer.clearLayers();
+  const ord={nolz:0,nofly:0,haz:1,elz:2,lz:3,power:4};
+  for(const x of (XL.land||[]).slice().sort((a,b)=>ord[a.k]-ord[b.k])){
+    if(x.k==="power"){ L.polyline(x.p,{color:"#d64531",weight:3,dashArray:"2 6",lineCap:"round"}).bindPopup(`<b>Powerline</b>${x.n?" · "+esc(x.n):""}`).addTo(layer); continue; }
+    const st={lz:["#1f8a4c",.3,"Landing"],elz:["#d07a00",.3,"Emergency landing"],nolz:["#d64531",.22,"No landing"],nofly:["#d64531",.22,"No-fly zone"],haz:["#d07a00",.18,"Hazard"]}[x.k];
+    if(!st) continue;
+    const pop=`<b>${st[2]}${x.n?": "+esc(x.n):""}</b>${x.e!=null?`<br>About ${esc(x.e)} m above sea level`:""}<br><small>From the Australian National Site Guide. Landowner rules apply; check with the club.</small>`;
+    L.polygon(x.p,{color:st[0],weight:2,fillColor:st[0],fillOpacity:st[1]}).bindPopup(pop).addTo(layer);
+    if(x.c) L.marker(x.c,{keyboard:false,icon:L.divIcon({className:"tp-lz"+(x.k==="elz"?" e":""),html:`<span>${x.k==="elz"?"E":"L"}${x.n?`<em> ${esc(x.n.slice(0,24))}</em>`:""}</span>`,iconSize:[0,0]})}).bindPopup(pop).addTo(layer);
+  }
+}
+function addExtras(m,ctl,opt={}){ // adds the three layers to a map's layers menu, remembers on/off per device
+  const radar=L.tileLayer("",{opacity:.6,maxNativeZoom:7,maxZoom:19,zIndex:5,attribution:'Rain radar: <a href="https://www.rainviewer.com/">RainViewer</a>'});
+  const air=L.layerGroup(), land=L.layerGroup();
+  const stamp=L.control({position:"topright"}); stamp.onAdd=()=>{ const d=L.DomUtil.create("div","xl-time"); d.hidden=true; return d; }; stamp.addTo(m);
+  const E={m,radar,air,land,stamp};
+  const showRadar=()=>radarInfo().then(r=>{ radar.setUrl(r.url); const d=stamp.getContainer(); d.hidden=!m.hasLayer(radar);
+      d.textContent=`Rain radar ${new Date(r.time).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}`; }).catch(()=>{ const d=stamp.getContainer(); d.hidden=!m.hasLayer(radar); d.textContent="Rain radar unavailable just now"; });
+  const showAir=()=>loadPlaces("air").then(()=>{ if(m.hasLayer(air)) drawAir(air); }).catch(()=>{});
+  const showLand=()=>loadPlaces("land").then(()=>{ if(m.hasLayer(land)) drawLand(land); opt.onLand?.(); }).catch(()=>{});
+  E.refresh=()=>{ if(m.hasLayer(radar)) showRadar(); };
+  ctl.addOverlay(radar,"Rain radar (live)"); ctl.addOverlay(air,"Airspace"); ctl.addOverlay(land,"Landings &amp; no-landing zones");
+  if(xlPref("radar",!!opt.radar)){ radar.addTo(m); showRadar(); }
+  if(xlPref("air",false)){ air.addTo(m); showAir(); }
+  if(xlPref("land",true)){ land.addTo(m); showLand(); }
+  m.on("overlayadd overlayremove",e=>{ const on=e.type==="overlayadd";
+    if(e.layer===radar){ xlSave("radar",on); if(on) showRadar(); else stamp.getContainer().hidden=true; }
+    if(e.layer===air){ xlSave("air",on); if(on) showAir(); }
+    if(e.layer===land){ xlSave("land",on); if(on) showLand(); } });
+  XL.maps=XL.maps.filter(x=>x.m._container&&x.m._container.isConnected); XL.maps.push(E);
+  return E;
+}
+setInterval(()=>{ if(document.hidden) return; XL.maps=XL.maps.filter(x=>x.m._container&&x.m._container.isConnected);
+  if(XL.maps.some(x=>x.m.hasLayer(x.radar))) radarInfo(true).then(()=>XL.maps.forEach(x=>x.refresh())).catch(()=>{}); },5*60000);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&Date.now()-XL.radarAt>5*60000&&XL.maps.some(x=>x.m.hasLayer(x.radar))) radarInfo(true).then(()=>XL.maps.forEach(x=>x.refresh())).catch(()=>{}); });
+// Landing fields for a site panel: Site Guide landings within 12 km of launch, with the glide needed from launch height
+function landHTML(s){
+  if(!XL.land) return `<span class="note">Loading landing fields…</span>`;
+  const lz=XL.land.filter(x=>(x.k==="lz"||x.k==="elz")&&x.c).map(x=>{ const [dx,dy]=kmXY(s.lat,s.lon,x.c[0],x.c[1]); return {...x,d:Math.hypot(dx,dy),b:brg(dx,dy)}; }).filter(x=>x.d<=12).sort((a,b)=>(a.k===b.k?0:a.k==="lz"?-1:1)||a.d-b.d).slice(0,6);
+  const no=XL.land.filter(x=>(x.k==="nolz"||x.k==="nofly"||x.k==="power")&&x.p.some(p=>Math.hypot(...kmXY(s.lat,s.lon,p[0],p[1]))<=8)).length;
+  if(!lz.length) return `<span class="note">No landing fields are mapped in the Site Guide within 12 km of this launch. Check the site guide page.</span>`;
+  const H=s.height!=null?s.height:s.elev;
+  return `<div class="lzlist">${lz.map(x=>{ const drop=H!=null&&x.e!=null?H-x.e:null, gr=drop>20?x.d*1000/drop:null;
+      return `<div class="lzrow"><span class="k${x.k==="elz"?" e":""}">${x.k==="elz"?"Emergency":"Landing"}</span><b>${esc(x.n||"Landing field")}</b>
+      <a href="https://www.google.com/maps/dir/?api=1&destination=${x.c[0]},${x.c[1]}" target="_blank" rel="noopener">Directions</a>
+      <span class="sub">${x.d<1?Math.round(x.d*1000)+" m":x.d.toFixed(1)+" km"} ${esc(x.b)} of launch${x.e!=null?` · ${esc(x.e)} m ASL`:""}${drop!=null&&x.e!=null?` · ${esc(Math.round(drop))} m below launch`:""}${gr?` · glide needed 1:${gr<1?"<1":esc(gr.toFixed(1))} in still air`:""}</span></div>`; }).join("")}</div>
+    ${no?`<span class="note">${no} no-landing zone${no===1?"":"s"}, no-fly area${no===1?"":"s"} or powerline${no===1?"":"s"} mapped within 8 km: see the Landings layer on the terrain map.</span>`:""}
+    <span class="note">From the Australian National Site Guide (siteguide.org.au). Landowner rules apply: check with the club.</span>`;
+}
+function fillLand(){ document.querySelectorAll(".lzbox[data-id]").forEach(el=>{ const s=S.data?.sites.find(x=>x.id===el.dataset.id); if(s) el.innerHTML=landHTML(s); }); }
+loadPlaces("land").then(()=>{ fillLand(); if(FLY.on) renderFly(); }).catch(()=>{ document.querySelectorAll(".lzbox").forEach(el=>el.innerHTML=`<span class="note">Landing fields could not load just now.</span>`); });
 function topoBase(m){
   const relief=reliefLayer().addTo(m);
   const names=L.layerGroup((MAP?.towns||[]).map(([n,la,lo])=>L.marker([la,lo],{interactive:false,keyboard:false,
@@ -1169,7 +1344,7 @@ function drawWind(wind){
       .bindPopup(`<b>${esc(p.name)}</b><br>${p.calm?"Calm":`${esc(k)} kt from the ${esc(comp(p.dir))}`}${p.gust!=null?`, gusts ${esc(Math.round(p.gust/1.852))} kt`:""}<br>${esc(p.kind)} · ${age==null?"time unknown":esc(liveAgo(age))}`).addTo(wind); }
 }
 function labelZoom(m,el){ // markers shrink to dots when zoomed out so they don't pile up; names from zoom 8
-  const f=()=>{ const z=m.getZoom(); el.classList.toggle("tp-zlow",z<8); el.classList.toggle("tp-zdot",z<7); el.classList.toggle("tp-zmid",z>=7&&z<9); };
+  const f=()=>{ const z=m.getZoom(); el.classList.toggle("tp-zlow",z<8); el.classList.toggle("tp-zdot",z<7); el.classList.toggle("tp-zmid",z>=7&&z<9); el.classList.toggle("tp-zfar",z<13); };
   m.on("zoomend",f); f(); }
 function buildTopo(focus){
   const el=$("tpmap"); if(!el) return; el.innerHTML="";
@@ -1178,7 +1353,7 @@ function buildTopo(focus){
   const sites=L.layerGroup().addTo(m), arcs=L.layerGroup().addTo(m), wind=L.layerGroup().addTo(m);
   drawSites(sites,arcs,focus); drawWind(wind);
   if(LV.pos) L.circleMarker(LV.pos,{radius:8,color:"#fff",weight:2,fillColor:"#1d5fa8",fillOpacity:1}).bindTooltip("You",{className:"tp-lab"}).addTo(m);
-  L.control.layers(base.bases,{"Place names":base.names,"Sites and scores":sites,"Launch directions":arcs,"Live wind":wind},{collapsed:true}).addTo(m);
+  const ctl=L.control.layers(base.bases,{"Place names":base.names,"Sites and scores":sites,"Launch directions":arcs,"Live wind":wind},{collapsed:true}).addTo(m); addExtras(m,ctl);
   L.control.scale({metric:true,imperial:false}).addTo(m);
   if(focus) m.setView([focus.lat,focus.lon],13);
   else m.fitBounds(L.latLngBounds(S.data.sites.map(x=>[x.lat,x.lon])).pad(.1));
@@ -1197,7 +1372,7 @@ function inlineMap(){
       const m=L.map(el,{zoomSnap:.5,scrollWheelZoom:false}); IM.map=m; IM.region=S.region;
       const base=topoBase(m);
       IM.sites=L.layerGroup().addTo(m); IM.arcs=L.layerGroup().addTo(m); IM.wind=L.layerGroup();
-      L.control.layers(base.bases,{"Place names":base.names,"Sites and scores":IM.sites,"Launch directions":IM.arcs,"Live wind":IM.wind},{collapsed:true}).addTo(m);
+      const ctl=L.control.layers(base.bases,{"Place names":base.names,"Sites and scores":IM.sites,"Launch directions":IM.arcs,"Live wind":IM.wind},{collapsed:true}).addTo(m); addExtras(m,ctl);
       L.control.scale({metric:true,imperial:false}).addTo(m);
       m.fitBounds(L.latLngBounds(S.data.sites.map(x=>[x.lat,x.lon])).pad(.08));
       labelZoom(m,el);
