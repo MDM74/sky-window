@@ -564,7 +564,18 @@
   "lon": 152.8423,
   "height": 18,
   "mode": "ridge",
-  "dirs": [],
+  "dirs": [
+   [
+    337.5,
+    22.5,
+    "NNW\u2013NNE"
+   ],
+   [
+    22.5,
+    67.5,
+    "NNE\u2013ENE"
+   ]
+  ],
   "wind": [
    14,
    17,
@@ -950,7 +961,28 @@
   "lon": 150.6121,
   "height": 880,
   "mode": "both",
-  "dirs": [],
+  "dirs": [
+   [
+    247.5,
+    292.5,
+    "WSW\u2013WNW"
+   ],
+   [
+    67.5,
+    112.5,
+    "ENE\u2013ESE"
+   ],
+   [
+    157.5,
+    202.5,
+    "SSE\u2013SSW"
+   ],
+   [
+    22.5,
+    67.5,
+    "NNE\u2013ENE"
+   ]
+  ],
   "wind": [
    10,
    14,
@@ -2480,7 +2512,13 @@
   "lon": 146.822,
   "height": 380,
   "mode": "both",
-  "dirs": [],
+  "dirs": [
+   [
+    45.0,
+    90.0,
+    "NE\u2013E"
+   ]
+  ],
   "wind": [
    10,
    14,
@@ -2492,7 +2530,8 @@
   "url": "https://siteguide.org.au/Sites/Details/Mt%20Buffalo%20%E2%80%93%20Reed%E2%80%99s%20Lookout%20Paraglider%20launch",
   "cond": "",
   "type": "Inland mountain",
-  "tow": false
+  "tow": false,
+  "note": "The site guide gives no wind direction; the launch faces about ENE (morning sun). Very little room for crosswind: get a local briefing."
  },
  {
   "id": "mt-buffalo-the-gorge-hg-ramp",
@@ -2779,7 +2818,38 @@
   "lon": 145.98832,
   "height": 320,
   "mode": "both",
-  "dirs": [],
+  "dirs": [
+   [
+    337.5,
+    22.5,
+    "NNW\u2013NNE"
+   ],
+   [
+    247.5,
+    292.5,
+    "WSW\u2013WNW"
+   ],
+   [
+    67.5,
+    112.5,
+    "ENE\u2013ESE"
+   ],
+   [
+    202.5,
+    247.5,
+    "SSW\u2013WSW"
+   ],
+   [
+    157.5,
+    202.5,
+    "SSE\u2013SSW"
+   ],
+   [
+    112.5,
+    157.5,
+    "ESE\u2013SSE"
+   ]
+  ],
   "wind": [
    10,
    14,
@@ -3189,7 +3259,58 @@
   "lon": 141.50874,
   "height": 120,
   "mode": "ridge",
-  "dirs": [],
+  "dirs": [
+   [
+    270.0,
+    315.0,
+    "W\u2013NW"
+   ],
+   [
+    225.0,
+    292.5,
+    "SW\u2013WNW"
+   ],
+   [
+    67.5,
+    112.5,
+    "ENE\u2013ESE"
+   ],
+   [
+    45.0,
+    90.0,
+    "NE\u2013E"
+   ],
+   [
+    292.5,
+    337.5,
+    "WNW\u2013NNW"
+   ],
+   [
+    135.0,
+    157.5,
+    "SE\u2013SSE"
+   ],
+   [
+    112.5,
+    157.5,
+    "ESE\u2013SSE"
+   ],
+   [
+    202.5,
+    247.5,
+    "SSW\u2013WSW"
+   ],
+   [
+    22.5,
+    67.5,
+    "NNE\u2013ENE"
+   ],
+   [
+    157.5,
+    202.5,
+    "SSE\u2013SSW"
+   ]
+  ],
   "wind": [
    14,
    17,

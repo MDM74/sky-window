@@ -141,8 +141,27 @@ notes or "ask Claude" wording.
   fire-weather station 37 h stale. Candidates to swap for AWS stations.
 - Sites with no launch arcs in `sites.json` (scored as "any direction" at 0.85): Bonny Hills NE, Mt Borah
   (guide says "All"), Conargo, Phillip Island, Locksley, Mt Buffalo, The Paps, Portland, Birchip, Mt Barney.
+  Fixed 16 Dec 2026, see "Launch directions" below.
 - Removed from the page when publishing: a link to a private claude.ai artifact ("Sky Window Live") and
   three "ask Claude" messages; the stale OBS snapshot is now hidden instead of shown with a notice.
+
+## Launch directions (16 Dec 2026, Mark's request)
+
+- Arcs follow the existing convention: one listed direction = that point ±22.5°, "A-B" = A to B exactly, a list
+  or several launches = one arc per entry (`dirFactor()` takes the best arc, so multi-launch sites score the
+  launch that suits the wind).
+- Added from the Site Guide: Bartletts Reserve - NE Bonnys (N, NE sea breeze), Manilla - Mt Borah (W, E, S, NE
+  launches), The Paps (N, W, E, SW, S, SE launches), Portland (its ten launches, "all except N").
+- Mt Buffalo – Reed's Lookout: the guide gives no direction; NE–E from "gets the morning sun", the AWS terrain
+  aspect at the guide's point (falls away to ~67°) and the neighbouring Gorge ramp (NNE–ENE). A site `note` says so.
+- Tow paddocks (`tow: true` and no arcs: Conargo, Locksley Field, Birchip) now score any direction as fully on
+  (factor 1, shown as "any direction (tow)"); other arc-less sites keep the 0.85 "unknown" factor.
+- Still without arcs: **Phillip Island** (the guide's umbrella page at the island's centre; its real launches
+  Dunvegan Rd, Fisher St, Grossard Pt and Rhyll are separate sites, so this entry double-counts and scores any
+  direction) and **Mt Barney** (not a Site Guide site; launch unknown, needs Felix's group).
+- Only `sites.json` was edited (forecast files are left to the refresh job, so a PR never conflicts with it);
+  refresh.py copies `dirs`/`note` into `forecast-*.json`, so the arcs appear at the next refresh after merging.
+  The embedded `KIT` in refresh.py (artifact fallback) was not updated.
 
 ## Working on it
 
