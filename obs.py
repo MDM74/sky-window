@@ -102,8 +102,9 @@ def main():
     now = time.time()
     stations = bom_stations()
     beacons = ff_beacons()
+    ids = {s["id"] for s in stations}  # readings of stations taken out of stations.json are dropped
     out = dict(generated=datetime.now(timezone.utc).isoformat(timespec="seconds"),
-               bom=prev.get("bom", {}), bom_at=prev.get("bom_at", 0), ff={},
+               bom={k: v for k, v in prev.get("bom", {}).items() if k in ids}, bom_at=prev.get("bom_at", 0), ff={},
                meta={s["id"]: [s["name"], s["lat"], s["lon"]] for s in stations},
                ffmeta={k: list(v) for k, v in beacons.items()})
     if now - out["bom_at"] >= BOM_EVERY:

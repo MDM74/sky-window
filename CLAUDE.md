@@ -20,7 +20,7 @@ notes or "ask Claude" wording.
 - `refresh.py` (Python stdlib only) reads `sites.json` + `stations.json` and writes `forecast-<slug>.json`
   for 7 regions (seq, nq, nnsw, syd, snsw, vicc, vici) and `regions.json`. Open-Meteo forecast (4 models:
   ECMWF IFS 9 km, GFS, ICON, UKMO 10 km; 20 hourly variables, 06–19 h local, 7 days), Open-Meteo Marine
-  sea level for ridge-site tides, BOM `fwo/ID?60801` observation JSON for 289 stations.
+  sea level for ridge-site tides, BOM `fwo/ID?60801` observation JSON for 257 stations.
   If `sites.json` is missing it falls back to the embedded `KIT` copy (that is how refresh-py.txt in the
   artifact is self-contained); the repo uses the json files.
 - `index.html` is the whole page (inline CSS/JS, Google Fonts only). It does all scoring in the browser,
@@ -58,7 +58,7 @@ notes or "ask Claude" wording.
 - **Live wind card** (`#liveCard`, on the front page and in every region): *Near me* uses the browser's
   geolocation (watchPosition; never sent anywhere) and draws every station with a reading within 20/35/50 km as
   arrows on a compass ring plus a list with 3-hour bar trends; *Along my route* does the same for the drawn route's
-  corridor (route mode later removed). obs.json therefore covers all 289 BOM stations (`meta` gives name/lat/lon) and FreeFlightWx beacons
+  corridor (route mode later removed). obs.json therefore covers all BOM stations in stations.json (`meta` gives name/lat/lon) and FreeFlightWx beacons
   (`ffmeta` gives label/lat/lon/time zone). About 9 MB of BOM requests every 30 min.
 - Live wind has a **Compass / Terrain** switch (remembered per device as `sw-lvview`): Terrain is a Leaflet relief map
   (`renderLiveTopo()`, same `topoBase()` layers) centred on the viewer with the radius rings, station wind arrows
@@ -138,7 +138,7 @@ notes or "ask Claude" wording.
   soft-404s), FreeFlightWx and Holfuy beacons, 289 BOM station pages and JSON feeds.
 - 31 BOM stations are manual (9 am / 3 pm) or intermittent, so their readings can be 14–20 h old
   (e.g. Katoomba, Armidale, Goulburn, Cooma, Point Lookout); "PORTABLE QFDN (Wieambilla)" is a portable
-  fire-weather station 37 h stale. Candidates to swap for AWS stations.
+  fire-weather station 37 h stale. Candidates to swap for AWS stations. Done 16 Dec 2026, see "BOM stations" below.
 - Sites with no launch arcs in `sites.json` (scored as "any direction" at 0.85): Bonny Hills NE, Mt Borah
   (guide says "All"), Conargo, Phillip Island, Locksley, Mt Buffalo, The Paps, Portland, Birchip, Mt Barney.
   Fixed 16 Dec 2026, see "Launch directions" below.
@@ -163,6 +163,30 @@ notes or "ask Claude" wording.
 - Only `sites.json` was edited (forecast files are left to the refresh job, so a PR never conflicts with it);
   refresh.py copies `dirs`/`note` into `forecast-*.json`, so the arcs appear at the next refresh after merging.
   The embedded `KIT` in refresh.py (artifact fallback) was not updated.
+
+## BOM stations (16 Dec 2026, Mark's request)
+
+- Removed 34 stations that are no use for live wind (289 → 257 after adding 2): 20 that read only at 9 am, 6 that
+  read two or three times a day (Thredbo Village, Inverell, Kerang, Mount Seaview, Wonthaggi, Ararat), 5 that had
+  stopped or were patchy (Lithgow, Maryborough Vic, Point Lookout, Murwillumbah, PORTABLE QFDN Wieambilla) and 3 with
+  no wind sensor (Inverell RS, Bathurst Agricultural Station, Gunnedah Resource Centre). Found from obs.json reading
+  ages/intervals and three days of BOM JSON; the full list is in the commit.
+- Nearly all had an automatic station within ~15 km already listed (Katoomba→Mount Boyce, Armidale→Armidale Airport,
+  Goulburn→Goulburn Airport, Thredbo Village→Thredbo Top Station …). Of the 169 stations on BOM's state pages
+  (`/nsw|vic|qld/observations/<state>all.shtml`) not in the list, 120 report half-hourly with wind, but none is closer
+  to any site than a listed one. Added only two to close "Near me" gaps: **Glen Innes Airport** N94588 (for the
+  Inverell area, regions copied from Inverell) and **Montague Island** N94939 (for Narooma, regions from Narooma).
+- Station `regions` (as built before) roughly = within ~120 km of a site in that region (matches 286/289); new stations
+  took the regions of the one they replace.
+- Kept on purpose: **Cooma Airport** (proper AWS, 27 h outage on 16 Dec) and **Taree Airport** (AWS, wind sensor out:
+  no wind for 3+ days on 16 Dec). If they stay broken, remove them.
+- `refresh.py` `nearest_station()` now links each site to the nearest station that has reported wind in the last 6 h
+  (`reporting_wind()`; falls back to the plain nearest if none, e.g. BOM unreachable). So broken or manual stations
+  never become a site's "nearest BOM station" (on 16 Dec this moved Indian Head, Middle Brother and Nellies from
+  Taree Airport to Port Macquarie Airport).
+- `obs.py` drops readings of stations no longer in stations.json (it used to carry every previous entry forward).
+- `stations.json` entries still carry an old embedded `obs` (13 Dec, from the artifact); refresh.py uses it only if
+  a BOM fetch fails, and `reporting_wind()` treats it as stale.
 
 ## Working on it
 
