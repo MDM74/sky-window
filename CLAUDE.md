@@ -60,6 +60,9 @@ notes or "ask Claude" wording.
   arrows on a compass ring plus a list with 3-hour bar trends; *Along my route* does the same for the drawn route's
   corridor (route mode later removed). obs.json therefore covers all 289 BOM stations (`meta` gives name/lat/lon) and FreeFlightWx beacons
   (`ffmeta` gives label/lat/lon/time zone). About 9 MB of BOM requests every 30 min.
+- Live wind has a **Compass / Terrain** switch (remembered per device as `sw-lvview`): Terrain is a Leaflet relief map
+  (`renderLiveTopo()`, same `topoBase()` layers) centred on the viewer with the radius rings, station wind arrows
+  (tap for reading, distance, age) and, inside a region, the sites' score circles.
 - BOM refuses some User-Agents with a URL in them; keep `SkyWindow/1.0 (paragliding planning dashboard)`.
 - A private claude.ai version ("Sky Window Live", via Mark's Parallel Search connector) was built first and deleted
   on 14 Dec at Mark's request: it only worked for people with that connector, so the public panel replaced it.

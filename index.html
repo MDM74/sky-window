@@ -223,9 +223,15 @@ svg.map{width:100%;height:auto;display:block;border-radius:8px;background:var(--
 
 <style>
 .lv-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.lv-wrap{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px;align-items:start}
+.lv-wrap{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:14px;align-items:start}
 @media (max-width:700px){.lv-wrap{grid-template-columns:minmax(0,1fr)}}
 #lvMap{width:100%;max-width:340px;aspect-ratio:1;display:block;margin:0 auto;background:var(--sea);border-radius:50%}
+.lv-view{display:flex;flex-direction:column;gap:8px;align-items:center;min-width:0}
+.lv-view .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--panel)}
+.lv-view .seg button{border:0;background:none;border-radius:999px;min-height:36px;padding:0 14px;font-weight:700;cursor:pointer;color:var(--muted)}
+.lv-view .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.lv-topo{width:100%;max-width:520px;aspect-ratio:1;border-radius:12px;background:#dfe6e9;z-index:0}
+.lv-topo[hidden],#lvMap[hidden]{display:none}
 #lvMap .ring{fill:none;stroke:var(--coast);stroke-width:1;stroke-dasharray:4 4}
 #lvMap .rl{font:11px var(--f-body);fill:var(--muted)}
 #lvMap .cn{font:700 12px var(--f-display);fill:var(--muted)}
@@ -251,7 +257,9 @@ svg.map{width:100%;height:auto;display:block;border-radius:8px;background:var(--
     <label class="note" for="lvRad">Radius <select id="lvRad" class="sel"><option value="20" selected>20 km</option><option value="35">35 km</option><option value="50">50 km</option></select></label>
   </div>
   <div class="lv-wrap" id="lvBody" hidden>
+    <div class="lv-view"><div class="seg" role="group" aria-label="Live wind view"><button type="button" data-lvview="compass" aria-pressed="true">Compass</button><button type="button" data-lvview="terrain" aria-pressed="false">Terrain</button></div>
     <svg id="lvMap" viewBox="0 0 320 320" role="img" aria-label="Wind arrows around you"></svg>
+    <div id="lvTopo" class="lv-topo" hidden role="region" aria-label="Terrain map of live wind around you: pinch or use + and − to zoom"></div></div>
     <div><div class="lv-key"><span><i style="background:#8a96a0"></i>under 6 kt</span><span><i style="background:#1f9d55"></i>6–12</span><span><i style="background:#d49b00"></i>12–18</span><span><i style="background:#e0722f"></i>18–25</span><span><i style="background:#d64531"></i>25+ kt</span></div>
       <div class="lv-list" id="lvList"></div></div>
   </div>
@@ -817,6 +825,39 @@ function spark(vals){
   const mx=Math.max(10,...vals.filter(v=>v!=null)), w=64/vals.length;
   return `<svg class="lv-spark" viewBox="0 0 64 22" aria-hidden="true">${vals.map((v,i)=>v==null?"":`<rect x="${(i*w+1).toFixed(1)}" y="${(22-20*v/mx).toFixed(1)}" width="${(w-2).toFixed(1)}" height="${(20*v/mx).toFixed(1)}" rx="1" fill="${lvColour(Math.round(v/1.852))}"/>`).join("")}</svg>`;
 }
+// Terrain view of the same stations: relief map centred on you, radius ring, wind arrows
+LV.view=(()=>{ try{ return localStorage.getItem("sw-lvview")||"compass"; }catch(e){ return "compass"; } })();
+const LT={map:null,lay:null,base:null};
+function renderLiveTopo(pts,lat0,lon0,R){
+  const el=$("lvTopo"), terrain=LV.view==="terrain";
+  el.hidden=!terrain; if(terrain) $("lvMap").setAttribute("hidden",""); else $("lvMap").removeAttribute("hidden");
+  document.querySelectorAll("[data-lvview]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lvview===LV.view));
+  if(!terrain) return;
+  loadLeaflet().then(()=>{
+    if(!LT.map){ const m=L.map(el,{zoomSnap:.5,scrollWheelZoom:false}); LT.map=m; LT.base=topoBase(m);
+      L.control.layers(LT.base.bases,{"Place names":LT.base.names},{collapsed:true}).addTo(m); L.control.scale({metric:true,imperial:false}).addTo(m);
+      LT.lay=L.layerGroup().addTo(m); labelZoom(m,el); LT.fit=null; }
+    const m=LT.map; m.invalidateSize(); LT.lay.clearLayers();
+    L.circle([lat0,lon0],{radius:R*1000,color:"#1d5fa8",weight:1.5,dashArray:"6 5",fill:false,interactive:false}).addTo(LT.lay);
+    L.circle([lat0,lon0],{radius:R*500,color:"#1d5fa8",weight:1,dashArray:"3 5",fill:false,interactive:false}).addTo(LT.lay);
+    if(S.data) drawSitesInto(LT.lay);
+    for(const p of pts){ const k=p.kmh==null?null:Math.round(p.kmh/1.852), age=p.at?Date.now()-p.at:null, c=lvColour(k), to=((p.dir||0)+180)%360, len=18+Math.min(26,(k||0)*1.2);
+      L.marker([p.lat,p.lon],{zIndexOffset:500,icon:L.divIcon({className:"tp-wind",iconSize:[64,64],iconAnchor:[32,32],
+        html:`<svg width="64" height="64" viewBox="-32 -32 64 64" aria-hidden="true">${p.calm||p.dir==null?`<circle r="5" fill="${c}" stroke="#fff" stroke-width="2"/>`:`<g transform="rotate(${to})"><path d="M0,${len/2} L0,${-len/2+8} M-7,${-len/2+9} L0,${-len/2} L7,${-len/2+9}" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,${len/2} L0,${-len/2+8} M-7,${-len/2+9} L0,${-len/2} L7,${-len/2+9}" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`}<text x="10" y="22" font-size="13" font-weight="700" fill="#132430" stroke="#fff" stroke-width="3" paint-order="stroke">${p.calm?0:esc(k)}</text></svg>`})})
+        .bindPopup(`<b>${esc(p.name)}</b><br>${p.calm?"Calm":`${esc(k)} kt from the ${esc(comp(p.dir))}`}${p.gust!=null?`, gusts ${esc(Math.round(p.gust/1.852))} kt`:""}<br>${Math.round(p.d)} km ${esc(brg(p.x,p.y))} of you · ${esc(p.kind)} · ${age==null?"time unknown":esc(liveAgo(age))}`).addTo(LT.lay); }
+    L.circleMarker([lat0,lon0],{radius:8,color:"#fff",weight:3,fillColor:"#1d5fa8",fillOpacity:1}).bindTooltip("You",{className:"tp-lab"}).addTo(LT.lay);
+    const key=`${R}|${lat0.toFixed(2)}|${lon0.toFixed(2)}`;
+    if(LT.fit!==key){ LT.fit=key; m.fitBounds(L.latLng(lat0,lon0).toBounds(R*2000*1.08)); }
+  }).catch(()=>{ LV.view="compass"; renderLive(); });
+}
+function drawSitesInto(layer){ // the region's sites as small score circles on the live terrain view
+  for(const s of S.data.sites){ const st=S.day?mapState(s):null, col=st?TPCOL[st.verdict]:"#8a96a0";
+    L.marker([s.lat,s.lon],{icon:L.divIcon({className:"tp-mk",html:`<div class="tp-site" style="background:${col}">${st?esc(st.score):"–"}</div>`,iconSize:[54,54],iconAnchor:[27,27]}),title:s.name})
+      .bindTooltip(esc(s.name),{direction:"right",offset:[16,0],className:"tp-lab",permanent:true})
+      .bindPopup(`<b>${esc(s.name)}</b><br>${st?`${verdictText[st.verdict]} ${esc(st.score)} (${esc(st.label)})`:"No forecast for this day"}<br><button type="button" data-open-site="${esc(s.id)}">Open site details</button>`).addTo(layer); }
+}
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-lvview]"); if(!b) return; LV.view=b.dataset.lvview; try{ localStorage.setItem("sw-lvview",LV.view); }catch(_){} renderLive(); });
+
 function renderLive(){
   const body=$("lvBody"); $("lvNear").setAttribute("aria-pressed",LV.mode==="near");
   if(!LV.mode){ body.hidden=true; return; }
@@ -836,6 +877,7 @@ function renderLive(){
     g+=`<text class="sv" x="${(x+8).toFixed(1)}" y="${(y+4).toFixed(1)}">${p.calm?"0":esc(k)}</text>`; }
   g+=`<circle class="me" cx="${C}" cy="${C}" r="6"/>`;
   $("lvMap").innerHTML=g; $("lvMap").setAttribute("aria-label",`Wind arrows within ${R} km of you`);
+  renderLiveTopo(pts,lat0,lon0,R);
   $("lvList").innerHTML=pts.length?pts.map(p=>{ const k=p.kmh==null?null:Math.round(p.kmh/1.852), age=p.at?Date.now()-p.at:null, old=age==null||age>(p.kind==="BOM"?90:30)*60000;
     return `<div class="lv-row"><span class="lv-dot" style="background:${lvColour(k)}"></span><span class="nm">${p.link?`<a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.name)}</a>`:esc(p.name)}</span>
       <span class="v"><b>${p.calm?"Calm":esc(k)}</b>${p.calm?"":" kt"}${p.gust!=null?` g${esc(Math.round(p.gust/1.852))}`:""} ${p.dir!=null&&!p.calm?esc(comp(p.dir)):""}</span>${spark(p.trend)||"<span></span>"}
