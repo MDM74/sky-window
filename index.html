@@ -136,7 +136,7 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
 </style>
 <nav class="toolbar" id="toolbar" aria-label="Region and site filters">
   <div class="regionpick"><button type="button" class="btn home-btn" id="homeBtn" aria-label="Back to the map of all regions"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button>
-    <label for="regionSel" class="vh">Region</label><select id="regionSel" class="sel"></select></div>
+    <label for="regionSel" class="vh">Region</label><select id="regionSel" class="sel"></select><button type="button" class="btn fly-open" data-fly aria-label="Open in-flight full-screen live wind">⤢ Flight</button></div>
     <div class="filters" id="filters" role="group" aria-label="Filter sites" hidden>
       <button type="button" class="btn" id="f-all" data-f="all" aria-pressed="true">All</button>
       <button type="button" class="btn" id="f-coast" data-f="coast" aria-pressed="false">Coastal soaring</button>
@@ -250,10 +250,62 @@ svg.map{width:100%;height:auto;display:block;border-radius:8px;background:var(--
 .lv-key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78rem;color:var(--muted)}
 .lv-key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
 </style>
+<style>
+.fly-open{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+body.fly-on{overflow:hidden}
+#fly{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;overflow:hidden;
+  --fb:#ffffff;--fi:#000000;--fm:#333333;--fl:#000000;--fc:#f2f2f2;
+  background:var(--fb);color:var(--fi);font-family:var(--f-body);
+  padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+#fly.night{--fb:#000000;--fi:#ffffff;--fm:#d0d0d0;--fl:#ffffff;--fc:#141414}
+#fly[hidden]{display:none}
+.fy-bar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:3px solid var(--fl)}
+.fy-bar h2{flex:1;margin:0;font:700 1.35rem/1 var(--f-display);letter-spacing:.02em}
+.fy-bar h2 span{display:block;font:600 .85rem/1.2 var(--f-body);color:var(--fm);letter-spacing:0}
+.fy-btn{min-width:56px;min-height:56px;border:3px solid var(--fl);border-radius:14px;background:var(--fb);color:var(--fi);font:800 1rem var(--f-body);padding:0 10px;cursor:pointer}
+.fy-close{background:var(--fi);color:var(--fb);font-size:1.15rem}
+.fy-me{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:3px solid var(--fl)}
+.fy-me div{padding:6px 8px;text-align:center;border-right:2px solid var(--fl)}
+.fy-me div:last-child{border-right:0}
+.fy-me small{display:block;font-weight:700;font-size:.78rem;color:var(--fm)}
+.fy-me b{font:700 1.7rem/1.05 var(--f-display)}
+.fy-body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
+.fy-hero{display:grid;grid-template-columns:minmax(0,44vw) minmax(0,1fr);gap:6px 12px;align-items:center;padding:10px 12px;border-bottom:3px solid var(--fl)}
+.fy-hero .nm{grid-column:1/-1;font:800 1.15rem/1.2 var(--f-body);overflow-wrap:anywhere}
+.fy-hero .nm span{font-weight:600;color:var(--fm)}
+.fy-dial{width:100%;max-width:240px;aspect-ratio:1;justify-self:center}
+.fy-num{font:700 clamp(4.5rem,24vw,9rem)/.9 var(--f-display);letter-spacing:-.02em}
+.fy-num small{font-size:.3em;letter-spacing:0;margin-left:4px}
+.fy-sub{font:800 1.35rem/1.25 var(--f-body)}
+.fy-age{font:700 1rem/1.3 var(--f-body);color:var(--fm)}
+.fy-age.old{color:#d10000}
+#fly.night .fy-age.old{color:#ff5a4a}
+.fy-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 12px;border-bottom:2px solid var(--fl)}
+.fy-row .ar{width:52px;height:52px}
+.fy-row .n{font:800 1.05rem/1.2 var(--f-body);overflow-wrap:anywhere}
+.fy-row .n span{display:block;font-weight:600;font-size:.9rem;color:var(--fm)}
+.fy-row .v{font:700 2.6rem/1 var(--f-display);text-align:right;white-space:nowrap}
+.fy-row .v small{font:800 .95rem var(--f-body)}
+.fy-empty{padding:24px 16px;font:700 1.2rem/1.4 var(--f-body)}
+.fy-foot{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 10px;border-top:3px solid var(--fl);font:700 .85rem/1.3 var(--f-body);color:var(--fm)}
+.fy-foot select{font:800 1rem var(--f-body);min-height:48px;border:3px solid var(--fl);border-radius:12px;background:var(--fb);color:var(--fi);padding:0 8px}
+</style>
+<div id="fly" hidden role="dialog" aria-modal="true" aria-label="Flight mode: live wind near you">
+  <div class="fy-bar">
+    <h2>LIVE WIND<span id="fyStamp">Getting your position…</span></h2>
+    <button type="button" class="fy-btn" id="fyTheme" aria-label="Switch between day (white) and night (black) screen">NIGHT</button>
+    <button type="button" class="fy-btn fy-close" id="fyClose" aria-label="Close flight mode">✕ CLOSE</button>
+  </div>
+  <div class="fy-me" aria-label="Your GPS"><div><small>GPS HEIGHT</small><b id="fyAlt">–</b></div><div><small>GROUND SPEED</small><b id="fySpd">–</b></div><div><small>HEADING</small><b id="fyHdg">–</b></div></div>
+  <div class="fy-body" id="fyBody"><div class="fy-empty">Waiting for your location. Allow location if your phone asks.</div></div>
+  <div class="fy-foot"><span id="fyWake">Screen stays on while this is open</span>
+    <label>Range <select id="fyRad" aria-label="Range"><option value="20">20 km</option><option value="35">35 km</option><option value="50">50 km</option></select></label></div>
+</div>
 <section class="panel" id="liveCard" aria-labelledby="lvTitle">
   <div class="head"><h2 id="lvTitle">Live wind</h2><span class="note" id="lvInfo">Latest readings from weather and launch stations around you.</span></div>
   <div class="lv-tools">
     <button type="button" class="btn" id="lvNear" aria-pressed="false">Near me</button>
+    <button type="button" class="btn fly-open" id="flyOpen" aria-label="Open in-flight full-screen live wind">⤢ Flight mode</button>
     <label class="note" for="lvRad">Radius <select id="lvRad" class="sel"><option value="20" selected>20 km</option><option value="35">35 km</option><option value="50">50 km</option></select></label>
   </div>
   <div class="lv-wrap" id="lvBody" hidden>
@@ -799,6 +851,7 @@ async function loadLive(){
   try{ const r=await fetch(OBS_URL+"?t="+Math.floor(Date.now()/120000),{cache:"no-store"}); if(!r.ok) return; LIVE=await r.json(); LIVE_AT=Date.now(); }
   catch(e){ return; }
   if(LV.mode) renderLive();
+  if(typeof FLY!=="undefined"&&FLY.on) renderFly();
   document.querySelectorAll(".livebox[data-id]").forEach(el=>{ const s=S.data?.sites.find(x=>x.id===el.dataset.id), d=el.querySelector(".live-data"); if(s&&d) d.innerHTML=liveHTML(s,""); });   // Holfuy widgets refresh themselves
 }
 setInterval(loadLive,4*60000);
@@ -895,6 +948,72 @@ function startNear(){
     e=>{ LV.mode=null; renderLive(); $("lvInfo").textContent=e.code===1?"Location permission was refused. Allow location for this site in your browser settings to use Near me.":"Couldn't get your location just now. Try again in a moment."; },
     {enableHighAccuracy:false,maximumAge:60000,timeout:20000});
 }
+// ---------- Flight mode: full-screen, high-contrast live wind for use in the air ----------
+const FLY={on:false,coords:null,watch:null,lock:null,timer:null};
+function flyArrow(dir,k,size,calm){ const c=lvColour(k), ink=getComputedStyle($("fly")).getPropertyValue("--fi").trim()||"#000";
+  if(calm||dir==null) return `<svg class="${size>100?"fy-dial":"ar"}" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="${ink}" stroke-width="4"/><circle cx="50" cy="50" r="10" fill="${c}"/><text x="50" y="16" text-anchor="middle" font-size="14" font-weight="800" fill="${ink}">N</text></svg>`;
+  return `<svg class="${size>100?"fy-dial":"ar"}" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="${ink}" stroke-width="4"/>
+    <text x="50" y="17" text-anchor="middle" font-size="14" font-weight="800" fill="${ink}">N</text>
+    <g transform="rotate(${(dir+180)%360} 50 50)"><path d="M50 82 L50 30" stroke="${ink}" stroke-width="15" stroke-linecap="round"/><path d="M33 38 L50 12 L67 38 Z" fill="${ink}" stroke="${ink}" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M50 82 L50 30" stroke="${c}" stroke-width="9" stroke-linecap="round"/><path d="M36 36 L50 15 L64 36 Z" fill="${c}"/></g></svg>`; }
+function renderFly(){
+  if(!FLY.on) return;
+  const c=FLY.coords;
+  $("fyAlt").innerHTML=c&&c.altitude!=null?`${Math.round(c.altitude).toLocaleString()} m<small>${Math.round(c.altitude*3.281).toLocaleString()} ft</small>`:"–";
+  $("fySpd").textContent=c&&c.speed!=null&&!isNaN(c.speed)?`${Math.round(c.speed*3.6)} km/h`:"–";
+  $("fyHdg").textContent=c&&c.heading!=null&&!isNaN(c.heading)&&(c.speed||0)>1?`${comp(c.heading)} ${Math.round(c.heading)}°`:"–";
+  if(!LV.pos){ return; }
+  if(!LIVE){ $("fyBody").innerHTML=`<div class="fy-empty">Loading the latest readings…</div>`; return; }
+  const R=+$("fyRad").value, [lat0,lon0]=LV.pos;
+  const pts=lvPoints().map(p=>{const [x,y]=kmXY(lat0,lon0,p.lat,p.lon);return {...p,x,y,d:Math.hypot(x,y)};}).filter(p=>p.d<=R)
+    .filter(p=>!p.at||Date.now()-p.at<3*3600000).sort((a,b)=>a.d-b.d);
+  $("fyStamp").textContent=`${pts.length} station${pts.length===1?"":"s"} within ${R} km · data ${LIVE_AT?liveAgo(Date.now()-LIVE_AT):"…"}`;
+  if(!pts.length){ $("fyBody").innerHTML=`<div class="fy-empty">No station with a recent reading within ${R} km. Choose a longer range below.</div>`; return; }
+  const kt=p=>p.kmh==null?null:Math.round(p.kmh/1.852), ageTxt=p=>p.at?liveAgo(Date.now()-p.at):"time unknown", old=p=>!p.at||Date.now()-p.at>(p.kind==="BOM"?90:30)*60000;
+  const h=pts[0], k=kt(h);
+  $("fyBody").innerHTML=`<section class="fy-hero" aria-label="Nearest station">
+      <div class="nm">${esc(h.name)} <span>· ${Math.round(h.d)} km ${esc(brg(h.x,h.y))} of you</span></div>
+      ${flyArrow(h.dir,k,240,h.calm)}
+      <div><div class="fy-num">${h.calm?"0":k==null?"–":esc(k)}<small>KT</small></div>
+        <div class="fy-sub">${h.calm?"CALM":h.dir!=null?`FROM ${esc(comp(h.dir))}`:""}${h.gust!=null?` · GUST ${esc(Math.round(h.gust/1.852))}`:""}</div>
+        <div class="fy-age${old(h)?" old":""}">${esc(ageTxt(h))}</div></div></section>`
+    +pts.slice(1,8).map(p=>`<div class="fy-row">${flyArrow(p.dir,kt(p),52,p.calm)}<div class="n">${esc(p.name)}<span>${Math.round(p.d)} km ${esc(brg(p.x,p.y))} · ${p.calm?"calm":p.dir!=null?"from "+esc(comp(p.dir)):""} · <b class="${old(p)?"fy-age old":""}">${esc(ageTxt(p))}</b></span></div>
+      <div class="v">${p.calm?"0":kt(p)==null?"–":esc(kt(p))}<small> KT</small>${p.gust!=null?`<br><small>G ${esc(Math.round(p.gust/1.852))}</small>`:""}</div></div>`).join("");
+}
+async function flyWake(){ try{ if("wakeLock" in navigator){ FLY.lock=await navigator.wakeLock.request("screen"); $("fyWake").textContent="Screen stays on while this is open"; FLY.lock.addEventListener?.("release",()=>{FLY.lock=null;}); } else $("fyWake").textContent="Tip: set your screen not to turn off"; }catch(e){ $("fyWake").textContent="Tip: set your screen not to turn off"; } }
+function openFly(){
+  const ov=$("fly"); FLY.on=true; ov.hidden=false; document.body.classList.add("fly-on");
+  let night=false; try{ night=localStorage.getItem("sw-flynight")==="1"; }catch(e){}
+  ov.classList.toggle("night",night); $("fyTheme").textContent=night?"DAY":"NIGHT";
+  $("fyRad").value=$("lvRad").value;
+  if(!(history.state&&history.state.fly)) history.pushState({fly:1},"",location.href);
+  try{ if(document.documentElement.requestFullscreen&&!document.fullscreenElement) document.documentElement.requestFullscreen({navigationUI:"hide"}).catch(()=>{}); }catch(e){}
+  flyWake();
+  if(LV.mode!=="near") startNear();
+  if("geolocation" in navigator){ if(FLY.watch!=null) navigator.geolocation.clearWatch(FLY.watch);
+    FLY.watch=navigator.geolocation.watchPosition(p=>{ FLY.coords=p.coords; LV.pos=[p.coords.latitude,p.coords.longitude]; if(!LIVE) loadLive().then(renderFly); renderFly(); },
+      e=>{ $("fyBody").innerHTML=`<div class="fy-empty">${e.code===1?"Location is turned off for this site. Allow location in your browser settings, then reopen Flight mode.":"Can't get your position right now. Waiting…"}</div>`; },
+      {enableHighAccuracy:true,maximumAge:5000,timeout:30000}); }
+  if(!LIVE) loadLive().then(renderFly);
+  clearInterval(FLY.timer); FLY.timer=setInterval(()=>{ if(Date.now()-LIVE_AT>3*60000) loadLive(); renderFly(); },30000);
+  renderFly(); $("fyClose").focus();
+}
+function closeFly(viaButton){
+  if(!FLY.on) return; FLY.on=false; $("fly").hidden=true; document.body.classList.remove("fly-on");
+  clearInterval(FLY.timer); if(FLY.watch!=null){ navigator.geolocation.clearWatch(FLY.watch); FLY.watch=null; }
+  try{ FLY.lock?.release(); }catch(e){} FLY.lock=null;
+  try{ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }catch(e){}
+  if(viaButton&&history.state&&history.state.fly) history.back();
+}
+$("flyOpen").addEventListener("click",openFly);
+document.addEventListener("click",e=>{ if(e.target.closest("[data-fly]")) openFly(); });
+$("fyClose").addEventListener("click",()=>closeFly(true));
+$("fyTheme").addEventListener("click",()=>{ const n=!$("fly").classList.contains("night"); $("fly").classList.toggle("night",n); $("fyTheme").textContent=n?"DAY":"NIGHT"; try{ localStorage.setItem("sw-flynight",n?"1":"0"); }catch(e){} renderFly(); });
+$("fyRad").addEventListener("change",renderFly);
+window.addEventListener("popstate",()=>closeFly(false));
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeFly(true); });
+document.addEventListener("visibilitychange",()=>{ if(FLY.on&&!document.hidden&&!FLY.lock) flyWake(); });
+
 $("lvNear").addEventListener("click",()=>{ if(LV.mode==="near"){ LV.mode=null; if(LV.watch!=null) navigator.geolocation.clearWatch(LV.watch); LV.watch=null; renderLive(); } else startNear(); });
 $("lvRad").addEventListener("change",renderLive);
 

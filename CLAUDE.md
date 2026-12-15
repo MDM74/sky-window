@@ -63,6 +63,11 @@ notes or "ask Claude" wording.
 - Live wind has a **Compass / Terrain** switch (remembered per device as `sw-lvview`): Terrain is a Leaflet relief map
   (`renderLiveTopo()`, same `topoBase()` layers) centred on the viewer with the radius rings, station wind arrows
   (tap for reading, distance, age) and, inside a region, the sites' score circles.
+- **Flight mode** (`#fly`, `openFly()`): full-screen, high-contrast in-flight view opened from "⤢ Flight mode" in the
+  Live wind card and "⤢ Flight" in the region toolbar. Day (white/black) or Night (black/white) remembered as
+  `sw-flynight`; huge nearest-station reading with a thick north-up arrow dial, next 7 stations as large rows,
+  GPS height (m + ft), ground speed and heading from high-accuracy watchPosition; Screen Wake Lock keeps the screen
+  on; tries Fullscreen API. Close: 56 px "✕ CLOSE", phone Back, Esc. Readings older than 3 h are left out.
 - BOM refuses some User-Agents with a URL in them; keep `SkyWindow/1.0 (paragliding planning dashboard)`.
 - A private claude.ai version ("Sky Window Live", via Mark's Parallel Search connector) was built first and deleted
   on 14 Dec at Mark's request: it only worked for people with that connector, so the public panel replaced it.
