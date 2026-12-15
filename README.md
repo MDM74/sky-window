@@ -9,7 +9,7 @@ Live at https://mdm74.github.io/sky-window/
   at a time, and does all scoring in the browser.
 - `refresh.py` — rebuilds the data (Python, no extra packages): Open-Meteo forecasts from four models
   (ECMWF, GFS, ICON, UK Met Office), Open-Meteo Marine tides and Bureau of Meteorology observations.
-- `sites.json` — the 126 sites: launch arcs (degrees), wind range in km/h `[min, ideal low, ideal high, max]`,
+- `sites.json` — the 125 sites: launch arcs (degrees), wind range in km/h `[min, ideal low, ideal high, max]`,
   height, mode (ridge / thermal / both), rating, club and site-guide link.
 - `stations.json` — the 289 BOM weather stations used for observations and the route planner.
 - `maps.json` — coastline outlines and town labels for each region's map.

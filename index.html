@@ -476,7 +476,7 @@ footer{font-size:.78rem;color:var(--muted);max-width:75ch}
   <p><b>Parakite size</b>: each size has one reference wind range (pilots over ~68 kg) used for every soaring site. Pick the size closest to your wing; 18 m² is the default. Each size shows its note, including lighter-pilot figures. Your own wing's manual comes first. A size scores best from about a third of the way into its range; the bottom of the range is marginal. At Rainbow Beach the steep cliff compresses the wind, so the launch wind is scored about 10% above the forecast (with an 18 m², 14 kt forecast reads as good but not top, as local pilots report).</p>
   <p><b>Model agreement</b> re-scores the launch wind with each model separately. Low agreement means treat the day as uncertain, especially 4+ days out.</p>
   <p><b>Observed today</b> (South-East Queensland) overrides the model for the observed hour at launches with a Holfuy station and uses the BOM Brisbane sounding: usable lift is capped at its cloudbase, and a lifted index of −4 or lower adds a storm penalty to inland sites from 12:00. These overrides only apply on the snapshot's date.</p>
-  <p><b>Sites</b> outside South-East Queensland come from the SAFA National Site Guide: launch arcs are read from each site's listed wind directions and the wind ranges are starting estimates. Always read the site guide and get a local briefing.</p>
+  <p><b>Sites</b> outside South-East Queensland come from the SAFA National Site Guide: launch arcs are read from each site's listed wind directions (sites with several launches have one arc per launch) and the wind ranges are starting estimates. Tow paddocks launch into whatever the wind is, so they score any direction as on. Always read the site guide and get a local briefing.</p>
 </details>
 
 <footer>
@@ -543,7 +543,7 @@ function renderObs(){
 
 // ---- Scoring (internal units km/h; display in knots)
 function dirFactor(site,wd,ws,light){
-  if(!site.dirs.length) return {f:.85,label:null};
+  if(!site.dirs.length) return {f:site.tow?1:.85,label:null}; // tow paddocks launch into any wind; other sites with no arcs are unknown
   if(wd==null) return {f:0,label:null};
   let best=0,label=null;
   for(const [a,b,name] of site.dirs){
@@ -730,7 +730,7 @@ function keyline(s,dc){
 }
 function siteCard(s,dc){
   const conf=confText(dc.agreeRatio,dc.date), isOpen=S.open.has(s.id);
-  const dirs=s.dirs.length?s.dirs.map(d=>d[2]).join(", "):"any direction";
+  const dirs=s.dirs.length?s.dirs.map(d=>d[2]).join(", "):s.tow?"any direction (tow)":"any direction";
   return `<details class="site" id="site-${esc(s.id)}" data-id="${esc(s.id)}"${isOpen?" open":""}>
    <summary>
      <div class="site-title"><h3>${esc(s.name)}</h3><span class="sub">${esc(s.sub||"")} · ${esc(dirs)} · ${esc(s.rating)}</span></div>
@@ -1338,7 +1338,7 @@ function drawSites(sites,arcs,focus){ // site circles (score for the selected da
     const w=h&&h.ws!=null?` · forecast ${comp(h.wd)} ${kt(h.ws)} kt`:"";
     L.marker([s.lat,s.lon],{icon:L.divIcon({className:"tp-mk",html:`${arrow}<div class="tp-site" style="background:${col}">${st?esc(st.score):"–"}</div>`,iconSize:[54,54],iconAnchor:[27,27]}),title:s.name,zIndexOffset:1000})
       .bindTooltip(esc(s.name),{direction:"right",offset:[16,0],className:"tp-lab",permanent:true})
-      .bindPopup(`<b>${esc(s.name)}</b><br>${esc(s.sub||"")}<br>Launch ${s.height!=null?esc(s.height)+" m":"height n/a"} · ${s.dirs.length?esc(s.dirs.map(d=>d[2]).join(", ")):"any direction"}<br>${st?`${verdictText[st.verdict]} ${esc(st.score)} (${esc(st.label)})${w}`:"No forecast for this day"}<br><button type="button" data-open-site="${esc(s.id)}">Open site details</button>`)
+      .bindPopup(`<b>${esc(s.name)}</b><br>${esc(s.sub||"")}<br>Launch ${s.height!=null?esc(s.height)+" m":"height n/a"} · ${s.dirs.length?esc(s.dirs.map(d=>d[2]).join(", ")):s.tow?"any direction (tow)":"any direction"}<br>${st?`${verdictText[st.verdict]} ${esc(st.score)} (${esc(st.label)})${w}`:"No forecast for this day"}<br><button type="button" data-open-site="${esc(s.id)}">Open site details</button>`)
       .addTo(sites);
   }
 }
