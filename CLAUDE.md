@@ -27,7 +27,7 @@ notes or "ask Claude" wording.
   has paraglider and parakite (wing size) modes, a Live wind "Near me" card, terrain maps, and a hand-made "Observed today" snapshot (`OBS`, SEQ only) that is shown only on the day it was taken.
 - `.github/workflows/refresh.yml` chains itself: refresh, wait ~3 h 55 min, dispatch the next run.
   Hourly cron is a safety net that skips when `regions.json` is under 3.5 h old.
-  **Open-Meteo budget:** ~1,070 weighted calls per refresh (126 sites × 4 models × 2 for >10 variables,
+  **Open-Meteo budget:** ~1,070 weighted calls per refresh (125 sites × 4 models × 2 for >10 variables,
   plus tides); 6 a day ≈ 6,400 of the free 10,000. More sites or more frequent refreshes will hit the limit.
 - No `quality_check` like the old version: if every model fails, refresh.py crashes and the previous
   files stay live.
@@ -156,9 +156,10 @@ notes or "ask Claude" wording.
   aspect at the guide's point (falls away to ~67°) and the neighbouring Gorge ramp (NNE–ENE). A site `note` says so.
 - Tow paddocks (`tow: true` and no arcs: Conargo, Locksley Field, Birchip) now score any direction as fully on
   (factor 1, shown as "any direction (tow)"); other arc-less sites keep the 0.85 "unknown" factor.
-- Still without arcs: **Phillip Island** (the guide's umbrella page at the island's centre; its real launches
-  Dunvegan Rd, Fisher St, Grossard Pt and Rhyll are separate sites, so this entry double-counts and scores any
-  direction) and **Mt Barney** (not a Site Guide site; launch unknown, needs Felix's group).
+- **Phillip Island** (id `phillip-island`, the Site Guide's umbrella page placed at the island's centre) was removed
+  from `sites.json` (Mark, 16 Dec): its real launches Dunvegan Rd, Fisher St, Grossard Pt and Rhyll are separate
+  sites, and the umbrella entry scored any direction, so it showed "Good" when none of them worked. 125 sites now.
+- Still without arcs: **Mt Barney** (not a Site Guide site; launch unknown, needs Felix's group).
 - Only `sites.json` was edited (forecast files are left to the refresh job, so a PR never conflicts with it);
   refresh.py copies `dirs`/`note` into `forecast-*.json`, so the arcs appear at the next refresh after merging.
   The embedded `KIT` in refresh.py (artifact fallback) was not updated.

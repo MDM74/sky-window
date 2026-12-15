@@ -2264,29 +2264,6 @@
   "tow": false
  },
  {
-  "id": "phillip-island",
-  "name": "Phillip Island",
-  "sub": "Phillip Island",
-  "region": "Victoria coast",
-  "lat": -38.48,
-  "lon": 145.24,
-  "height": null,
-  "mode": "ridge",
-  "dirs": [],
-  "wind": [
-   14,
-   17,
-   28,
-   32
-  ],
-  "rating": "See site guide",
-  "club": "See site guide",
-  "url": "https://siteguide.org.au/Sites/Details/Phillip%20Island",
-  "cond": "",
-  "type": "Coastal",
-  "tow": false
- },
- {
   "id": "rhyll-phillip-island",
   "name": "Rhyll, Phillip Island",
   "sub": "Phillip Island",
