@@ -68,7 +68,7 @@ notes or "ask Claude" wording.
   `sw-flynight`; huge nearest-station reading with a thick north-up arrow dial, next 7 stations as large rows,
   GPS height (m + ft), ground speed and heading from high-accuracy watchPosition; Screen Wake Lock keeps the screen
   on; tries Fullscreen API. Close: 56 px "✕ CLOSE", phone Back, Esc. Readings older than 3 h are left out.
-  Three views (big NEAREST / COMPASS / TERRAIN switch, remembered as `sw-flyview`): Nearest = hero + rows;
+  Three views (big NEAREST / COMPASS / TERRAIN switch, remembered as `sw-flyview2`; opens on COMPASS by default, Mark 16 Dec): Nearest = hero + rows;
   Compass = high-contrast ring (`flyCompass()`, you in the middle, heading pointer when moving); Terrain = Leaflet
   relief map `FLY.map` (`flyTerrain()`, range ring, big station arrows, your position; fits on first show or range
   change, then follows you at the pilot's zoom). Compass/Terrain list all stations (up to 8) beneath.

@@ -307,7 +307,7 @@ body.fly-on{overflow:hidden}
     <button type="button" class="fy-btn fy-close" id="fyClose" aria-label="Close flight mode">✕ CLOSE</button>
   </div>
   <div class="fy-me" aria-label="Your GPS"><div><small>GPS HEIGHT</small><b id="fyAlt">–</b></div><div><small>GROUND SPEED</small><b id="fySpd">–</b></div><div><small>HEADING</small><b id="fyHdg">–</b></div></div>
-  <div class="fy-seg" role="group" aria-label="Flight mode view"><button type="button" data-fyview="list" aria-pressed="true">NEAREST</button><button type="button" data-fyview="compass" aria-pressed="false">COMPASS</button><button type="button" data-fyview="terrain" aria-pressed="false">TERRAIN</button></div>
+  <div class="fy-seg" role="group" aria-label="Flight mode view"><button type="button" data-fyview="list" aria-pressed="false">NEAREST</button><button type="button" data-fyview="compass" aria-pressed="true">COMPASS</button><button type="button" data-fyview="terrain" aria-pressed="false">TERRAIN</button></div>
   <div class="fy-body" id="fyBody"><div id="fyGfx"></div><div id="fyMapBox" class="fy-mapbox" hidden><div id="fyMap" role="region" aria-label="Terrain map around you: pinch or use + and − to zoom"></div></div><div id="fyList"><div class="fy-empty">Waiting for your location. Allow location if your phone asks.</div></div></div>
   <div class="fy-foot"><span id="fyWake">Screen stays on while this is open</span>
     <label>Range <select id="fyRad" aria-label="Range"><option value="20">20 km</option><option value="35">35 km</option><option value="50">50 km</option></select></label></div>
@@ -967,7 +967,7 @@ function flyArrow(dir,k,size,calm){ const c=lvColour(k), ink=getComputedStyle($(
     <text x="50" y="17" text-anchor="middle" font-size="14" font-weight="800" fill="${ink}">N</text>
     <g transform="rotate(${(dir+180)%360} 50 50)"><path d="M50 82 L50 30" stroke="${ink}" stroke-width="15" stroke-linecap="round"/><path d="M33 38 L50 12 L67 38 Z" fill="${ink}" stroke="${ink}" stroke-width="8" stroke-linejoin="round"/>
     <path d="M50 82 L50 30" stroke="${c}" stroke-width="9" stroke-linecap="round"/><path d="M36 36 L50 15 L64 36 Z" fill="${c}"/></g></svg>`; }
-FLY.view=(()=>{ try{ return localStorage.getItem("sw-flyview")||"list"; }catch(e){ return "list"; } })();
+FLY.view=(()=>{ try{ return localStorage.getItem("sw-flyview2")||"compass"; }catch(e){ return "compass"; } })();
 const flyKt=p=>p.kmh==null?null:Math.round(p.kmh/1.852);
 const flyAge=p=>p.at?liveAgo(Date.now()-p.at):"time unknown", flyOld=p=>!p.at||Date.now()-p.at>(p.kind==="BOM"?90:30)*60000;
 function flyRow(p){ return `<div class="fy-row">${flyArrow(p.dir,flyKt(p),52,p.calm)}<div class="n">${esc(p.name)}<span>${Math.round(p.d)} km ${esc(brg(p.x,p.y))} · ${p.calm?"calm":p.dir!=null?"from "+esc(comp(p.dir)):""} · <b class="${flyOld(p)?"fy-age old":""}">${esc(flyAge(p))}</b></span></div>
@@ -1036,7 +1036,7 @@ function renderFly(){
     $("fyList").innerHTML=pts.slice(1,8).map(flyRow).join("");
   } else $("fyList").innerHTML=pts.slice(0,8).map(flyRow).join("");
 }
-document.addEventListener("click",e=>{ const b=e.target.closest("[data-fyview]"); if(!b) return; FLY.view=b.dataset.fyview; try{ localStorage.setItem("sw-flyview",FLY.view); }catch(_){} renderFly(); });
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-fyview]"); if(!b) return; FLY.view=b.dataset.fyview; try{ localStorage.setItem("sw-flyview2",FLY.view); }catch(_){} renderFly(); });
 async function flyWake(){ try{ if("wakeLock" in navigator){ FLY.lock=await navigator.wakeLock.request("screen"); $("fyWake").textContent="Screen stays on while this is open"; FLY.lock.addEventListener?.("release",()=>{FLY.lock=null;}); } else $("fyWake").textContent="Tip: set your screen not to turn off"; }catch(e){ $("fyWake").textContent="Tip: set your screen not to turn off"; } }
 function openFly(){
   const ov=$("fly"); FLY.on=true; ov.hidden=false; document.body.classList.add("fly-on");
