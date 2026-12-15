@@ -270,6 +270,16 @@ body.fly-on{overflow:hidden}
 .fy-me small{display:block;font-weight:700;font-size:.78rem;color:var(--fm)}
 .fy-me b{font:700 1.7rem/1.05 var(--f-display)}
 .fy-body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
+.fy-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:3px solid var(--fl)}
+.fy-seg button{min-height:52px;border:0;border-right:2px solid var(--fl);background:var(--fb);color:var(--fi);font:800 1rem var(--f-body);letter-spacing:.03em;cursor:pointer}
+.fy-seg button:last-child{border-right:0}
+.fy-seg button[aria-pressed="true"]{background:var(--fi);color:var(--fb)}
+.fy-cmp{display:block;width:100%;max-width:min(100%,62vh);aspect-ratio:1;margin:6px auto;flex:none}
+.fy-mapbox{flex:none;border-bottom:3px solid var(--fl)}
+.fy-mapbox[hidden]{display:none}
+#fyMap{width:100%;height:min(58vh,100vw);background:#dfe6e9}
+#fyMap .leaflet-control-zoom a{width:44px;height:44px;line-height:44px;font-size:24px}
+.fy-you{width:44px;height:44px}
 .fy-hero{display:grid;grid-template-columns:minmax(0,44vw) minmax(0,1fr);gap:6px 12px;align-items:center;padding:10px 12px;border-bottom:3px solid var(--fl)}
 .fy-hero .nm{grid-column:1/-1;font:800 1.15rem/1.2 var(--f-body);overflow-wrap:anywhere}
 .fy-hero .nm span{font-weight:600;color:var(--fm)}
@@ -297,7 +307,8 @@ body.fly-on{overflow:hidden}
     <button type="button" class="fy-btn fy-close" id="fyClose" aria-label="Close flight mode">✕ CLOSE</button>
   </div>
   <div class="fy-me" aria-label="Your GPS"><div><small>GPS HEIGHT</small><b id="fyAlt">–</b></div><div><small>GROUND SPEED</small><b id="fySpd">–</b></div><div><small>HEADING</small><b id="fyHdg">–</b></div></div>
-  <div class="fy-body" id="fyBody"><div class="fy-empty">Waiting for your location. Allow location if your phone asks.</div></div>
+  <div class="fy-seg" role="group" aria-label="Flight mode view"><button type="button" data-fyview="list" aria-pressed="true">NEAREST</button><button type="button" data-fyview="compass" aria-pressed="false">COMPASS</button><button type="button" data-fyview="terrain" aria-pressed="false">TERRAIN</button></div>
+  <div class="fy-body" id="fyBody"><div id="fyGfx"></div><div id="fyMapBox" class="fy-mapbox" hidden><div id="fyMap" role="region" aria-label="Terrain map around you: pinch or use + and − to zoom"></div></div><div id="fyList"><div class="fy-empty">Waiting for your location. Allow location if your phone asks.</div></div></div>
   <div class="fy-foot"><span id="fyWake">Screen stays on while this is open</span>
     <label>Range <select id="fyRad" aria-label="Range"><option value="20">20 km</option><option value="35">35 km</option><option value="50">50 km</option></select></label></div>
 </div>
@@ -956,30 +967,76 @@ function flyArrow(dir,k,size,calm){ const c=lvColour(k), ink=getComputedStyle($(
     <text x="50" y="17" text-anchor="middle" font-size="14" font-weight="800" fill="${ink}">N</text>
     <g transform="rotate(${(dir+180)%360} 50 50)"><path d="M50 82 L50 30" stroke="${ink}" stroke-width="15" stroke-linecap="round"/><path d="M33 38 L50 12 L67 38 Z" fill="${ink}" stroke="${ink}" stroke-width="8" stroke-linejoin="round"/>
     <path d="M50 82 L50 30" stroke="${c}" stroke-width="9" stroke-linecap="round"/><path d="M36 36 L50 15 L64 36 Z" fill="${c}"/></g></svg>`; }
+FLY.view=(()=>{ try{ return localStorage.getItem("sw-flyview")||"list"; }catch(e){ return "list"; } })();
+const flyKt=p=>p.kmh==null?null:Math.round(p.kmh/1.852);
+const flyAge=p=>p.at?liveAgo(Date.now()-p.at):"time unknown", flyOld=p=>!p.at||Date.now()-p.at>(p.kind==="BOM"?90:30)*60000;
+function flyRow(p){ return `<div class="fy-row">${flyArrow(p.dir,flyKt(p),52,p.calm)}<div class="n">${esc(p.name)}<span>${Math.round(p.d)} km ${esc(brg(p.x,p.y))} · ${p.calm?"calm":p.dir!=null?"from "+esc(comp(p.dir)):""} · <b class="${flyOld(p)?"fy-age old":""}">${esc(flyAge(p))}</b></span></div>
+  <div class="v">${p.calm?"0":flyKt(p)==null?"–":esc(flyKt(p))}<small> KT</small>${p.gust!=null?`<br><small>G ${esc(Math.round(p.gust/1.852))}</small>`:""}</div></div>`; }
+function flyHeading(){ const c=FLY.coords; return c&&c.heading!=null&&!isNaN(c.heading)&&(c.speed||0)>1?c.heading:null; }
+function flyCompass(pts,R){ // high-contrast compass: you in the middle, stations placed by distance and bearing
+  const ink=getComputedStyle($("fly")).getPropertyValue("--fi").trim()||"#000", bg=getComputedStyle($("fly")).getPropertyValue("--fb").trim()||"#fff";
+  const C=170, sc=150/R, hd=flyHeading();
+  let g=`<circle cx="${C}" cy="${C}" r="150" fill="none" stroke="${ink}" stroke-width="4"/><circle cx="${C}" cy="${C}" r="75" fill="none" stroke="${ink}" stroke-width="2" stroke-dasharray="6 6"/>
+    <text x="${C}" y="16" text-anchor="middle" font-size="20" font-weight="800" fill="${ink}">N</text>
+    <text x="${C+152}" y="${C+6}" font-size="13" font-weight="800" fill="${ink}" text-anchor="end" transform="translate(-6,0)">${R} km</text>
+    <text x="${C+70}" y="${C+6}" font-size="13" font-weight="800" fill="${ink}" text-anchor="end" stroke="${bg}" stroke-width="4" paint-order="stroke">${R/2} km</text>`;
+  for(const p of pts){ const x=C+p.x*sc, y=C-p.y*sc, k=flyKt(p), c=lvColour(k), len=26+Math.min(30,(k||0)*1.4);
+    if(p.calm||p.dir==null) g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="${c}" stroke="${ink}" stroke-width="3"/>`;
+    else g+=`<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${(p.dir+180)%360})"><path d="M0,${len/2} L0,${-len/2+10} M-9,${-len/2+11} L0,${-len/2} L9,${-len/2+11}" stroke="${ink}" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,${len/2} L0,${-len/2+10} M-9,${-len/2+11} L0,${-len/2} L9,${-len/2+11}" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+    g+=`<text x="${(x+12).toFixed(1)}" y="${(y+7).toFixed(1)}" font-size="22" font-weight="800" fill="${ink}" stroke="${bg}" stroke-width="5" paint-order="stroke">${p.calm?0:k==null?"–":esc(k)}</text>`; }
+  g+=hd!=null?`<g transform="translate(${C},${C}) rotate(${hd})"><path d="M0,-16 L11,12 L0,6 L-11,12 Z" fill="#1d5fa8" stroke="${bg}" stroke-width="3" stroke-linejoin="round"/></g>`
+             :`<circle cx="${C}" cy="${C}" r="10" fill="#1d5fa8" stroke="${bg}" stroke-width="4"/>`;
+  return `<svg class="fy-cmp" viewBox="0 0 340 340" role="img" aria-label="Compass of stations within ${R} km: you are in the middle">${g}</svg>`;
+}
+function flyTerrain(pts,R,lat0,lon0){
+  loadLeaflet().then(()=>{
+    if(!FLY.on||FLY.view!=="terrain") return;
+    const box=$("fyMap");
+    if(!FLY.map){ const m=L.map(box,{zoomSnap:.5}); FLY.map=m; const base=topoBase(m);
+      L.control.layers(base.bases,{"Place names":base.names},{collapsed:true}).addTo(m);
+      FLY.lay=L.layerGroup().addTo(m); FLY.fit=null; }
+    const m=FLY.map; m.invalidateSize(); FLY.lay.clearLayers();
+    L.circle([lat0,lon0],{radius:R*1000,color:"#000",weight:3,dashArray:"8 6",fill:false,interactive:false}).addTo(FLY.lay);
+    for(const p of pts){ const k=flyKt(p), c=lvColour(k), len=30+Math.min(30,(k||0)*1.4);
+      L.marker([p.lat,p.lon],{zIndexOffset:500,icon:L.divIcon({className:"tp-wind",iconSize:[90,90],iconAnchor:[45,45],
+        html:`<svg width="90" height="90" viewBox="-45 -45 90 90" aria-hidden="true">${p.calm||p.dir==null?`<circle r="9" fill="${c}" stroke="#000" stroke-width="3"/>`:`<g transform="rotate(${(p.dir+180)%360})"><path d="M0,${len/2} L0,${-len/2+10} M-10,${-len/2+11} L0,${-len/2} L10,${-len/2+11}" stroke="#000" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,${len/2} L0,${-len/2+10} M-10,${-len/2+11} L0,${-len/2} L10,${-len/2+11}" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`}<text x="13" y="30" font-size="22" font-weight="800" fill="#000" stroke="#fff" stroke-width="5" paint-order="stroke">${p.calm?0:k==null?"–":esc(k)}</text></svg>`})})
+        .bindPopup(`<b>${esc(p.name)}</b><br>${p.calm?"Calm":`${esc(k)} kt from the ${esc(comp(p.dir))}`}${p.gust!=null?`, gusts ${esc(Math.round(p.gust/1.852))} kt`:""}<br>${Math.round(p.d)} km ${esc(brg(p.x,p.y))} of you · ${esc(flyAge(p))}`).addTo(FLY.lay); }
+    const hd=flyHeading();
+    L.marker([lat0,lon0],{zIndexOffset:2000,interactive:false,icon:L.divIcon({className:"",iconSize:[44,44],iconAnchor:[22,22],
+      html:hd!=null?`<svg class="fy-you" viewBox="-22 -22 44 44"><g transform="rotate(${hd})"><path d="M0,-18 L13,14 L0,7 L-13,14 Z" fill="#1d5fa8" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></g></svg>`
+                   :`<svg class="fy-you" viewBox="-22 -22 44 44"><circle r="11" fill="#1d5fa8" stroke="#fff" stroke-width="4"/></svg>`})}).addTo(FLY.lay);
+    const key=String(R);
+    if(FLY.fit!==key){ FLY.fit=key; m.fitBounds(L.latLng(lat0,lon0).toBounds(R*2000*1.05)); } else m.panTo([lat0,lon0],{animate:false});
+  }).catch(()=>{ FLY.view="list"; renderFly(); });
+}
 function renderFly(){
   if(!FLY.on) return;
   const c=FLY.coords;
   $("fyAlt").innerHTML=c&&c.altitude!=null?`${Math.round(c.altitude).toLocaleString()} m<small>${Math.round(c.altitude*3.281).toLocaleString()} ft</small>`:"–";
   $("fySpd").textContent=c&&c.speed!=null&&!isNaN(c.speed)?`${Math.round(c.speed*3.6)} km/h`:"–";
-  $("fyHdg").textContent=c&&c.heading!=null&&!isNaN(c.heading)&&(c.speed||0)>1?`${comp(c.heading)} ${Math.round(c.heading)}°`:"–";
+  $("fyHdg").textContent=flyHeading()!=null?`${comp(c.heading)} ${Math.round(c.heading)}°`:"–";
+  document.querySelectorAll("[data-fyview]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.fyview===FLY.view));
+  $("fyMapBox").hidden=FLY.view!=="terrain";
   if(!LV.pos){ return; }
-  if(!LIVE){ $("fyBody").innerHTML=`<div class="fy-empty">Loading the latest readings…</div>`; return; }
+  if(!LIVE){ $("fyList").innerHTML=`<div class="fy-empty">Loading the latest readings…</div>`; return; }
   const R=+$("fyRad").value, [lat0,lon0]=LV.pos;
   const pts=lvPoints().map(p=>{const [x,y]=kmXY(lat0,lon0,p.lat,p.lon);return {...p,x,y,d:Math.hypot(x,y)};}).filter(p=>p.d<=R)
     .filter(p=>!p.at||Date.now()-p.at<3*3600000).sort((a,b)=>a.d-b.d);
   $("fyStamp").textContent=`${pts.length} station${pts.length===1?"":"s"} within ${R} km · data ${LIVE_AT?liveAgo(Date.now()-LIVE_AT):"…"}`;
-  if(!pts.length){ $("fyBody").innerHTML=`<div class="fy-empty">No station with a recent reading within ${R} km. Choose a longer range below.</div>`; return; }
-  const kt=p=>p.kmh==null?null:Math.round(p.kmh/1.852), ageTxt=p=>p.at?liveAgo(Date.now()-p.at):"time unknown", old=p=>!p.at||Date.now()-p.at>(p.kind==="BOM"?90:30)*60000;
-  const h=pts[0], k=kt(h);
-  $("fyBody").innerHTML=`<section class="fy-hero" aria-label="Nearest station">
+  if(FLY.view==="terrain"){ $("fyGfx").innerHTML=""; flyTerrain(pts,R,lat0,lon0); }
+  else if(FLY.view==="compass") $("fyGfx").innerHTML=flyCompass(pts,R);
+  if(!pts.length){ if(FLY.view==="list") $("fyGfx").innerHTML=""; $("fyList").innerHTML=`<div class="fy-empty">No station with a recent reading within ${R} km. Choose a longer range below.</div>`; return; }
+  if(FLY.view==="list"){ const h=pts[0], k=flyKt(h);
+    $("fyGfx").innerHTML=`<section class="fy-hero" aria-label="Nearest station">
       <div class="nm">${esc(h.name)} <span>· ${Math.round(h.d)} km ${esc(brg(h.x,h.y))} of you</span></div>
       ${flyArrow(h.dir,k,240,h.calm)}
       <div><div class="fy-num">${h.calm?"0":k==null?"–":esc(k)}<small>KT</small></div>
         <div class="fy-sub">${h.calm?"CALM":h.dir!=null?`FROM ${esc(comp(h.dir))}`:""}${h.gust!=null?` · GUST ${esc(Math.round(h.gust/1.852))}`:""}</div>
-        <div class="fy-age${old(h)?" old":""}">${esc(ageTxt(h))}</div></div></section>`
-    +pts.slice(1,8).map(p=>`<div class="fy-row">${flyArrow(p.dir,kt(p),52,p.calm)}<div class="n">${esc(p.name)}<span>${Math.round(p.d)} km ${esc(brg(p.x,p.y))} · ${p.calm?"calm":p.dir!=null?"from "+esc(comp(p.dir)):""} · <b class="${old(p)?"fy-age old":""}">${esc(ageTxt(p))}</b></span></div>
-      <div class="v">${p.calm?"0":kt(p)==null?"–":esc(kt(p))}<small> KT</small>${p.gust!=null?`<br><small>G ${esc(Math.round(p.gust/1.852))}</small>`:""}</div></div>`).join("");
+        <div class="fy-age${flyOld(h)?" old":""}">${esc(flyAge(h))}</div></div></section>`;
+    $("fyList").innerHTML=pts.slice(1,8).map(flyRow).join("");
+  } else $("fyList").innerHTML=pts.slice(0,8).map(flyRow).join("");
 }
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-fyview]"); if(!b) return; FLY.view=b.dataset.fyview; try{ localStorage.setItem("sw-flyview",FLY.view); }catch(_){} renderFly(); });
 async function flyWake(){ try{ if("wakeLock" in navigator){ FLY.lock=await navigator.wakeLock.request("screen"); $("fyWake").textContent="Screen stays on while this is open"; FLY.lock.addEventListener?.("release",()=>{FLY.lock=null;}); } else $("fyWake").textContent="Tip: set your screen not to turn off"; }catch(e){ $("fyWake").textContent="Tip: set your screen not to turn off"; } }
 function openFly(){
   const ov=$("fly"); FLY.on=true; ov.hidden=false; document.body.classList.add("fly-on");
