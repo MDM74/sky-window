@@ -126,7 +126,8 @@ notes or "ask Claude" wording.
 - **Default base layer is "Terrain (no roads)"** (Mark disliked OpenTopoMap's coloured roads): `reliefLayer()` draws
   each tile in the browser from AWS Terrain Tiles (terrarium PNGs, CORS open, no key): height tint, NW hill shading,
   contours from zoom 10 (100/50/25 m, every 5th darker). Place names are our own town list from maps.json (CARTO's
-  label tiles now need an API key). OpenTopoMap (roads, peak names) and OSM street map remain in the layers menu.
+  label tiles now need an API key). Town names (all regions' lists) are a dot on the exact spot with the name above it, shown only
+  on the terrain base (OpenTopoMap/OSM print their own, and the doubled labels looked misplaced; Mark, 16 Dec). OpenTopoMap (roads, peak names) and OSM street map remain in the layers menu.
 - Map markers scale with zoom (`labelZoom()`): dots below zoom 7, 75% at 7–9, full size from 9. Never give Leaflet
   icon elements `position:relative`: it put every marker in normal flow and shifted them (sites appeared stacked and
   misplaced until 14 Dec).

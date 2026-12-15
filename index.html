@@ -395,7 +395,8 @@ body.fly-on{overflow:hidden}
 .tp-mk .tp-site{position:absolute;left:12px;top:12px;width:30px;height:30px}
 .tp-zlow .tp-lab{display:none}
 .tp-zdot .tp-town{display:none}
-.tp-town span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:600 12px var(--f-body);color:#2a3a44;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;pointer-events:none}
+.tp-town i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#2a3a44;box-shadow:0 0 0 1.5px #fff}
+.tp-town span{position:absolute;transform:translate(-50%,calc(-100% - 4px));white-space:nowrap;font:600 12px var(--f-body);color:#2a3a44;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;pointer-events:none}
 .tp-site{transition:transform .15s}
 .tp-zmid .tp-mk .tp-site{transform:scale(.75)}
 .tp-zmid .tp-mk .tp-fw{transform:scale(.8)}
@@ -1314,8 +1315,15 @@ function fillLand(){ document.querySelectorAll(".lzbox[data-id]").forEach(el=>{ 
 loadPlaces("land").then(()=>{ fillLand(); if(FLY.on) renderFly(); }).catch(()=>{ document.querySelectorAll(".lzbox").forEach(el=>el.innerHTML=`<span class="note">Landing fields could not load just now.</span>`); });
 function topoBase(m){
   const relief=reliefLayer().addTo(m);
-  const names=L.layerGroup((MAP?.towns||[]).map(([n,la,lo])=>L.marker([la,lo],{interactive:false,keyboard:false,
-    icon:L.divIcon({className:"tp-town",html:`<span>${esc(n)}</span>`,iconSize:[0,0]})}))).addTo(m);
+  // our own town names (every region's list, so they show wherever you are): a dot on the exact spot with the name
+  // just above it. Only on the terrain base: the topographic and street maps print their own names, and two
+  // labels for the same town in slightly different places looked like one was in the wrong spot.
+  const seen=new Set(), towns=[...(S.maps?Object.values(S.maps).flatMap(r=>r.towns||[]):[]),...(MAP?.towns||[])].filter(([n])=>!seen.has(n)&&seen.add(n));
+  const names=L.layerGroup(towns.map(([n,la,lo])=>L.marker([la,lo],{interactive:false,keyboard:false,
+    icon:L.divIcon({className:"tp-town",html:`<i></i><span>${esc(n)}</span>`,iconSize:[0,0]})}))).addTo(m);
+  let wantNames=true, auto=false;
+  m.on("overlayadd overlayremove",e=>{ if(e.layer===names&&!auto) wantNames=e.type==="overlayadd"; });
+  m.on("baselayerchange",e=>{ auto=true; if(e.layer===relief){ if(wantNames) names.addTo(m); } else m.removeLayer(names); auto=false; });
   const topo=L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{subdomains:"abc",maxZoom:17,
     attribution:'Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM · Style © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'});
   const osm=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
