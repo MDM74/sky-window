@@ -11,7 +11,7 @@ Live at https://mdm74.github.io/sky-window/
   (ECMWF, GFS, ICON, UK Met Office), Open-Meteo Marine tides and Bureau of Meteorology observations.
 - `sites.json` — the 125 sites: launch arcs (degrees), wind range in km/h `[min, ideal low, ideal high, max]`,
   height, mode (ridge / thermal / both), rating, club and site-guide link.
-- `stations.json` — the 289 BOM weather stations used for observations and the route planner.
+- `stations.json` — the 257 BOM weather stations used for observations, site panels and Live wind.
 - `maps.json` — coastline outlines and town labels for each region's map.
 
 ## How it refreshes

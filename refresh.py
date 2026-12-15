@@ -15,6 +15,7 @@ import hashlib
 import json, math, os, re, sys, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 TZ = "Australia/Brisbane"          # default; each region uses its own local time (REGION_TZ)
 AEST = timezone(timedelta(hours=10))
@@ -169,7 +170,7 @@ def build_region(sites, stations, obs, tz=TZ):
                 if sk in MVARS:
                     for k, x in vals:
                         mod[k][sk].append(None if x is None else (round(x) if sk in ("wd", "wd100", "blh", "cape", "lcc") else r1(x)))
-        near = nearest_station(s, stations)
+        near = nearest_station(s, stations, tz)
         o = {k: s.get(k) for k in ("id", "name", "sub", "region", "lat", "lon", "height", "mode", "dirs", "wind",
                                     "rating", "club", "url", "cta", "note", "holfuy", "tide_note", "cond", "tow")}
         o.update(elev=ref.get("elevation"), c=cons, m=mod, tide=tides.get(s["id"]),
@@ -196,9 +197,24 @@ def dist(a, b):
     return 2 * 6371 * math.asin(math.sqrt(math.sin((b[0] - a[0]) * p / 2) ** 2 + math.cos(a[0] * p) * math.cos(b[0] * p) * math.sin((b[1] - a[1]) * p / 2) ** 2))
 
 
-def nearest_station(site, stations):
+def reporting_wind(st, tz, hours=6):
+    """True when the station's latest reading is under `hours` old and its recent readings include wind.
+    Some BOM stations only read at 9 am / 3 pm, have no wind sensor, or have a broken one."""
+    o = st.get("obs") or []
+    if not o or not o[0].get("t") or not any(x.get("ws") is not None for x in o):
+        return False
+    try:
+        t = datetime.strptime(o[0]["t"], "%Y%m%d%H%M%S").replace(tzinfo=ZoneInfo(tz))
+    except ValueError:
+        return False
+    return datetime.now(timezone.utc) - t < timedelta(hours=hours)
+
+
+def nearest_station(site, stations, tz=TZ):
+    """Nearest station that is reporting wind now; the nearest of all if none is (e.g. BOM unreachable)."""
+    pool = [st for st in stations if reporting_wind(st, tz)] or stations
     best = None
-    for st in stations:
+    for st in pool:
         d = dist((site["lat"], site["lon"]), (st["lat"], st["lon"]))
         if best is None or d < best["km"]:
             best = dict(id=st["id"], name=st["name"], km=round(d))
