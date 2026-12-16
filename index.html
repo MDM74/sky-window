@@ -280,6 +280,10 @@ body.fly-on{overflow:hidden}
 #fyMap{width:100%;height:min(58vh,100vw);background:#dfe6e9}
 #fyMap .leaflet-control-zoom a{width:44px;height:44px;line-height:44px;font-size:24px}
 .fy-you{width:44px;height:44px}
+#fyMap .fy-flowctl .fy-btn{min-height:46px;max-width:150px;font-size:.9rem;line-height:1.15;padding:4px 10px;text-align:left;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+#fyMap .fy-flowctl .fy-btn small{display:block;font-weight:700;font-size:.75rem;opacity:.85}
+#fyMap .fy-flowctl .fy-btn[aria-pressed="true"]{background:var(--fi);color:var(--fb)}
+.fy-flowcv{pointer-events:none}
 .fy-hero{display:grid;grid-template-columns:minmax(0,44vw) minmax(0,1fr);gap:6px 12px;align-items:center;padding:10px 12px;border-bottom:3px solid var(--fl)}
 .fy-hero .nm{grid-column:1/-1;font:800 1.15rem/1.2 var(--f-body);overflow-wrap:anywhere}
 .fy-hero .nm span{font-weight:600;color:var(--fm)}
@@ -1053,8 +1057,117 @@ function flyTerrain(pts,R,lat0,lon0){
                    :`<svg class="fy-you" viewBox="-22 -22 44 44"><circle r="11" fill="#1d5fa8" stroke="#fff" stroke-width="4"/></svg>`})}).addTo(FLY.lay);
     const key=String(R);
     if(FLY.fit!==key){ FLY.fit=key; m.fitBounds(L.latLng(lat0,lon0).toBounds(R*2000*1.05)); } else m.panTo([lat0,lon0],{animate:false});
+    flowInit(m); flowUpdate(lat0,lon0,R);
   }).catch(()=>{ FLY.view="list"; renderFly(); });
 }
+// Flight mode wind flow (trial): moving lines that follow Open-Meteo's model wind on a 7×7 grid around the pilot,
+// at ground level or at the pilot's GPS height. A forecast, not a measurement: the station arrows on top are real readings.
+// The phone fetches the grid itself (about 127 of its own 10,000 free Open-Meteo calls a day), at most every 30 min or
+// when the pilot has moved well away from the grid's centre.
+const FLOW={mode:(()=>{ try{ const v=localStorage.getItem("sw-flyflow"); return v==="surf"||v==="alt"?v:"off"; }catch(e){ return "off"; } })(),
+  data:null,at:0,tried:0,busy:false,err:null,field:null,alt:null,map:null,cv:null,ctx:null,box:null,parts:[],raf:0,last:0};
+const FLOW_LV=[975,950,925,900,850,800,700], FLOW_K=.08, FLOW_INK="rgba(12,20,36,.82)";
+const flowUV=(s,d)=>[-s*Math.sin(d*Math.PI/180),-s*Math.cos(d*Math.PI/180)];   // knots → [east, north] the air moves towards
+const flowReduce=()=>!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+function flowFetch(lat0,lon0,R){
+  const N=7, H=R*1.6, dLat=H/110.57/3, dLon=H/(111.32*Math.cos(lat0*Math.PI/180))/3, lats=[], lons=[];
+  for(let i=0;i<N;i++) for(let j=0;j<N;j++){ lats.push((lat0+(i-3)*dLat).toFixed(3)); lons.push((lon0+(j-3)*dLon).toFixed(3)); }
+  const v=["wind_speed_10m","wind_direction_10m",...FLOW_LV.flatMap(p=>[`wind_speed_${p}hPa`,`wind_direction_${p}hPa`,`geopotential_height_${p}hPa`])];
+  FLOW.busy=true; FLOW.tried=Date.now();
+  return fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lats.join(",")}&longitude=${lons.join(",")}&hourly=${v.join(",")}&wind_speed_unit=kn&timeformat=unixtime&forecast_hours=3&cell_selection=nearest`)
+    .then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }).then(js=>{
+      const arr=Array.isArray(js)?js:[js]; if(arr.length!==N*N) throw new Error("grid");
+      const pts=arr.map(a=>{ const h=a.hourly, el=(a.elevation||0)+10;
+        return {el,t:h.time.map((_,k)=>({sfc:h.wind_speed_10m[k]==null||h.wind_direction_10m[k]==null?null:flowUV(h.wind_speed_10m[k],h.wind_direction_10m[k]),
+          lv:FLOW_LV.map(p=>({z:h[`geopotential_height_${p}hPa`][k],s:h[`wind_speed_${p}hPa`][k],d:h[`wind_direction_${p}hPa`][k]}))
+            .filter(x=>x.z!=null&&x.s!=null&&x.d!=null&&x.z>el).map(x=>({z:x.z,uv:flowUV(x.s,x.d)})).sort((a,b)=>a.z-b.z)}))}; });
+      FLOW.data={lat0,lon0,dLat,dLon,N,R,times:arr[0].hourly.time.map(t=>t*1000),pts}; FLOW.at=Date.now(); FLOW.err=null;
+    }).catch(()=>{ FLOW.err="Model wind could not load; trying again in a few minutes."; }).finally(()=>{ FLOW.busy=false; });
+}
+function flowField(){   // the grid's wind for this moment (between model hours) at the chosen height
+  const D=FLOW.data; if(!D) return null;
+  const now=Date.now(), T=D.times; let k=0; while(k<T.length-2&&now>=T[k+1]) k++;
+  const f=T[k+1]!=null?clamp((now-T[k])/(T[k+1]-T[k]),0,1):0, c=FLY.coords;
+  const alt=FLOW.mode==="alt"&&c&&c.altitude!=null&&!isNaN(c.altitude)?c.altitude:null;
+  const at=(p,ti)=>{ const s=p.t[ti]; if(!s||!s.sfc) return null; if(alt==null) return s.sfc;
+    const lv=[{z:p.el,uv:s.sfc},...s.lv]; if(alt<=lv[0].z) return lv[0].uv;
+    for(let i=1;i<lv.length;i++) if(alt<=lv[i].z){ const a=lv[i-1], b=lv[i], w=(alt-a.z)/(b.z-a.z); return [a.uv[0]+(b.uv[0]-a.uv[0])*w,a.uv[1]+(b.uv[1]-a.uv[1])*w]; }
+    return lv[lv.length-1].uv; };
+  FLOW.alt=alt;
+  return {...D,uv:D.pts.map(p=>{ const a=at(p,k), b=at(p,k+1)||a; return a&&[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]; })};
+}
+function flowAt(F,lat,lon){   // bilinear between the four grid points around a place; null outside the grid
+  const gi=(lat-F.lat0)/F.dLat+3, gj=(lon-F.lon0)/F.dLon+3, N=F.N;
+  if(!(gi>=0&&gj>=0&&gi<=N-1&&gj<=N-1)) return null;
+  const i=Math.min(N-2,Math.floor(gi)), j=Math.min(N-2,Math.floor(gj)), a=gi-i, b=gj-j;
+  const q=[F.uv[i*N+j],F.uv[i*N+j+1],F.uv[(i+1)*N+j],F.uv[(i+1)*N+j+1]]; if(q.some(x=>!x)) return null;
+  return [0,1].map(n=>q[0][n]*(1-a)*(1-b)+q[1][n]*(1-a)*b+q[2][n]*a*(1-b)+q[3][n]*a*b);
+}
+function flowInit(m){
+  if(FLOW.cv) return;
+  const pane=m.createPane("flow"); pane.style.zIndex=450; pane.style.pointerEvents="none";
+  const cv=L.DomUtil.create("canvas","fy-flowcv",pane); FLOW.cv=cv; FLOW.ctx=cv.getContext("2d"); FLOW.map=m;
+  const Ctl=L.Control.extend({onAdd(){ const d=L.DomUtil.create("div","leaflet-control fy-flowctl");
+    d.innerHTML=`<button type="button" class="fy-btn" id="fyFlow" aria-pressed="false">FLOW OFF</button>`;
+    L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d); return d; }});
+  new Ctl({position:"topleft"}).addTo(m); flowUI();
+  const reset=()=>{ const s=m.getSize(), r=window.devicePixelRatio||1, o=m.containerPointToLatLng([0,0]), B=FLOW.box;
+    if(B&&B.W===s.x&&B.H===s.y&&Math.abs(B.n-o.lat)<1e-7&&Math.abs(B.w-o.lng)<1e-7){ cv.style.visibility=""; flowKick(); return; }   // panTo to the same spot
+    cv.width=Math.round(s.x*r); cv.height=Math.round(s.y*r);
+    cv.style.width=s.x+"px"; cv.style.height=s.y+"px"; L.DomUtil.setPosition(cv,m.containerPointToLayerPoint([0,0])); FLOW.ctx.setTransform(r,0,0,r,0,0);
+    const nw=m.containerPointToLatLng([0,0]), se=m.containerPointToLatLng([s.x,s.y]);
+    FLOW.box={W:s.x,H:s.y,n:nw.lat,s:se.lat,w:nw.lng,e:se.lng}; FLOW.parts=[]; FLOW.ctx.clearRect(0,0,s.x,s.y); cv.style.visibility=""; flowKick(); };
+  m.on("zoomstart",()=>{ cv.style.visibility="hidden"; }); m.on("moveend zoomend resize viewreset",reset); reset();
+}
+const flowLive=()=>FLY.on&&FLY.view==="terrain"&&FLOW.mode!=="off"&&!document.hidden&&!!FLOW.cv&&!!FLOW.field&&!!FLOW.box;
+const flowSpawn=(B,first)=>({x:Math.random()*B.W,y:Math.random()*B.H,age:first?Math.floor(Math.random()*80):0,max:50+Math.random()*60});
+const flowGeo=(B,x,y)=>[B.n+(B.s-B.n)*y/B.H,B.w+(B.e-B.w)*x/B.W];
+function flowStop(){ if(FLOW.raf) cancelAnimationFrame(FLOW.raf); FLOW.raf=0; if(FLOW.ctx&&FLOW.box) FLOW.ctx.clearRect(0,0,FLOW.box.W,FLOW.box.H); }
+function flowKick(){
+  if(!flowLive()){ flowStop(); return; }
+  if(flowReduce()){ flowStatic(); return; }
+  if(!FLOW.raf) FLOW.raf=requestAnimationFrame(flowLoop);
+}
+function flowLoop(ts){
+  FLOW.raf=0; if(!flowLive()){ flowStop(); return; }
+  FLOW.raf=requestAnimationFrame(flowLoop);
+  if(ts-FLOW.last<30) return; FLOW.last=ts;   // about 30 frames a second is plenty and saves battery
+  const F=FLOW.field, B=FLOW.box, c=FLOW.ctx, P=FLOW.parts, want=clamp(Math.round(B.W*B.H/450),120,900);
+  while(P.length<want) P.push(flowSpawn(B,true)); P.length=want;
+  c.globalCompositeOperation="destination-in"; c.fillStyle="rgba(0,0,0,.95)"; c.fillRect(0,0,B.W,B.H);   // fade the trails
+  c.globalCompositeOperation="source-over"; c.lineWidth=1.7; c.lineCap="round"; c.strokeStyle=FLOW_INK; c.beginPath();
+  for(let n=0;n<P.length;n++){ const p=P[n], uv=flowAt(F,...flowGeo(B,p.x,p.y));
+    if(!uv||++p.age>p.max){ P[n]=flowSpawn(B,false); continue; }
+    const nx=p.x+uv[0]*FLOW_K, ny=p.y-uv[1]*FLOW_K; c.moveTo(p.x,p.y); c.lineTo(nx,ny); p.x=nx; p.y=ny;
+    if(nx<0||ny<0||nx>B.W||ny>B.H) P[n]=flowSpawn(B,false); }
+  c.stroke();
+}
+function flowStatic(){   // reduced motion: still arrows on a grid instead of moving lines
+  const F=FLOW.field, B=FLOW.box, c=FLOW.ctx; c.clearRect(0,0,B.W,B.H); c.strokeStyle=FLOW_INK; c.lineWidth=2.2; c.lineCap="round"; c.beginPath();
+  for(let y=35;y<B.H;y+=70) for(let x=35;x<B.W;x+=70){ const uv=flowAt(F,...flowGeo(B,x,y)); if(!uv) continue;
+    const s=Math.hypot(uv[0],uv[1]); if(s<.5) continue; const len=Math.min(34,10+s*1.2), ux=uv[0]/s, uy=-uv[1]/s, x1=x+ux*len/2, y1=y+uy*len/2;
+    c.moveTo(x-ux*len/2,y-uy*len/2); c.lineTo(x1,y1); c.lineTo(x1-ux*8-uy*6,y1-uy*8+ux*6); c.moveTo(x1,y1); c.lineTo(x1-ux*8+uy*6,y1-uy*8-ux*6); }
+  c.stroke();
+}
+function flowUI(){   // the map button says what the lines show and the model's wind where you are
+  const b=$("fyFlow"); if(!b) return; const m=FLOW.mode;
+  b.setAttribute("aria-pressed",m!=="off");
+  if(m==="off"){ b.textContent="FLOW OFF"; b.setAttribute("aria-label","Forecast wind flow is off. Press to show it at ground level"); return; }
+  const pos=LV.pos, uv=FLOW.field&&pos?flowAt(FLOW.field,pos[0],pos[1]):null, s=uv?Math.hypot(uv[0],uv[1]):null, dir=uv?(Math.atan2(-uv[0],-uv[1])*180/Math.PI+360)%360:null;
+  const top=m==="surf"?"FLOW · GROUND":FLOW.alt!=null?`FLOW · ${Math.round(FLOW.alt).toLocaleString()} m`:"FLOW · MY HEIGHT";
+  const sub=!FLOW.field?(FLOW.err?"Couldn't load, retrying":"Loading forecast…"):m==="alt"&&FLOW.alt==null?"No GPS height: ground":s==null?"Model forecast":`Model ${s<1?"calm":`${Math.round(s)} kt ${comp(dir)}`}`;
+  b.innerHTML=`${esc(top)}<small>${esc(sub)}</small>`;
+  b.setAttribute("aria-label",`Moving lines show the forecast model's wind ${m==="surf"?"at ground level":"at your height"}; the arrows are live readings. ${sub}. Press to change`);
+}
+function flowUpdate(lat0,lon0,R){
+  if(FLOW.mode==="off"){ flowStop(); flowUI(); return; }
+  const D=FLOW.data, now=Date.now(), moved=D?Math.hypot(...kmXY(D.lat0,D.lon0,lat0,lon0)):Infinity;
+  const stale=!D||now-FLOW.at>30*60000||moved>D.R*.6||R>D.R;
+  if(stale&&!FLOW.busy&&now-FLOW.tried>(FLOW.err?5*60000:60000)) flowFetch(lat0,lon0,R).then(()=>{ if(FLY.on) renderFly(); });
+  FLOW.field=flowField(); flowUI(); flowKick();
+}
+document.addEventListener("click",e=>{ if(!e.target.closest("#fyFlow")) return;
+  FLOW.mode={off:"surf",surf:"alt",alt:"off"}[FLOW.mode]; try{ localStorage.setItem("sw-flyflow",FLOW.mode); }catch(_){} flowUI(); renderFly(); });
 // Flight mode safety strip: straight-line glide check to mapped landings, and airspace at your position.
 // Guide only: trim speed ~38 km/h (paraglider) or ~45 km/h (glide 1:10 and up), wind from the nearest station.
 FLY.glide=(()=>{ try{ return +localStorage.getItem("sw-glide")||7; }catch(e){ return 7; } })();
@@ -1120,6 +1233,7 @@ function renderFly(){
     .filter(p=>!p.at||Date.now()-p.at<3*3600000).sort((a,b)=>a.d-b.d);
   $("fyStamp").textContent=`${pts.length} station${pts.length===1?"":"s"} within ${R} km · data ${LIVE_AT?liveAgo(Date.now()-LIVE_AT):"…"}`;
   renderSafe(lat0,lon0,pts);
+  if(FLY.view!=="terrain") flowStop();
   if(FLY.view==="terrain"){ $("fyGfx").innerHTML=""; flyTerrain(pts,R,lat0,lon0); }
   else if(FLY.view==="compass") $("fyGfx").innerHTML=flyCompass(pts,R);
   if(!pts.length){ if(FLY.view==="list") $("fyGfx").innerHTML=""; $("fyList").innerHTML=`<div class="fy-empty">No station with a recent reading within ${R} km. Choose a longer range below.</div>`; return; }
@@ -1156,7 +1270,7 @@ function openFly(){
 }
 function closeFly(viaButton){
   if(!FLY.on) return; FLY.on=false; $("fly").hidden=true; document.body.classList.remove("fly-on");
-  clearInterval(FLY.timer); if(FLY.watch!=null){ navigator.geolocation.clearWatch(FLY.watch); FLY.watch=null; }
+  clearInterval(FLY.timer); flowStop(); if(FLY.watch!=null){ navigator.geolocation.clearWatch(FLY.watch); FLY.watch=null; }
   try{ FLY.lock?.release(); }catch(e){} FLY.lock=null;
   try{ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }catch(e){}
   if(viaButton&&history.state&&history.state.fly) history.back();
@@ -1169,7 +1283,7 @@ $("fyRad").addEventListener("change",renderFly);
 $("fyGlide").addEventListener("change",()=>{ FLY.glide=+$("fyGlide").value||7; try{ localStorage.setItem("sw-glide",String(FLY.glide)); }catch(e){} renderFly(); });
 window.addEventListener("popstate",()=>closeFly(false));
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeFly(true); });
-document.addEventListener("visibilitychange",()=>{ if(FLY.on&&!document.hidden&&!FLY.lock) flyWake(); });
+document.addEventListener("visibilitychange",()=>{ if(FLY.on&&!document.hidden&&!FLY.lock) flyWake(); if(document.hidden) flowStop(); else if(FLY.on) flowKick(); });
 
 $("lvNear").addEventListener("click",()=>{ if(LV.mode==="near"){ LV.mode=null; if(LV.watch!=null) navigator.geolocation.clearWatch(LV.watch); LV.watch=null; renderLive(); } else startNear(); });
 $("lvRad").addEventListener("change",renderLive);

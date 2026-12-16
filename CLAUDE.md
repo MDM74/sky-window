@@ -76,6 +76,23 @@ notes or "ask Claude" wording.
 - A private claude.ai version ("Sky Window Live", via Mark's Parallel Search connector) was built first and deleted
   on 14 Dec at Mark's request: it only worked for people with that connector, so the public panel replaced it.
 
+## Wind flow in Flight mode (trial, 16 Dec 2026, Mark's request)
+
+- Apple Weather-style moving lines on Flight mode's **Terrain** map (`FLOW`, `flowFetch()` … `flowUpdate()` in index.html),
+  switched by a map button that cycles FLOW OFF → GROUND → MY HEIGHT (remembered as `sw-flyflow`, default off). The button's
+  second line gives the model's wind at the pilot's position.
+- Data: the phone itself fetches Open-Meteo `best_match` on a 7×7 grid spanning ±1.6 × the range ring around the pilot
+  (10 m wind plus 975–700 hPa wind and geopotential height, 3 hours, `cell_selection=nearest`): ~127 weighted calls and ~80 KB
+  per fetch, from the phone's own IP allowance, not the refresh job's. Refetched when 30 min old, when the pilot has moved
+  more than 0.6 × range from the grid centre, or when the range grows; at most once a minute (5 min after an error).
+- Time-interpolated between model hours; "MY HEIGHT" interpolates linearly in height between 10 m above model ground and the
+  pressure levels using GPS altitude (no GPS height → ground). Space: bilinear between grid points; nothing drawn outside the grid.
+- Drawing: a canvas in its own Leaflet pane (z 450, under the station arrows), particles faded with `destination-in`, ~30 fps,
+  stopped when the view isn't Terrain, Flight mode is closed, or the page is hidden. With prefers-reduced-motion it draws still
+  arrows instead. The canvas is reset on move/zoom (skipped when `panTo` lands on the same spot after each GPS fix).
+- It is the model, not a measurement: at Tamborine on 16 Dec it showed a N/S convergence line while stations read SE. The
+  button's aria-label says lines are the model and arrows are live readings.
+
 ## Radar, airspace, landings and glide check (added 16 Dec 2026, Mark's request)
 
 - **Extra map layers** on every Leaflet map (`addExtras(m,ctl,opt)`: inline region map, full-screen terrain, Live wind
