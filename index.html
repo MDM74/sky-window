@@ -108,6 +108,12 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
 .ausmap .hit{fill:transparent;stroke:none}
 .ausmap .sdot{fill:#fff;stroke:#132430;stroke-width:.6;pointer-events:none}
 .ausmap .oth{font-family:var(--f-body);font-size:9px;fill:var(--muted);pointer-events:none}
+.ausmap-wrap{position:relative;max-width:520px;margin:0 auto}
+.ausmap-wrap .ausmap{max-width:none}
+#hfCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:10px}
+.hf-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;margin-top:8px;text-align:center}
+.hf-bar .btn{min-height:36px;padding:5px 12px}
+.hf-bar .note{max-width:44ch}
 .home-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
 .home-btn{display:inline-flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap}
 .home-btn svg{width:16px;height:16px;flex:none}
@@ -116,7 +122,8 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
   <h2 id="startTitle">Where are you flying?</h2>
   <p class="note">Tap a region on the map to see its sites and forecast. Use the <b>Map</b> button at the top of a region to come back here.</p>
   <div class="home-actions" id="homeActions"></div>
-  <svg class="ausmap" id="picker" role="group" aria-label="Map of the flying regions of eastern Australia"></svg>
+  <div class="ausmap-wrap" id="ausWrap"><svg class="ausmap" id="picker" role="group" aria-label="Map of the flying regions of eastern Australia"></svg><canvas id="hfCv" aria-hidden="true"></canvas></div>
+  <div class="hf-bar"><button type="button" class="btn" id="hfBtn" aria-pressed="true">Wind flow: on</button><span class="note" id="hfNote"></span></div>
 </section>
 
 <style>
@@ -1656,8 +1663,93 @@ function renderPicker(){
   const groups=[...new Set(regs.map(r=>STATE[r.slug]||"Other"))];
   $("regionSel").innerHTML=`<option value="">Choose a region…</option>`+groups.map(g=>`<optgroup label="${esc(g)}">${regs.filter(r=>(STATE[r.slug]||"Other")===g).map(r=>`<option value="${esc(r.slug)}"${r.slug===S.region?" selected":""}>${esc(r.name)}</option>`).join("")}</optgroup>`).join("");
 }
+// Home map wind flow: moving lines of the model's wind 10 m above ground, now, over eastern Australia (on unless turned off,
+// remembered as sw-homeflow). The visitor's browser fetches a 2° grid from Open-Meteo (288 points = 288 of its own 10,000
+// free daily calls, ~100 KB) and keeps it for 2 hours in sw-homeflow-data. It runs only while the map is on screen.
+const HFLOW={on:store.get("sw-homeflow")!=="0",data:null,busy:false,err:false,tried:0,F:null,Fat:0,parts:[],raf:0,last:0,frame:0,box:null,ink:"rgba(20,30,40,.7)",seen:true};
+const HF_G={lon0:130,lat0:-10,d:2,nx:16,ny:18}, HF_K=.06;
+function hfLoad(){
+  const G=HF_G, fresh=d=>d&&Date.now()-d.at<2*3600000&&Array.isArray(d.u)&&d.u.length===G.nx*G.ny;
+  if(fresh(HFLOW.data)) return Promise.resolve();
+  try{ const c=JSON.parse(store.get("sw-homeflow-data")||"null"); if(fresh(c)){ HFLOW.data=c; return Promise.resolve(); } }catch(_){}
+  if(HFLOW.busy||Date.now()-HFLOW.tried<(HFLOW.err?10*60000:60000)) return Promise.resolve();
+  const la=[], lo=[]; for(let i=0;i<G.ny;i++) for(let j=0;j<G.nx;j++){ la.push(G.lat0-i*G.d); lo.push(G.lon0+j*G.d); }
+  HFLOW.busy=true; HFLOW.tried=Date.now();
+  return fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la.join(",")}&longitude=${lo.join(",")}&hourly=wind_speed_10m,wind_direction_10m&wind_speed_unit=kn&timeformat=unixtime&forecast_hours=4&cell_selection=nearest`)
+    .then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }).then(js=>{
+      if(!Array.isArray(js)||js.length!==G.nx*G.ny) throw new Error("grid");
+      const T=js[0].hourly.time.map(t=>t*1000), uvc=(h,k,f)=>h.wind_speed_10m[k]==null||h.wind_direction_10m[k]==null?null:+(-h.wind_speed_10m[k]*f(h.wind_direction_10m[k]*Math.PI/180)).toFixed(1);
+      HFLOW.data={at:Date.now(),T,u:js.map(a=>T.map((_,k)=>uvc(a.hourly,k,Math.sin))),v:js.map(a=>T.map((_,k)=>uvc(a.hourly,k,Math.cos)))};
+      HFLOW.err=false; store.set("sw-homeflow-data",JSON.stringify(HFLOW.data));
+    }).catch(()=>{ HFLOW.err=true; }).finally(()=>{ HFLOW.busy=false; });
+}
+function hfField(){   // the grid's wind for this moment, between model hours
+  const D=HFLOW.data; if(!D) return null; const now=Date.now(), T=D.T; let k=0; while(k<T.length-2&&now>=T[k+1]) k++;
+  const f=T[k+1]!=null?clamp((now-T[k])/(T[k+1]-T[k]),0,1):0, mix=a=>a.map(x=>x[k]==null?null:x[k]+((x[k+1]??x[k])-x[k])*f);
+  return {u:mix(D.u),v:mix(D.v)};
+}
+function hfAt(F,lon,lat){
+  const G=HF_G, gx=(lon-G.lon0)/G.d, gy=(G.lat0-lat)/G.d; if(!(gx>=0&&gy>=0&&gx<=G.nx-1&&gy<=G.ny-1)) return null;
+  const i=Math.min(G.ny-2,Math.floor(gy)), j=Math.min(G.nx-2,Math.floor(gx)), a=gy-i, b=gx-j, n=[i*G.nx+j,i*G.nx+j+1,(i+1)*G.nx+j,(i+1)*G.nx+j+1];
+  if(n.some(x=>F.u[x]==null||F.v[x]==null)) return null;
+  const w=[(1-a)*(1-b),(1-a)*b,a*(1-b),a*b]; return [n.reduce((t,x,q)=>t+F.u[x]*w[q],0),n.reduce((t,x,q)=>t+F.v[x]*w[q],0)];
+}
+function hfReset(){   // size the canvas to the map; screen pixels ↔ longitude/latitude through the map's own projection
+  const cv=$("hfCv"), svg=$("picker"); if(!cv||!svg) return false; const r=svg.getBoundingClientRect(); if(!r.width||!r.height) return false;
+  if(HFLOW.box&&HFLOW.box.W===r.width&&HFLOW.box.H===r.height) return true;
+  const dpr=window.devicePixelRatio||1, c=cv.getContext("2d"); cv.width=Math.round(r.width*dpr); cv.height=Math.round(r.height*dpr); c.setTransform(dpr,0,0,dpr,0,0);
+  const s=Math.min(r.width/AUS.w,r.height/AUS.h), ox=(r.width-AUS.w*s)/2, oy=(r.height-AUS.h*s)/2, G=HF_G;
+  const [x0,y0]=ausP(G.lon0,G.lat0), [x1,y1]=ausP(G.lon0+G.d*(G.nx-1),G.lat0-G.d*(G.ny-1));
+  HFLOW.box={W:r.width,H:r.height,s,ox,oy,c,x0:Math.max(0,ox+x0*s),x1:Math.min(r.width,ox+x1*s),y0:Math.max(0,oy+y0*s),y1:Math.min(r.height,oy+y1*s)};
+  HFLOW.parts=[]; hfInk(); return true;
+}
+const hfGeo=(B,x,y)=>{ const X=(x-B.ox)/B.s, Y=(y-B.oy)/B.s; return [X/(AUS.C*AUS.K)+AUS.W0,AUS.N0-Y/AUS.K]; };
+const hfSpawn=(B,first)=>({x:B.x0+Math.random()*(B.x1-B.x0),y:B.y0+Math.random()*(B.y1-B.y0),age:first?Math.floor(Math.random()*80):0,max:50+Math.random()*60});
+function hfInk(){ const m=/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(getComputedStyle($("startTitle")).color); HFLOW.ink=m?`rgba(${m[1]},${m[2]},${m[3]},.72)`:"rgba(20,30,40,.7)"; }
+const hfLive=()=>HFLOW.on&&HFLOW.seen&&!document.hidden&&!$("start").hidden&&!!HFLOW.F;
+function hfStop(){ if(HFLOW.raf) cancelAnimationFrame(HFLOW.raf); HFLOW.raf=0; if(HFLOW.box) HFLOW.box.c.clearRect(0,0,HFLOW.box.W,HFLOW.box.H); }
+function hfUI(){
+  const b=$("hfBtn"), n=$("hfNote"); if(!b) return;
+  b.textContent=HFLOW.on?"Wind flow: on":"Wind flow: off"; b.setAttribute("aria-pressed",HFLOW.on);
+  n.textContent=!HFLOW.on?"":HFLOW.F?"Moving lines show the forecast wind near the ground right now (Open-Meteo model), not live readings."
+    :HFLOW.err?"The forecast wind couldn't load just now.":"Loading the forecast wind…";
+}
+function hfKick(){
+  if(!HFLOW.on){ hfStop(); hfUI(); return; }
+  hfLoad().then(()=>{ if(HFLOW.data){ HFLOW.F=hfField(); HFLOW.Fat=Date.now(); } hfUI();
+    if(!hfLive()||!hfReset()){ hfStop(); return; }
+    if(flowReduce()) hfStatic(); else if(!HFLOW.raf) HFLOW.raf=requestAnimationFrame(hfLoop); });
+}
+function hfLoop(ts){
+  HFLOW.raf=0; if(!hfLive()){ hfStop(); return; }
+  HFLOW.raf=requestAnimationFrame(hfLoop);
+  if(ts-HFLOW.last<30) return; HFLOW.last=ts;
+  if(++HFLOW.frame%120===0){ hfInk(); if(Date.now()-HFLOW.Fat>60000){ HFLOW.F=hfField(); HFLOW.Fat=Date.now(); } }
+  const F=HFLOW.F, B=HFLOW.box, c=B.c, P=HFLOW.parts, want=clamp(Math.round((B.x1-B.x0)*(B.y1-B.y0)/350),150,700);
+  while(P.length<want) P.push(hfSpawn(B,true)); P.length=want;
+  c.globalCompositeOperation="destination-in"; c.fillStyle="rgba(0,0,0,.94)"; c.fillRect(0,0,B.W,B.H);
+  c.globalCompositeOperation="source-over"; c.lineWidth=1.3; c.lineCap="round"; c.strokeStyle=HFLOW.ink; c.beginPath();
+  for(let n=0;n<P.length;n++){ const p=P[n], uv=hfAt(F,...hfGeo(B,p.x,p.y));
+    if(!uv||++p.age>p.max){ P[n]=hfSpawn(B,false); continue; }
+    const nx=p.x+uv[0]*HF_K, ny=p.y-uv[1]*HF_K; c.moveTo(p.x,p.y); c.lineTo(nx,ny); p.x=nx; p.y=ny;
+    if(nx<B.x0||ny<B.y0||nx>B.x1||ny>B.y1) P[n]=hfSpawn(B,false); }
+  c.stroke();
+}
+function hfStatic(){   // reduced motion: still arrows instead of moving lines
+  const F=HFLOW.F, B=HFLOW.box, c=B.c; c.clearRect(0,0,B.W,B.H); c.strokeStyle=HFLOW.ink; c.lineWidth=1.4; c.lineCap="round"; c.beginPath();
+  for(let y=B.y0+14;y<B.y1;y+=28) for(let x=B.x0+14;x<B.x1;x+=28){ const uv=hfAt(F,...hfGeo(B,x,y)); if(!uv) continue;
+    const s=Math.hypot(uv[0],uv[1]); if(s<.5) continue; const len=Math.min(18,6+s*.6), ux=uv[0]/s, uy=-uv[1]/s, x1=x+ux*len/2, y1=y+uy*len/2;
+    c.moveTo(x-ux*len/2,y-uy*len/2); c.lineTo(x1,y1); c.lineTo(x1-ux*5-uy*3.5,y1-uy*5+ux*3.5); c.moveTo(x1,y1); c.lineTo(x1-ux*5+uy*3.5,y1-uy*5-ux*3.5); }
+  c.stroke();
+}
+$("hfBtn").addEventListener("click",()=>{ HFLOW.on=!HFLOW.on; store.set("sw-homeflow",HFLOW.on?"1":"0"); hfKick(); });
+if("IntersectionObserver" in window) new IntersectionObserver(es=>{ HFLOW.seen=es.some(e=>e.isIntersecting); hfKick(); }).observe($("ausWrap"));
+if("ResizeObserver" in window) new ResizeObserver(()=>{ HFLOW.box=null; if(HFLOW.on) hfKick(); }).observe($("ausWrap"));
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) hfStop(); else hfKick(); });
+setInterval(()=>{ if(hfLive()) hfKick(); },5*60000);
 function showMain(on){ for(const id of ["filters","weekCard","mapCard","dayCard","toolbar"]) if($(id)) $(id).hidden=!on; $("start").hidden=on;
-  if(!on){ $("obs").hidden=true; $("status").innerHTML=`<span class="chip">Choose a region on the map</span>`; document.title="Sky Window"; } }
+  if(!on){ $("obs").hidden=true; $("status").innerHTML=`<span class="chip">Choose a region on the map</span>`; document.title="Sky Window"; }
+  hfKick(); }
 // Navigation: the address carries the region (#seq), so links can be shared and the phone's Back button returns to the map
 const REGION_RE=/^(seq|nq|nnsw|syd|snsw|vicc|vici)$/, OLDHASH={qld:"seq",nsw:"nnsw"};
 function hashRegion(){ const h=decodeURIComponent(location.hash.slice(1)).toLowerCase(); return OLDHASH[h]||h; }

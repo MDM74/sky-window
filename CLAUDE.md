@@ -93,6 +93,18 @@ notes or "ask Claude" wording.
 - It is the model, not a measurement: at Tamborine on 16 Dec it showed a N/S convergence line while stations read SE. The
   button's aria-label says lines are the model and arrows are live readings.
 
+## Wind flow on the home map (16 Dec 2026, Mark's request)
+
+- The front page region map has the same kind of moving lines (`HFLOW`, `hfLoad()` … `hfLoop()` in index.html; `HF` was
+  already taken by the Holfuy link helper): the model's 10 m wind *now* over eastern Australia, on a canvas (`#hfCv`) laid
+  over the SVG (`pointer-events:none`, so region taps go through), placed with the map's own projection (`ausP`/`AUS`).
+- On by default; "Wind flow: on/off" button under the map, remembered as `sw-homeflow`.
+- Data: the visitor's browser fetches Open-Meteo on a 2° grid, lon 130–160, lat −10 to −44 (288 points = 288 of its own
+  10,000 free daily calls, ~100 KB uncompressed, sent compressed), keeps it 2 hours in `sw-homeflow-data` (forecast_hours=4,
+  so it stays valid). A 1.5° grid (456 points, 179 KB) was too heavy for a page some people leave open.
+- Runs only while the map is on screen (IntersectionObserver), the page is visible and the front page is showing; still
+  arrows with prefers-reduced-motion; line colour follows the theme's text colour.
+
 ## Radar, airspace, landings and glide check (added 16 Dec 2026, Mark's request)
 
 - **Extra map layers** on every Leaflet map (`addExtras(m,ctl,opt)`: inline region map, full-screen terrain, Live wind
