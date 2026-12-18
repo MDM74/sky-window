@@ -162,6 +162,18 @@ notes or "ask Claude" wording.
 - Removed from the page when publishing: a link to a private claude.ai artifact ("Sky Window Live") and
   three "ask Claude" messages; the stale OBS snapshot is now hidden instead of shown with a notice.
 
+## Link and data check (18 Dec 2026, Mark's request)
+
+- Data: all 7 forecast files 0.4 h old with all 4 models and 7 days; obs.json 6 min old; all 257 BOM stations had
+  wind within 2 h (Cooma Airport and Taree Airport working again), all 16 FreeFlightWx beacons and 6 Holfuy widgets
+  current; radar frame 6 min old; landings/airspace from Site Guide v907 (11 Dec). Tiles, fonts, Leaflet all 200.
+- Links: 411 checked (sites, clubs, beacons, BOM station pages, each for a real page title). Only fault: the Site Guide
+  merged "Killarney - N Launch" into its "Killarney" page (all four launches), so `url` now points there.
+- No Site Guide page says a site is closed. Eagle Rise, Mt Donna Buang, Cave Hill, Colliers Gap and Mt Buangor are
+  hang-glider only launches; their `rating` already says "HG only".
+- The "cancelled" runs in Actions are the hourly backup runs set aside while a chained run was queued: harmless.
+- BOM times in obs.json (`t`) are UTC, not local.
+
 ## Launch directions (16 Dec 2026, Mark's request)
 
 - Arcs follow the existing convention: one listed direction = that point ±22.5°, "A-B" = A to B exactly, a list
