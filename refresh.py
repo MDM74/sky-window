@@ -172,7 +172,7 @@ def build_region(sites, stations, obs, tz=TZ):
                         mod[k][sk].append(None if x is None else (round(x) if sk in ("wd", "wd100", "blh", "cape", "lcc") else r1(x)))
         near = nearest_station(s, stations, tz)
         o = {k: s.get(k) for k in ("id", "name", "sub", "region", "lat", "lon", "height", "mode", "dirs", "wind",
-                                    "rating", "club", "url", "cta", "note", "holfuy", "tide_note", "cond", "tow")}
+                                    "rating", "club", "url", "cta", "note", "holfuy", "tide_note", "cond", "tow", "bar", "warn")}
         o.update(elev=ref.get("elevation"), c=cons, m=mod, tide=tides.get(s["id"]),
                  bom=dict(id=near["id"] if near else None, name=near["name"] if near else "–",
                           km=near["km"] if near else None))  # its readings are in the region's station list

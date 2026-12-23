@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 
 UA = {"User-Agent": "SkyWindow/1.0 (paragliding planning dashboard)"}  # BOM refuses agents with a URL in them
 BOM_EVERY = 25 * 60
+BEACON_POS = {"killarney": (-28.29515, 152.33855)}  # on the SE launch, 8 km from the site's marker (N launch)
 
 
 def get(url, timeout=30):
@@ -40,7 +41,8 @@ def ff_beacons():
             s = sites.get(sid)
             if s and slug not in out:
                 tz = "Australia/Brisbane" if "Queensland" in s["region"] else "Australia/Melbourne" if "Victoria" in s["region"] else "Australia/Sydney"
-                out[slug] = (label, s["lat"], s["lon"], tz)
+                lat, lon = BEACON_POS.get(slug, (s["lat"], s["lon"]))
+                out[slug] = (label, lat, lon, tz)
     return out
 
 

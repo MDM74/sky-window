@@ -55,7 +55,8 @@
   "url": "https://siteguide.org.au/Sites/Details/Lake%20George%20(Collector)",
   "cond": "E",
   "type": "Inland Ridge",
-  "tow": false
+  "tow": false,
+  "warn": "Canberra controlled airspace is low here: check the limits before flying."
  },
  {
   "id": "lake-george-south-launch",
@@ -84,7 +85,8 @@
   "url": "https://siteguide.org.au/Sites/Details/Lake%20George%20(South%20Launch)",
   "cond": "E",
   "type": "Inland Ridge",
-  "tow": false
+  "tow": false,
+  "warn": "Canberra controlled airspace is low here: check the limits before flying."
  },
  {
   "id": "lanyon",
@@ -113,7 +115,8 @@
   "url": "https://siteguide.org.au/Sites/Details/Lanyon",
   "cond": "W",
   "type": "Inland Hill",
-  "tow": false
+  "tow": false,
+  "warn": "Canberra controlled airspace is low here, and wave lift in strong wind can carry you into it quickly."
  },
  {
   "id": "one-tree-hill-gungahlin",
@@ -142,7 +145,8 @@
   "url": "https://siteguide.org.au/Sites/Details/One%20Tree%20Hill,%20Gungahlin",
   "cond": "NE-E",
   "type": "Inland Hill",
-  "tow": false
+  "tow": false,
+  "warn": "Controlled airspace starts at 3,500 ft, only about 190 m above launch. Get a site briefing before a first flight."
  },
  {
   "id": "spring-hill",
@@ -171,7 +175,8 @@
   "url": "https://siteguide.org.au/Sites/Details/Spring%20Hill",
   "cond": "SW-NW",
   "type": "Inland Hill",
-  "tow": false
+  "tow": false,
+  "warn": "Canberra controlled airspace is low here: check the limits before flying."
  },
  {
   "id": "mount-ovens",
@@ -180,7 +185,7 @@
   "region": "Sydney & central NSW",
   "lat": -33.41652,
   "lon": 149.77762,
-  "height": 450,
+  "height": null,
   "mode": "both",
   "dirs": [
    [
@@ -195,12 +200,13 @@
    15,
    19
   ],
-  "rating": "HG Restricted: Conditions: 5 - 10 knots with SO supervision ",
+  "rating": "PG4 with a safety officer, PG5: 10 kt maximum \u00b7 not for PG2/PG3 \u00b7 HG by rating",
   "club": "See site guide",
   "url": "https://siteguide.org.au/Sites/Details/Mount%20Ovens",
   "cond": "West; HG < 15 knots, PG < 10 knots",
   "type": "Inland ridge and thermic",
-  "tow": false
+  "tow": false,
+  "warn": "VHF radio required (CTAF 127.35). Not suitable for PG2 and PG3; PG4 needs a safety officer. Paraglider limit 10 kt."
  },
  {
   "id": "mount-rankin",
@@ -219,17 +225,18 @@
    ]
   ],
   "wind": [
-   10,
-   14,
-   24,
+   9,
+   15,
+   19,
    28
   ],
-  "rating": "HG Restricted: Conditions: 5 - 10 knots with strict SO super",
+  "rating": "PG2\u2013PG4 supervised, 10 kt maximum \u00b7 PG5 under 15 kt \u00b7 HG by rating",
   "club": "See site guide",
   "url": "https://siteguide.org.au/Sites/Details/Mount%20Rankin",
   "cond": "ESE, Strength: HG < 15 knots, PG < 15 knots",
   "type": "",
-  "tow": false
+  "tow": false,
+  "warn": "VHF radio required. PG2 to PG4: 10 kt maximum and only with supervision."
  },
  {
   "id": "mt-blackheath",
@@ -248,17 +255,18 @@
    ]
   ],
   "wind": [
-   10,
-   14,
-   24,
+   9,
+   15,
+   19,
    28
   ],
-  "rating": "Main launch: HG Restricted: Conditions: 5 - 10 knots with SO",
+  "rating": "PG2\u2013PG4 with a safety officer, 10 kt maximum \u00b7 PG5 under 15 kt \u00b7 HG by rating",
   "club": "See site guide",
   "url": "https://siteguide.org.au/Sites/Details/Mt%20Blackheath",
   "cond": "Main launch: WSW - WNW, HG < 15 knots, PG < 15 knots.",
   "type": "Inland Mountain",
-  "tow": false
+  "tow": false,
+  "warn": "PG2 to PG4: 10 kt maximum and only with a safety officer."
  },
  {
   "id": "sofala",
@@ -277,17 +285,18 @@
    ]
   ],
   "wind": [
-   10,
-   14,
-   24,
-   28
+   7,
+   11,
+   17,
+   19
   ],
-  "rating": "HG Restricted: Conditions: < 10 knots with SO supervision. H",
+  "rating": "PG2\u2013PG4 supervised, PG5: 10 kt maximum \u00b7 HG by rating",
   "club": "See site guide",
   "url": "https://siteguide.org.au/Sites/Details/Sofala",
   "cond": "South, HG & PG < 15 knots",
   "type": "",
-  "tow": false
+  "tow": false,
+  "warn": "Paraglider limit 10 kt. PG2 to PG4 only with supervision."
  },
  {
   "id": "crackneck-lookout",
@@ -316,15 +325,16 @@
   "url": "https://siteguide.org.au/Sites/Details/Crackneck%20Lookout",
   "cond": "E-SE",
   "type": "Coastal",
-  "tow": false
+  "tow": false,
+  "warn": "Closed on Sundays in June (whale watching)."
  },
  {
   "id": "broadwater-national-park",
   "name": "Broadwater National Park",
   "sub": "Far North Coast",
   "region": "Northern NSW",
-  "lat": -29.03389,
-  "lon": 153.45477,
+  "lat": -29.0371,
+  "lon": 153.45277,
   "height": 10,
   "mode": "ridge",
   "dirs": [
@@ -335,17 +345,18 @@
    ]
   ],
   "wind": [
-   30,
-   32,
-   41,
-   43
+   22,
+   24,
+   28,
+   30
   ],
   "rating": "PG4 / HG4",
   "club": "See site guide",
   "url": "https://siteguide.org.au/Sites/Details/Broadwater%20National%20Park",
   "cond": "-ESE 12-16 knots (PG) 16-23 knots (HG)",
   "type": "Coastal Dunes",
-  "tow": false
+  "tow": false,
+  "warn": "Do not fly if military area R638D is active: check NOTAMs first. Club membership, site induction, check-in and a VHF radio (CTAF 124.2) are all mandatory. Avoid high tide."
  },
  {
   "id": "montes",
@@ -379,7 +390,8 @@
   "url": "https://siteguide.org.au/Sites/Details/Montes",
   "cond": "PG SE to ENE 5-15kt / HG: ESE through to ENE 4-20kt.",
   "type": "Inland Ridge",
-  "tow": false
+  "tow": false,
+  "warn": "Private property: club membership, site induction and check-in are mandatory before you enter."
  },
  {
   "id": "possums",
@@ -408,7 +420,8 @@
   "url": "https://siteguide.org.au/Sites/Details/Possums",
   "cond": "NNE-E.",
   "type": "Inland Ridge - Thermic Flying and Coastal Winds.",
-  "tow": false
+  "tow": false,
+  "warn": "Private property, paragliders only: club membership and site induction are mandatory, visitors must be accompanied by a local, UHF radio required."
  },
  {
   "id": "glennies-ridge-lake-st-clair-little-euro",
@@ -437,7 +450,8 @@
   "url": "https://siteguide.org.au/Sites/Details/Glennies%20Ridge%20-%20Lake%20St%20Clair%20(Little%20Europe)",
   "cond": "SW-NW",
   "type": "Inland ridge",
-  "tow": false
+  "tow": false,
+  "warn": "Inside military restricted area R585D. When it is active you may not fly above 300 ft over the ground: check NOTAMs first."
  },
  {
   "id": "hunter-lookout",
@@ -456,17 +470,18 @@
    ]
   ],
   "wind": [
-   10,
-   14,
-   24,
-   28
+   9,
+   13,
+   17,
+   22
   ],
   "rating": "PG 5 \u2022 HG Intermediate",
   "club": "See site guide",
   "url": "https://siteguide.org.au/Sites/Details/Hunter%20Lookout",
   "cond": "Launch faces NW at 319\u00b0, 8kn ideal",
   "type": "",
-  "tow": false
+  "tow": false,
+  "warn": "Beyond the landing areas you enter Cessnock\u2019s mandatory radio zone."
  },
  {
   "id": "nne-heaton-lookout",
@@ -485,17 +500,18 @@
    ]
   ],
   "wind": [
-   10,
-   14,
-   24,
-   28
+   6,
+   7,
+   9,
+   19
   ],
-  "rating": "PG 5 rating (This will change as new landing areas are organ",
+  "rating": "PG 5 rating (This will change as new landing areas are organised) \u2022 If local instructor is on launch and gives permission PG4 can launch under supervision. \u2022 HG Intermediate",
   "club": "See site guide",
   "url": "https://siteguide.org.au/Sites/Details/NNE%20Heaton%20Lookout",
   "cond": "NNE at 43\u00b0 \u2022 4-5 knots ideal",
   "type": "Hill launch, Inland Site",
-  "tow": false
+  "tow": false,
+  "warn": "Light-wind site: 4 to 5 kt is ideal. To the west is Cessnock\u2019s mandatory radio zone."
  },
  {
   "id": "se-heaton-lookout",
@@ -514,17 +530,18 @@
    ]
   ],
   "wind": [
-   10,
-   14,
-   24,
-   28
+   6,
+   7,
+   11,
+   19
   ],
-  "rating": "PG 5 rating \u2022 (There is no view of landing area) \u2022 HG Interm",
+  "rating": "PG 5 rating \u2022 (There is no view of landing area) \u2022 HG Intermediate",
   "club": "See site guide",
   "url": "https://siteguide.org.au/Sites/Details/SE%20Heaton%20Lookout",
   "cond": "SE at 150\u00b0 \u2022 Can take SSE \u2022 4-6 knots is ideal",
   "type": "Hill launch, Inland Site",
-  "tow": false
+  "tow": false,
+  "warn": "Light-wind site: 4 to 6 kt is ideal. The landing can\u2019t be seen from launch. To the west is Cessnock\u2019s mandatory radio zone."
  },
  {
   "id": "west-heaton-lookout",
@@ -543,17 +560,18 @@
    ]
   ],
   "wind": [
-   10,
-   14,
-   24,
-   28
+   6,
+   7,
+   13,
+   19
   ],
-  "rating": "PG5, HG Int. As there is no views of Landing area. Rating wi",
+  "rating": "PG5, HG Int. As there is no views of Landing area. Rating will change as new landing areas are organised with local farm owners- this is work in progress as of August 2022.",
   "club": "See site guide",
   "url": "https://siteguide.org.au/Sites/Details/West%20Heaton%20Lookout",
   "cond": "W at 270\u00b0 \u2022 Ideal is W but can take NW \u2022 4-7 knots",
   "type": "Hill launch, Inland Site",
-  "tow": false
+  "tow": false,
+  "warn": "Light-wind site: 4 to 7 kt is ideal. The landing can\u2019t be seen from launch. To the west is Cessnock\u2019s mandatory radio zone."
  },
  {
   "id": "bartletts-reserve-ne-bonnys",
@@ -737,7 +755,8 @@
   "url": "https://siteguide.org.au/Sites/Details/Middle%20brother",
   "cond": "SW, SE",
   "type": "",
-  "tow": false
+  "tow": false,
+  "warn": "VHF radio required."
  },
  {
   "id": "nellies",
@@ -866,28 +885,24 @@
   "mode": "ridge",
   "dirs": [
    [
-    145,
-    205,
-    "SE\u2013SSW"
-   ],
-   [
-    105,
-    165,
-    "ESE\u2013SSE"
+    135,
+    175,
+    "SE\u2013S"
    ]
   ],
   "wind": [
-   14,
-   17,
-   28,
-   32
+   15,
+   19,
+   26,
+   30
   ],
-  "rating": "South facing PG2 \u2022 East face PG3 with supervision \u2022 PG5 rati",
+  "rating": "South facing PG2 \u2022 East face PG3 with supervision \u2022 PG5 rating is required to fly North of Hickson Street, Merewether \u2022 HG Supervised",
   "club": "See site guide",
   "url": "https://siteguide.org.au/Sites/Details/%20Merewether%20-%20Hickson%20Street%20Lookout",
   "cond": "S - SSE (175\u00b0 \u2013 135\u00b0 True), soarable over 10 knots",
   "type": "Coastal ridge",
-  "tow": false
+  "tow": false,
+  "warn": "At 14 to 16 kt the top launch is getting too strong: use the lower launches or don\u2019t fly."
  },
  {
   "id": "moonee-moonee",
@@ -1057,12 +1072,13 @@
    28,
    32
   ],
-  "rating": "PG4 with the following exceptions: * PG3 but only after appr",
+  "rating": "PG4 with the following exceptions: PG3 but only after approval from an SPHGC Safety Officer or SPHGC Duty Pilot before each launch. PG2 need direct on-ground supervision from an SPHGC Safety Officer or SPHGC Duty Pilot during the period of their operations. UHF radio must be used. HG Advanced.",
   "club": "See site guide",
   "url": "https://siteguide.org.au/Sites/Details/Cooks%20Terrace",
   "cond": "HG: NE-E, PG: East. Site will accommodate ENE to ESE for PG2. PG4 rated pilots may fly NE ridge in NE wind direction.",
   "type": "Coastal Cliff",
-  "tow": false
+  "tow": false,
+  "warn": "In a NE wind PG4 only. A no-fly exclusion zone applies beside the south end of the reserve."
  },
  {
   "id": "long-reef-ne",
@@ -1115,7 +1131,7 @@
    28,
    32
   ],
-  "rating": "PG2/3 under the supervision of an SPHGC Safety Officer or SP",
+  "rating": "PG2/3 under the supervision of an SPHGC Safety Officer or SPHGC Duty Pilot. HG Advanced",
   "club": "See site guide",
   "url": "https://siteguide.org.au/Sites/Details/Long%20Reef%20SE",
   "cond": "South to South East",
@@ -1133,19 +1149,9 @@
   "mode": "ridge",
   "dirs": [
    [
-    135.0,
-    180.0,
+    135,
+    180,
     "SE\u2013S"
-   ],
-   [
-    157.5,
-    180.0,
-    "SSE\u2013S"
-   ],
-   [
-    180.0,
-    225.0,
-    "S\u2013SW"
    ]
   ],
   "wind": [
@@ -1159,7 +1165,8 @@
   "url": "https://siteguide.org.au/Sites/Details/Mona%20Vale",
   "cond": "South to South East. Flight characteristics change with slight wind direction variation. Best in S-SSE. Do not launch in SSW due to rotor from upwind headlands ",
   "type": "Coastal Cliff with grass slope above. Narrow chute launch be",
-  "tow": false
+  "tow": false,
+  "warn": "Do not launch in a SSW wind: rotor from the headlands and trees."
  },
  {
   "id": "newport",
@@ -1258,8 +1265,8 @@
   "name": "Conargo (Deniliquin)",
   "sub": "Riverina",
   "region": "Southern NSW & ACT",
-  "lat": -35.31115,
-  "lon": 145.01105,
+  "lat": -35.3157,
+  "lon": 145.1622,
   "height": null,
   "mode": "thermal",
   "dirs": [],
@@ -1274,7 +1281,8 @@
   "url": "https://siteguide.org.au/Sites/Details/Conargo%20(Deniliquin)",
   "cond": "",
   "type": "Tow paddocks",
-  "tow": true
+  "tow": true,
+  "warn": "No towing on Total Fire Ban days. The strips are spread over about 30 km; the marker is the Conargo strip."
  },
  {
   "id": "cambewarra",
@@ -1303,7 +1311,8 @@
   "url": "https://siteguide.org.au/Sites/Details/Cambewarra",
   "cond": "E-S",
   "type": "Ridge soarable, thermals",
-  "tow": false
+  "tow": false,
+  "warn": "Altimeter and reserve parachute are mandatory."
  },
  {
   "id": "hill-60",
@@ -1361,7 +1370,8 @@
   "url": "https://siteguide.org.au/Sites/Details/Stanwell%20Park%20-%20Bald%20Hill",
   "cond": "S-E",
   "type": "Coastal",
-  "tow": false
+  "tow": false,
+  "warn": "Club or temporary membership required. Never fly over the top of the hill (no-fly zone at any height)."
  },
  {
   "id": "tongarra",
@@ -1454,7 +1464,8 @@
   "holfuy": null,
   "tide_note": null,
   "guide_name": "Wilson's",
-  "url_guide": "https://siteguide.org.au/Sites/Details/Wilson%27s"
+  "url_guide": "https://siteguide.org.au/Sites/Details/Wilson%27s",
+  "warn": "Amberley military airspace is likely to be active on weekdays here from 8,500 ft: check NOTAMs."
  },
  {
   "id": "eungella",
@@ -1492,7 +1503,7 @@
   "region": "North Queensland",
   "lat": -17.2,
   "lon": 145.7,
-  "height": 750,
+  "height": null,
   "mode": "both",
   "dirs": [
    [
@@ -1512,7 +1523,8 @@
   "url": "https://siteguide.org.au/Sites/Details/Gillies%20Lookout",
   "cond": "SE-NE",
   "type": "Inland mountain range",
-  "tow": false
+  "tow": false,
+  "warn": "Contact the Cairns club before flying here (national park)."
  },
  {
   "id": "rex-lookout",
@@ -1588,7 +1600,8 @@
   "holfuy": null,
   "tide_note": null,
   "guide_name": "Killarney",
-  "url_guide": "https://siteguide.org.au/Sites/Details/Killarney"
+  "url_guide": "https://siteguide.org.au/Sites/Details/Killarney",
+  "warn": "Contact Wicked Wings at least 24 hours ahead for landowner permission. The E launch is not for light or cross winds. The E, SE and W launches are about 9 km south of the marker."
  },
  {
   "id": "beechmont",
@@ -1620,7 +1633,8 @@
   "holfuy": "1342",
   "tide_note": null,
   "guide_name": "Beechmont - Rosin's Lookout",
-  "url_guide": "https://siteguide.org.au/Sites/Details/Beechmont%20-%20Rosin%27s%20Lookout"
+  "url_guide": "https://siteguide.org.au/Sites/Details/Beechmont%20-%20Rosin%27s%20Lookout",
+  "warn": "UHF radio mandatory. Controlled airspace above 6,500 ft."
  },
  {
   "id": "hinchies",
@@ -1652,7 +1666,8 @@
   "holfuy": null,
   "tide_note": null,
   "guide_name": "Hinchcliffe's (Hart's, Flattop)",
-  "url_guide": "https://siteguide.org.au/Sites/Details/Hinchcliffe%27s%20(Hart%27s,%20Flattop)"
+  "url_guide": "https://siteguide.org.au/Sites/Details/Hinchcliffe%27s%20(Hart%27s,%20Flattop)",
+  "warn": "UHF radio mandatory. Controlled airspace above 6,500 ft."
  },
  {
   "id": "tamborine",
@@ -1684,7 +1699,8 @@
   "holfuy": "1312",
   "tide_note": null,
   "guide_name": "Mt. Tamborine",
-  "url_guide": "https://siteguide.org.au/Sites/Details/Mt.%20Tamborine"
+  "url_guide": "https://siteguide.org.au/Sites/Details/Mt.%20Tamborine",
+  "warn": "UHF radio mandatory. PG2 pilots need full supervision, and an instructor or senior safety officer between 10 am and 3 pm from September to March."
  },
  {
   "id": "buchys",
@@ -1780,7 +1796,8 @@
   "holfuy": null,
   "tide_note": null,
   "guide_name": "Point Cartwright",
-  "url_guide": "https://siteguide.org.au/Sites/Details/Point%20Cartwright"
+  "url_guide": "https://siteguide.org.au/Sites/Details/Point%20Cartwright",
+  "warn": "Inside controlled airspace: only for Sunshine Coast Free Flyers members, under strict site rules."
  },
  {
   "id": "rainbow",
@@ -1846,7 +1863,8 @@
   "tide": true,
   "tide_note": null,
   "guide_name": "Sunrise Beach",
-  "url_guide": "https://siteguide.org.au/Sites/Details/Sunrise%20Beach"
+  "url_guide": "https://siteguide.org.au/Sites/Details/Sunrise%20Beach",
+  "warn": "Face-to-face site induction, club membership and online check-in are mandatory."
  },
  {
   "id": "teewah",
@@ -1966,12 +1984,13 @@
    28,
    32
   ],
-  "rating": "PG5, PG4 Endorsed (Other PG4 under supervision) / HG Advance",
+  "rating": "PG5, PG4 Endorsed (Other PG4 under supervision) / HG Advanced",
   "club": "See site guide",
   "url": "https://siteguide.org.au/Sites/Details/Craigie%20Rd,%20Mt%20Martha",
   "cond": "WSW-WNW",
   "type": "Coastal Cliff",
-  "tow": false
+  "tow": false,
+  "warn": "Sudden gust fronts of 25 kt or more occur here. PG4 pilots need an endorsement or supervision."
  },
  {
   "id": "eagles-nest",
@@ -2000,7 +2019,11 @@
   "url": "https://siteguide.org.au/Sites/Details/Eagles%20Nest",
   "cond": "SE",
   "type": "Coastal Cliff",
-  "tow": false
+  "tow": false,
+  "bar": [
+   "Closed",
+   "Launching here is currently prohibited by Parks Victoria (National Parks regulations). Do not fly until the Site Guide says it has reopened."
+  ]
  },
  {
   "id": "flinders-golf-club",
@@ -2116,7 +2139,8 @@
   "url": "https://siteguide.org.au/Sites/Details/Portsea",
   "cond": "S-SW up to 20kts maximum",
   "type": "Coastal dunes/cliffs",
-  "tow": false
+  "tow": false,
+  "warn": "No launching from the beach, and no flying over the hooded plover area."
  },
  {
   "id": "red-bluff",
@@ -2135,17 +2159,18 @@
    ]
   ],
   "wind": [
-   14,
    17,
-   28,
-   32
+   19,
+   26,
+   28
   ],
-  "rating": "PG5 with endorsement. PG4 with endorsement, and under the on",
+  "rating": "PG5 with endorsement. PG4 with endorsement, and under the on site supervision of an endorsed PG5.",
   "club": "See site guide",
   "url": "https://siteguide.org.au/Sites/Details/Red%20Bluff",
   "cond": "SSW-WSW 9-15kn",
   "type": "Coastal",
-  "tow": false
+  "tow": false,
+  "warn": "Inside Moorabbin\u2019s mandatory radio zone: VHF radio required (CTAF 118.1). Site endorsement required. No flying above or behind launch."
  },
  {
   "id": "shoreham",
@@ -2203,7 +2228,8 @@
   "url": "https://siteguide.org.au/Sites/Details/Dunvegan%20Road,%20Phillip%20Island",
   "cond": "SSW (214 deg true)",
   "type": "Coastal cliff",
-  "tow": false
+  "tow": false,
+  "warn": "You must carry the Phillip Island Nature Park permit and proof of SAFA membership."
  },
  {
   "id": "fisher-street-phillip-island",
@@ -2251,10 +2277,10 @@
    ]
   ],
   "wind": [
-   14,
-   17,
-   28,
-   32
+   19,
+   20,
+   26,
+   28
   ],
   "rating": "PG4 / HG Intermediate",
   "club": "See site guide",
@@ -2304,7 +2330,7 @@
   "region": "Victoria inland",
   "lat": -36.40973,
   "lon": 146.65192,
-  "height": 365,
+  "height": 565,
   "mode": "both",
   "dirs": [
    [
@@ -2334,7 +2360,11 @@
   "url": "https://siteguide.org.au/Sites/Details/Eagle%20Rise",
   "cond": "S, SE, SSW",
   "type": "Inland ridge",
-  "tow": false
+  "tow": false,
+  "bar": [
+   "Hang gliders only",
+   "Closed to paragliders, except students flying with the Bright schools."
+  ]
  },
  {
   "id": "great-missenden-previously-known-as-land",
@@ -2343,7 +2373,7 @@
   "region": "Victoria inland",
   "lat": -37.0973,
   "lon": 145.17165,
-  "height": 425,
+  "height": 550,
   "mode": "both",
   "dirs": [
    [
@@ -2353,17 +2383,18 @@
    ]
   ],
   "wind": [
-   10,
-   14,
-   24,
-   28
+   7,
+   11,
+   17,
+   19
   ],
   "rating": "HG Advanced / PG4, PG3 supervised by PG5",
   "club": "See site guide",
   "url": "https://siteguide.org.au/Sites/Details/Great%20Missenden%20(Previously%20known%20as%20Landscape)",
   "cond": "N-NE Launch",
   "type": "Inland hill",
-  "tow": false
+  "tow": false,
+  "warn": "Paraglider limit about 10 kt. SAFA members only. Controlled airspace drops to 4,500 ft to the south."
  },
  {
   "id": "gundowring-savhill",
@@ -2392,7 +2423,7 @@
    24,
    28
   ],
-  "rating": "PG4/HG Supervised, PG2 Require PG4 supervision, PG3 must be ",
+  "rating": "PG4/HG Supervised, PG2 Require PG4 supervision, PG3 must be in the company of PG4, HG Sup require HG Int Supervision",
   "club": "See site guide",
   "url": "https://siteguide.org.au/Sites/Details/Gundowring%20(Savhill)",
   "cond": "NNW, SSW",
@@ -2444,12 +2475,13 @@
    24,
    28
   ],
-  "rating": "PG2 / HG Supervised. PG2 require PG4/SO supervision. HG Sup ",
+  "rating": "PG2 / HG Supervised. PG2 require PG4/SO supervision. HG Sup require HG Int supervision.",
   "club": "See site guide",
   "url": "https://siteguide.org.au/Sites/Details/Manny%27s",
   "cond": "S-SSW",
   "type": "Inland ridge",
-  "tow": false
+  "tow": false,
+  "warn": "Controlled airspace from 4,500 ft over launch."
  },
  {
   "id": "mt-broughton-thistle-hill",
@@ -2487,7 +2519,7 @@
   "region": "Victoria inland",
   "lat": -36.715,
   "lon": 146.822,
-  "height": 380,
+  "height": 1290,
   "mode": "both",
   "dirs": [
    [
@@ -2502,7 +2534,7 @@
    24,
    28
   ],
-  "rating": "PG5, PG4 under FI/SSO supervision. Unsuitable for Hang glide",
+  "rating": "PG5, PG4 under FI/SSO supervision. Unsuitable for Hang gliders.",
   "club": "See site guide",
   "url": "https://siteguide.org.au/Sites/Details/Mt%20Buffalo%20%E2%80%93%20Reed%E2%80%99s%20Lookout%20Paraglider%20launch",
   "cond": "",
@@ -2517,7 +2549,7 @@
   "region": "Victoria inland",
   "lat": -36.7216,
   "lon": 146.8236,
-  "height": 380,
+  "height": 1280,
   "mode": "both",
   "dirs": [
    [
@@ -2532,12 +2564,16 @@
    24,
    28
   ],
-  "rating": "The Gorge HG Launch - HG Advanced, HG Int under HG Adv super",
+  "rating": "The Gorge HG Launch - HG Advanced, HG Int under HG Adv supervision. Unsuitable for Paragliders.",
   "club": "See site guide",
   "url": "https://siteguide.org.au/Sites/Details/Mt%20Buffalo%20-%20The%20Gorge%20HG%20Ramp",
   "cond": "NE",
   "type": "Inland mountain",
-  "tow": false
+  "tow": false,
+  "bar": [
+   "Hang gliders only",
+   "A hang-glider ramp; paragliders must never use it. The paraglider launch is Reed\u2019s Lookout."
+  ]
  },
  {
   "id": "mt-dandenong",
@@ -2546,7 +2582,7 @@
   "region": "Victoria inland",
   "lat": -37.83493,
   "lon": 145.34683,
-  "height": 445,
+  "height": 590,
   "mode": "both",
   "dirs": [
    [
@@ -2561,12 +2597,13 @@
    24,
    28
   ],
-  "rating": "Advanced HG. PG5 (with advanced inland experience and ground",
+  "rating": "Advanced HG. PG5 (with advanced inland experience and ground handling skills)",
   "club": "See site guide",
   "url": "https://siteguide.org.au/Sites/Details/Mt%20Dandenong",
   "cond": "WNW",
   "type": "Inland mountain",
-  "tow": false
+  "tow": false,
+  "warn": "Signed site induction from a PG5 pilot is mandatory for paragliders. Controlled airspace from 4,500 ft over launch and 3,500 ft in front."
  },
  {
   "id": "mt-donna-buang",
@@ -2575,7 +2612,7 @@
   "region": "Victoria inland",
   "lat": -37.71028,
   "lon": 145.65793,
-  "height": 945,
+  "height": 1080,
   "mode": "both",
   "dirs": [
    [
@@ -2600,16 +2637,20 @@
   "url": "https://siteguide.org.au/Sites/Details/Mt%20Donna%20Buang",
   "cond": "Light to moderate S or light N",
   "type": "Inland mountain range",
-  "tow": false
+  "tow": false,
+  "bar": [
+   "Hang gliders only",
+   "Advanced hang gliders only; not a paraglider launch."
+  ]
  },
  {
   "id": "mt-elliot",
   "name": "Mt Elliot",
   "sub": "East Inland",
   "region": "Victoria inland",
-  "lat": -36.18316,
-  "lon": 147.9791,
-  "height": 600,
+  "lat": -36.18592,
+  "lon": 147.97515,
+  "height": 900,
   "mode": "both",
   "dirs": [
    [
@@ -2629,20 +2670,21 @@
    24,
    28
   ],
-  "rating": "PG4 / HG Intermediate. PG2 and PG3 require PG4 supervision. ",
+  "rating": "PG4 / HG Intermediate. PG2 and PG3 require PG4 supervision. HG Sup require HG Int supervision.",
   "club": "See site guide",
   "url": "https://siteguide.org.au/Sites/Details/Mt%20Elliot",
   "cond": "NW, NE",
   "type": "Inland mountain",
-  "tow": false
+  "tow": false,
+  "warn": "VHF radio required (CTAF 126.7, Corryong)."
  },
  {
   "id": "mt-emu",
   "name": "Mt Emu",
   "sub": "East Inland",
   "region": "Victoria inland",
-  "lat": -36.66854,
-  "lon": 147.21193,
+  "lat": -36.67218,
+  "lon": 147.21843,
   "height": 1360,
   "mode": "both",
   "dirs": [
@@ -2663,7 +2705,7 @@
    24,
    28
   ],
-  "rating": "PG4 / HG Intermediate. PG2 require FI/SSO supervision. PG3 r",
+  "rating": "PG4 / HG Intermediate. PG2 require FI/SSO supervision. PG3 require PG5 supervision. HG Sup require HG Int supervision.",
   "club": "See site guide",
   "url": "https://siteguide.org.au/Sites/Details/Mt%20Emu",
   "cond": "SW (Emu 2: NW)",
@@ -2706,7 +2748,7 @@
   "region": "Victoria inland",
   "lat": -36.4187,
   "lon": 146.7114,
-  "height": 365,
+  "height": 740,
   "mode": "both",
   "dirs": [
    [
@@ -2721,12 +2763,13 @@
    24,
    28
   ],
-  "rating": "The site is rated PG5. PG4, PG3 and PG2 require FI/SSO super",
+  "rating": "The site is rated PG5. PG4, PG3 and PG2 require FI/SSO supervision. Closed to HG due to no suitable bombout.",
   "club": "See site guide",
   "url": "https://siteguide.org.au/Sites/Details/Murmungee",
   "cond": "SSW",
   "type": "Inland ridge",
-  "tow": false
+  "tow": false,
+  "warn": "Controlled airspace from 4,500 ft over launch. PG2 to PG4 need an instructor or senior safety officer."
  },
  {
   "id": "mystic",
@@ -2750,12 +2793,13 @@
    24,
    28
   ],
-  "rating": "PG4 / HG Intermediate. PG2 and PG3 require PG4 supervision. ",
+  "rating": "PG4 / HG Intermediate. PG2 and PG3 require PG4 supervision. HG Sup require HG Int supervision.",
   "club": "See site guide",
   "url": "https://siteguide.org.au/Sites/Details/Mystic",
   "cond": "N (valley wind)",
   "type": "Inland, Ridge, Mountain",
-  "tow": false
+  "tow": false,
+  "warn": "Club membership is required before flying."
  },
  {
   "id": "tawonga-gap",
@@ -2779,7 +2823,7 @@
    24,
    28
   ],
-  "rating": "PG4 / HG Advanced. PG2 and PG3 require FI/SSO supervision. H",
+  "rating": "PG4 / HG Advanced. PG2 and PG3 require FI/SSO supervision. HG Sup and HG Int require HG Adv supervision.",
   "club": "See site guide",
   "url": "https://siteguide.org.au/Sites/Details/Tawonga%20Gap",
   "cond": "NE",
@@ -2791,9 +2835,9 @@
   "name": "The Paps",
   "sub": "East Inland",
   "region": "Victoria inland",
-  "lat": -37.0479,
-  "lon": 145.98832,
-  "height": 320,
+  "lat": -37.04301,
+  "lon": 145.98521,
+  "height": 700,
   "mode": "both",
   "dirs": [
    [
@@ -2847,7 +2891,7 @@
   "region": "Victoria inland",
   "lat": -37.29645,
   "lon": 145.27962,
-  "height": 230,
+  "height": 440,
   "mode": "both",
   "dirs": [
    [
@@ -2872,7 +2916,8 @@
   "url": "https://siteguide.org.au/Sites/Details/Three%20Sisters%20(Flowerdale)",
   "cond": "Light to moderate N or S",
   "type": "Inland hill",
-  "tow": false
+  "tow": false,
+  "warn": "Closed club site: members of SkyHigh or the Melbourne hang gliding club, or guests with a member present. May close May to September. Powerlines below the north launch."
  },
  {
   "id": "yarragon",
@@ -2881,7 +2926,7 @@
   "region": "Victoria inland",
   "lat": -38.24669,
   "lon": 146.04753,
-  "height": 275,
+  "height": 420,
   "mode": "both",
   "dirs": [
    [
@@ -2901,15 +2946,16 @@
   "url": "https://siteguide.org.au/Sites/Details/Yarragon",
   "cond": "N",
   "type": "Inland Hill",
-  "tow": false
+  "tow": false,
+  "warn": "Private land: get permission before flying."
  },
  {
   "id": "barwon-heads-13th-beach",
   "name": "Barwon Heads (13th Beach)",
   "sub": "West Coast",
   "region": "Victoria coast",
-  "lat": -38.28492,
-  "lon": 144.46336,
+  "lat": -38.2885,
+  "lon": 144.4871,
   "height": null,
   "mode": "ridge",
   "dirs": [
@@ -2937,8 +2983,8 @@
   "name": "Bells Beach",
   "sub": "West Coast",
   "region": "Victoria coast",
-  "lat": -38.37362,
-  "lon": 144.27388,
+  "lat": -38.37228,
+  "lon": 144.27841,
   "height": 35,
   "mode": "ridge",
   "dirs": [
@@ -2988,7 +3034,11 @@
   "url": "https://siteguide.org.au/Sites/Details/Bells%20Beach%20-%20Winkipop",
   "cond": "SE - E",
   "type": "Coastal Cliffs",
-  "tow": false
+  "tow": false,
+  "bar": [
+   "Hang gliders only",
+   "Paragliders may not launch or land here."
+  ]
  },
  {
   "id": "flaxmans-hill",
@@ -3012,7 +3062,7 @@
    28,
    32
   ],
-  "rating": "PG4 / PG2 supervised by PG4 / HG Int / HG Sup supervised by ",
+  "rating": "PG4 / PG2 supervised by PG4 / HG Int / HG Sup supervised by HG Int",
   "club": "See site guide",
   "url": "https://siteguide.org.au/Sites/Details/Flaxmans%20Hill",
   "cond": "SW",
@@ -3041,7 +3091,7 @@
    28,
    32
   ],
-  "rating": "PG4 / PG2 supervised by PG4 / HG Int / HG Sup supervised by ",
+  "rating": "PG4 / PG2 supervised by PG4 / HG Int / HG Sup supervised by HG Int",
   "club": "See site guide",
   "url": "https://siteguide.org.au/Sites/Details/Grannies%20Grave",
   "cond": "S",
@@ -3070,12 +3120,13 @@
    28,
    32
   ],
-  "rating": "PG4 / PG2 supervised by PG4 / HG Int / HG Sup supervised by ",
+  "rating": "PG4 / PG2 supervised by PG4 / HG Int / HG Sup supervised by HG Int",
   "club": "See site guide",
   "url": "https://siteguide.org.au/Sites/Details/Johanna",
   "cond": "S-SSW",
   "type": "Coastal Cliffs",
-  "tow": false
+  "tow": false,
+  "warn": "The saddle track was closed by Parks Victoria in March 2022: check access first."
  },
  {
   "id": "levy-s-point-beach",
@@ -3234,7 +3285,7 @@
   "region": "Victoria coast",
   "lat": -38.34933,
   "lon": 141.50874,
-  "height": 120,
+  "height": null,
   "mode": "ridge",
   "dirs": [
    [
@@ -3299,15 +3350,16 @@
   "url": "https://siteguide.org.au/Sites/Details/Portland",
   "cond": "Various - all except N",
   "type": "Dunes &amp; cliffs",
-  "tow": false
+  "tow": false,
+  "warn": "Ten launches facing different ways, up to 11 km from the marker: the score covers all of them, so check which one suits the wind."
  },
  {
   "id": "spion-kop-fairhaven-aireys-moggs",
   "name": "Spion Kop (Fairhaven, Aireys, Moggs)",
   "sub": "West Coast",
   "region": "Victoria coast",
-  "lat": -38.46822,
-  "lon": 144.0796,
+  "lat": -38.46803,
+  "lon": 144.06941,
   "height": 45,
   "mode": "ridge",
   "dirs": [
@@ -3328,7 +3380,8 @@
   "url": "https://siteguide.org.au/Sites/Details/Spion%20Kop%20(Fairhaven,%20Aireys,%20Moggs)",
   "cond": "SSW to SSE",
   "type": "Coastal Hill",
-  "tow": false
+  "tow": false,
+  "warn": "Students prohibited."
  },
  {
   "id": "teddys-lookout",
@@ -3366,7 +3419,7 @@
   "region": "Victoria inland",
   "lat": -37.22799,
   "lon": 143.43532,
-  "height": 300,
+  "height": 625,
   "mode": "both",
   "dirs": [
    [
@@ -3386,7 +3439,8 @@
   "url": "https://siteguide.org.au/Sites/Details/Ben%20More",
   "cond": "SW",
   "type": "Inland Ridge",
-  "tow": false
+  "tow": false,
+  "warn": "No flying on Total Fire Ban days. First flights must be supervised by a Western Vic club member."
  },
  {
   "id": "ben-nevis",
@@ -3395,7 +3449,7 @@
   "region": "Victoria inland",
   "lat": -37.22987,
   "lon": 143.19479,
-  "height": 410,
+  "height": 730,
   "mode": "both",
   "dirs": [
    [
@@ -3420,7 +3474,8 @@
   "url": "https://siteguide.org.au/Sites/Details/Ben%20Nevis",
   "cond": "W, NW",
   "type": "Inland Mountain",
-  "tow": false
+  "tow": false,
+  "warn": "No flying on Total Fire Ban days. First flights must be supervised by a Western Vic club member."
  },
  {
   "id": "birchip-tow-paddock",
@@ -3452,7 +3507,7 @@
   "region": "Victoria inland",
   "lat": -37.32378,
   "lon": 143.25566,
-  "height": 360,
+  "height": null,
   "mode": "both",
   "dirs": [
    [
@@ -3477,7 +3532,11 @@
   "url": "https://siteguide.org.au/Sites/Details/Cave%20Hill",
   "cond": "W, WSW",
   "type": "Inland Mountain",
-  "tow": false
+  "tow": false,
+  "bar": [
+   "Closed",
+   "Launching here is currently prohibited by Parks Victoria (National Parks regulations). Do not fly until the Site Guide says it has reopened. It is also a hang-glider only launch."
+  ]
  },
  {
   "id": "colliers-gap",
@@ -3486,7 +3545,7 @@
   "region": "Victoria inland",
   "lat": -37.21038,
   "lon": 143.21873,
-  "height": 335,
+  "height": 700,
   "mode": "both",
   "dirs": [
    [
@@ -3506,7 +3565,11 @@
   "url": "https://siteguide.org.au/Sites/Details/Colliers%20Gap",
   "cond": "N to NE",
   "type": "Inland Mountain",
-  "tow": false
+  "tow": false,
+  "bar": [
+   "Hang gliders only",
+   "Paragliding is not permitted from this launch."
+  ]
  },
  {
   "id": "gordon",
@@ -3515,7 +3578,7 @@
   "region": "Victoria inland",
   "lat": -37.58884,
   "lon": 144.08157,
-  "height": 120,
+  "height": 670,
   "mode": "both",
   "dirs": [
    [
@@ -3559,7 +3622,7 @@
   "region": "Victoria inland",
   "lat": -37.29549,
   "lon": 143.22218,
-  "height": 560,
+  "height": 970,
   "mode": "both",
   "dirs": [
    [
@@ -3584,7 +3647,11 @@
   "url": "https://siteguide.org.au/Sites/Details/Mt%20Buangor",
   "cond": "S, SSW",
   "type": "Inland Mountain",
-  "tow": false
+  "tow": false,
+  "bar": [
+   "Closed",
+   "Launching here is currently prohibited by Parks Victoria (National Parks regulations). Do not fly until the Site Guide says it has reopened. It is also a hang-glider only launch."
+  ]
  },
  {
   "id": "mt-buninyong",
@@ -3593,7 +3660,7 @@
   "region": "Victoria inland",
   "lat": -37.65315,
   "lon": 143.92785,
-  "height": 180,
+  "height": null,
   "mode": "both",
   "dirs": [
    [
@@ -3622,7 +3689,7 @@
   "region": "Victoria inland",
   "lat": -37.43984,
   "lon": 143.81637,
-  "height": 90,
+  "height": 545,
   "mode": "both",
   "dirs": [
    [
@@ -3652,7 +3719,8 @@
   "url": "https://siteguide.org.au/Sites/Details/Mt%20Hollowback",
   "cond": "S to WSW (West ok but avoid power line), N (caution rotor)",
   "type": "Inland hill",
-  "tow": false
+  "tow": false,
+  "warn": "VHF radio required (CTAF 127.75). No landing in the lower paddocks south of launch. North wind: beware rotor."
  },
  {
   "id": "mt-lonarch",
@@ -3661,7 +3729,7 @@
   "region": "Victoria inland",
   "lat": -37.25859,
   "lon": 143.33936,
-  "height": 410,
+  "height": 780,
   "mode": "both",
   "dirs": [
    [
@@ -3686,7 +3754,8 @@
   "url": "https://siteguide.org.au/Sites/Details/Mt%20Lonarch",
   "cond": "E or light NE",
   "type": "Inland Mountain",
-  "tow": false
+  "tow": false,
+  "warn": "No flying on Total Fire Ban days. First flights must be supervised by a Western Vic club member."
  },
  {
   "id": "mt-sugarloaf",
@@ -3695,7 +3764,7 @@
   "region": "Victoria inland",
   "lat": -37.23609,
   "lon": 143.18332,
-  "height": 380,
+  "height": 700,
   "mode": "both",
   "dirs": [
    [
@@ -3715,7 +3784,8 @@
   "url": "https://siteguide.org.au/Sites/Details/Mt%20Sugarloaf",
   "cond": "N",
   "type": "Inland Mountain",
-  "tow": false
+  "tow": false,
+  "warn": "No flying on Total Fire Ban days. First flights must be supervised by a Western Vic club member."
  },
  {
   "id": "mt-tarrengower",
@@ -3724,7 +3794,7 @@
   "region": "Victoria inland",
   "lat": -36.99556,
   "lon": 144.04486,
-  "height": 250,
+  "height": 530,
   "mode": "both",
   "dirs": [
    [
@@ -3744,7 +3814,8 @@
   "url": "https://siteguide.org.au/Sites/Details/Mt%20Tarrengower",
   "cond": "WSW to WNW",
   "type": "Inland hill",
-  "tow": false
+  "tow": false,
+  "warn": "North wind is dangerous here."
  },
  {
   "id": "werribee-gorge",
@@ -3753,7 +3824,7 @@
   "region": "Victoria inland",
   "lat": -37.68894,
   "lon": 144.37765,
-  "height": 150,
+  "height": 280,
   "mode": "both",
   "dirs": [
    [
@@ -3768,17 +3839,18 @@
    ]
   ],
   "wind": [
-   10,
-   14,
-   24,
-   28
+   9,
+   15,
+   19,
+   24
   ],
   "rating": "PG5 / HG Advanced",
   "club": "See site guide",
   "url": "https://siteguide.org.au/Sites/Details/Werribee%20Gorge",
   "cond": "N, NE",
   "type": "Inland - Side of Gorge",
-  "tow": false
+  "tow": false,
+  "warn": "Launch by 11 am: the wind can swing to SW within 10 minutes around midday. Not above 10 to 15 kt."
  },
  {
   "id": "towers",
@@ -3838,7 +3910,8 @@
   "cta": null,
   "note": null,
   "holfuy": null,
-  "tide_note": null
+  "tide_note": null,
+  "warn": "Self-assessment, a supervised first flight and check-in are mandatory. Do not fly at high tide."
  },
  {
   "id": "kings",
@@ -3869,7 +3942,8 @@
   "note": null,
   "holfuy": null,
   "tide": true,
-  "tide_note": "Do not fly at high tide: no contingency landing."
+  "tide_note": "Do not fly at high tide: no contingency landing.",
+  "warn": "Check-in is mandatory. Any west in the wind puts the bowl in rotor. Do not fly at high tide: there is no other landing."
  },
  {
   "id": "barney",
@@ -3893,6 +3967,7 @@
   "cta": null,
   "note": "Not a listed SAFA site; launch directions unknown, so wind direction is not scored.",
   "holfuy": null,
-  "tide_note": null
+  "tide_note": null,
+  "warn": "Not in the national Site Guide. Launch position and direction are unconfirmed: get local advice."
  }
 ]
