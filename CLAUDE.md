@@ -162,6 +162,30 @@ notes or "ask Claude" wording.
 - Removed from the page when publishing: a link to a private claude.ai artifact ("Sky Window Live") and
   three "ask Claude" messages; the stale OBS snapshot is now hidden instead of shown with a notice.
 
+## Safety review (23 Dec 2026, Mark's request)
+
+Every site compared with the Site Guide's own export (`/Kml/Open`, `/Kml/Closed`, one entry per launch) and its full text.
+The 18 Dec check looked only for "closed" and missed "temporarily prohibited for use by Parks Victoria": search for
+*prohibited, in breach, not permitted, forbidden, HG only* as well.
+
+- **`bar: [label, reason]`** in sites.json = never scored, ✕ everywhere, sorted last. Closed: Eagles Nest, Cave Hill, Mt Buangor
+  (Parks Victoria). Hang gliders only: Colliers Gap, Eagle Rise, Mt Donna Buang, Winkipop, Mt Buffalo Gorge ramp.
+- **`warn`** = must-know rules (radio, airspace, induction, wind limit), shown in a red box at the top of the site panel; 58 sites.
+- **Heights are above sea level.** The import had taken "agl" figures (or read "1,380m" as 380) for 24 sites, which skewed top of
+  lift and landing glide. Where the guide gives no sea-level height, or it disagrees with the terrain, `height` is null and
+  the page shows the terrain model's figure (Gillies: guide 750 m, terrain ~510 m at its pin; Mt Buffalo: guide 1,380 m, terrain ~1,290 and ~1,220 m).
+- Wind limits set from the guide's paraglider figures (Broadwater had the hang-glider range). The Heatons, Hunter Lookout and
+  Werribee maxima are cautious estimates around the guide's "ideal": Felix's group should confirm.
+- Mona Vale no longer includes SSW (guide: rotor, do not launch); Merewether is 135–175°. Markers that were the average of
+  several launches moved to a real launch, except Portland (ten launches).
+- The page overlays `SAFE_KEYS` from sites.json on the forecast (`applySafety()`), so corrections show without waiting for a refresh.
+- Readings: no launch verdict on an old reading (30 min beacons, 90 min BOM); nothing over 3 h is drawn; older ones are faded.
+- Flight mode: a GPS error used to replace `#fyBody`, after which the view never came back. Errors now go to `#fyGps`, which also
+  warns when the fix is over a minute old; the glide check is never better than MARGINAL without a recent wind reading.
+- Verified unchanged: airspace.json and landings.json rebuild identically from source with nothing dropped; FreeFlightWx is in mph
+  on all 16 beacons; 45 sampled BOM stations match BOM; UK model values match Open-Meteo exactly. Taree Airport's wind sensor is out again.
+- Not covered by the page: NOTAM status, Total Fire Bans, radio zones (RMZ are not in airspace.json), same-day closures.
+
 ## Link and data check (18 Dec 2026, Mark's request)
 
 - Data: all 7 forecast files 0.4 h old with all 4 models and 7 days; obs.json 6 min old; all 257 BOM stations had
