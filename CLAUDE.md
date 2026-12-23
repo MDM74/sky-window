@@ -174,8 +174,9 @@ The 18 Dec check looked only for "closed" and missed "temporarily prohibited for
 - **Heights are above sea level.** The import had taken "agl" figures (or read "1,380m" as 380) for 24 sites, which skewed top of
   lift and landing glide. Where the guide gives no sea-level height, or it disagrees with the terrain, `height` is null and
   the page shows the terrain model's figure (Gillies: guide 750 m, terrain ~510 m at its pin; Mt Buffalo: guide 1,380 m, terrain ~1,290 and ~1,220 m).
-- Wind limits set from the guide's paraglider figures (Broadwater had the hang-glider range). The Heatons, Hunter Lookout and
-  Werribee maxima are cautious estimates around the guide's "ideal": Felix's group should confirm.
+- Wind limits set from the guide's paraglider figures (Broadwater had the hang-glider range). SE Heaton (~6 kt) and West Heaton
+  (7 kt) have hard limits in the guide's *Hazards* section, not its header; the first pass missed them and had 10. Read the hazards
+  text too. Estimates a pilot should confirm: NNE Heaton (6, as SE), Hunter Lookout (12), Werribee (13; guide "not above 10–15").
 - Mona Vale no longer includes SSW (guide: rotor, do not launch); Merewether is 135–175°. Markers that were the average of
   several launches moved to a real launch, except Portland (ten launches).
 - The page overlays `SAFE_KEYS` from sites.json on the forecast (`applySafety()`), so corrections show without waiting for a refresh.

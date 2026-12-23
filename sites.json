@@ -470,8 +470,8 @@
    ]
   ],
   "wind": [
-   9,
    13,
+   15,
    17,
    22
   ],
@@ -481,7 +481,7 @@
   "cond": "Launch faces NW at 319\u00b0, 8kn ideal",
   "type": "",
   "tow": false,
-  "warn": "Beyond the landing areas you enter Cessnock\u2019s mandatory radio zone."
+  "warn": "Below 8 kt there is not enough lift to stay up, and the landing is a long glide. Beyond the landing areas you enter Cessnock\u2019s mandatory radio zone."
  },
  {
   "id": "nne-heaton-lookout",
@@ -503,7 +503,7 @@
    6,
    7,
    9,
-   19
+   11
   ],
   "rating": "PG 5 rating (This will change as new landing areas are organised) \u2022 If local instructor is on launch and gives permission PG4 can launch under supervision. \u2022 HG Intermediate",
   "club": "See site guide",
@@ -511,7 +511,7 @@
   "cond": "NNE at 43\u00b0 \u2022 4-5 knots ideal",
   "type": "Hill launch, Inland Site",
   "tow": false,
-  "warn": "Light-wind site: 4 to 5 kt is ideal. To the west is Cessnock\u2019s mandatory radio zone."
+  "warn": "Light-wind site: 4 to 5 kt is ideal. Stronger wind means extreme turbulence off the cliff and a headwind to the landing. To the west is Cessnock\u2019s mandatory radio zone."
  },
  {
   "id": "se-heaton-lookout",
@@ -532,8 +532,8 @@
   "wind": [
    6,
    7,
-   11,
-   19
+   9,
+   11
   ],
   "rating": "PG 5 rating \u2022 (There is no view of landing area) \u2022 HG Intermediate",
   "club": "See site guide",
@@ -541,7 +541,7 @@
   "cond": "SE at 150\u00b0 \u2022 Can take SSE \u2022 4-6 knots is ideal",
   "type": "Hill launch, Inland Site",
   "tow": false,
-  "warn": "Light-wind site: 4 to 6 kt is ideal. The landing can\u2019t be seen from launch. To the west is Cessnock\u2019s mandatory radio zone."
+  "warn": "Too strong from about 6 kt: extreme turbulence off the cliff and a headwind to the landing, which can\u2019t be seen from launch. To the west is Cessnock\u2019s mandatory radio zone."
  },
  {
   "id": "west-heaton-lookout",
@@ -562,8 +562,8 @@
   "wind": [
    6,
    7,
-   13,
-   19
+   11,
+   13
   ],
   "rating": "PG5, HG Int. As there is no views of Landing area. Rating will change as new landing areas are organised with local farm owners- this is work in progress as of August 2022.",
   "club": "See site guide",
@@ -571,7 +571,7 @@
   "cond": "W at 270\u00b0 \u2022 Ideal is W but can take NW \u2022 4-7 knots",
   "type": "Hill launch, Inland Site",
   "tow": false,
-  "warn": "Light-wind site: 4 to 7 kt is ideal. The landing can\u2019t be seen from launch. To the west is Cessnock\u2019s mandatory radio zone."
+  "warn": "Too strong above 7 kt: extreme turbulence off the cliff and a headwind to the landing, which can\u2019t be seen from launch. To the west is Cessnock\u2019s mandatory radio zone."
  },
  {
   "id": "bartletts-reserve-ne-bonnys",
@@ -1360,10 +1360,10 @@
    ]
   ],
   "wind": [
-   14,
+   15,
    17,
-   28,
-   32
+   24,
+   28
   ],
   "rating": "PG4 / HG Intermediate",
   "club": "See site guide",
@@ -1371,7 +1371,7 @@
   "cond": "S-E",
   "type": "Coastal",
   "tow": false,
-  "warn": "Club or temporary membership required. Never fly over the top of the hill (no-fly zone at any height)."
+  "warn": "Club or temporary membership required. Never fly over the top of the hill (no-fly zone at any height). Paraglider range 5 to 15 kt."
  },
  {
   "id": "tongarra",

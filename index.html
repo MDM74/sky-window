@@ -569,7 +569,8 @@ function speedF(ws,[mn,lo,hi,mx]){
   if(ws<mn) return 0; if(ws<lo) return .5+.5*(ws-mn)/Math.max(1,lo-mn);
   if(ws<=hi) return 1; if(ws<=mx) return 1-.6*(ws-hi)/Math.max(1,mx-hi); return 0;
 }
-function gustF(ws,wg,mx){ if(wg==null||ws==null) return 1; const g=wg-ws; let f=g<=10?1:g<=18?1-(g-10)/16:.4; if(wg>mx+8) f*=.3; return f; }
+const gustMax=mx=>Math.min(mx+8,mx*1.3); // gusts above this count heavily against a site; tighter where the limit itself is low
+function gustF(ws,wg,mx){ if(wg==null||ws==null) return 1; const g=wg-ws; let f=g<=10?1:g<=18?1-(g-10)/16:.4; if(wg>gustMax(mx)) f*=.3; return f; }
 function rainF(pr,pp){ let f=1; if(pr>=.5) return 0; if(pr>=.2) f=.5; if(pp>=60) f*=.7; return f; }
 
 // Parakite reference ranges by size, in knots (pilot over ~68-70 kg).
@@ -626,7 +627,7 @@ function hourCalc(site,i){
     const d=dirFactor(site,wd,ws,true);
     const [mn,lo,hi,mx]=site.wind;
     const spd=ws==null?0:ws>mx?0:ws>hi?1-.6*(ws-hi)/Math.max(1,mx-hi):1;
-    const gf=(wg!=null&&ws!=null&&wg-ws>15?.6:1)*(wg!=null&&wg>mx+8?.3:1); // gusts well over the site's limit count against it, as on the coast
+    const gf=(wg!=null&&ws!=null&&wg-ws>15?.6:1)*(wg!=null&&wg>gustMax(mx)?.3:1); // gusts well over the site's limit count against it, as on the coast
     const hF=usable==null?0:clamp((usable-400)/1400,0,1);
     const lF=lapse==null?.6:clamp((lapse-4)/3,.15,1);
     const sF=clamp(sw/650,0,1)*(1-.6*clamp((lcc-50)/50,0,1));
