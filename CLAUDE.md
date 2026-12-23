@@ -162,6 +162,16 @@ notes or "ask Claude" wording.
 - Removed from the page when publishing: a link to a private claude.ai artifact ("Sky Window Live") and
   three "ask Claude" messages; the stale OBS snapshot is now hidden instead of shown with a notice.
 
+## Coastal wind trial (23 Dec 2026, Mark's request)
+
+- `?trial=coast` switches it on (`S.trial`); the normal address is unchanged. Paragliders at `mode:"ridge"` sites are scored on, and shown,
+  95% of the 100 m model wind (`COAST_K`) instead of the 10 m wind; direction stays 10 m. Each card also shows the normal site's score.
+- Why: against 19 exposed coastal BOM stations, 14-23 Dec, daytime, launch-suitable directions, real wind was 1.32x the 10 m forecast and
+  0.94x the 100 m one. Of hours scored Good, 6% (now) and 7% (trial) were really over 17 kt; truly good hours found rose from 24% to 67%.
+  16% of the trial's Good hours were really under 8 kt (6% now). The 10 m wind was about right at Rhyll, Port Fairy and Aireys Inlet.
+- The pre-rebuild site used 80 m wind on the coast for the same reason (commit be015f1). Hill sites were not checked.
+- Next: Felix compares it with real flying days; then make it the default or remove it.
+
 ## Safety review (23 Dec 2026, Mark's request)
 
 Every site compared with the Site Guide's own export (`/Kml/Open`, `/Kml/Closed`, one entry per launch) and its full text.

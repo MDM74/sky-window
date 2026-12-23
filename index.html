@@ -89,6 +89,7 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
     <button type="button" data-theme="light" aria-pressed="false" title="Light mode" aria-label="Light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
     <button type="button" data-theme="dark" aria-pressed="false" title="Dark mode" aria-label="Dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
   </div>
+  <div class="alert" id="trialBar" hidden><b>Trial version: coastal wind.</b> At coastal sites, paraglider scores and wind speeds here use the wind higher up, which matched coastal weather stations better. The normal site's score is shown beside each one. It rates many more days as Good and has not been checked by pilots, so don't decide to fly on it. <a href="./" id="trialOff">Back to the normal site</a></div>
   <div class="status" id="status"><span class="chip">Choose a region to load its forecast</span></div>
 </header>
 
@@ -594,6 +595,7 @@ function ridgeWind(site){
   return PK_WIND[site.id]||[Math.max(20,site.wind[0]+8),Math.max(24,site.wind[1]+8),37,41];
 }
 
+const COAST_K=.95;
 function hourCalc(site,i){
   const c=k=>site.c[k]?.[i]??null;
   let ws=c("ws"),wd=c("wd"),wg=c("wg");
@@ -612,6 +614,9 @@ function hourCalc(site,i){
   const rw=ridgeWind(site);
   const pk100=S.wing==="pk"&&site.mode!=="thermal"&&!ho&&c("ws100")!=null;
   if(pk100){ ws=c("ws100"); wd=c("wd100")??wd; wg=Math.max(wg??0,ws); }
+  // Coastal wind trial (?trial=coast): near-ground model wind reads light on open coast, 95% of the 100 m wind matched stations
+  const ct=!!S.trial&&S.wing!=="pk"&&site.mode==="ridge"&&!ho&&c("ws100")!=null;
+  if(ct){ ws=COAST_K*c("ws100"); wg=Math.max(wg??0,ws); }
   const kc=pk100?(COMPRESS[site.id]||1):1, wsE=ws==null?null:ws*kc, wgE=wg==null?null:wg*kc;
   let ridge=0, dirInfo=dirFactor(site,wd,ws,false);
   if(site.mode!=="thermal") ridge=100*dirInfo.f*speedF(wsE,rw)*gustF(wsE,wgE,rw[3])*rainF(pr,pp)*stormF;
@@ -644,12 +649,13 @@ function hourCalc(site,i){
   for(const [,m] of Object.entries(site.m)){
     let mws=m.ws[i],mwd=m.wd[i],mwg=m.wg[i]; const mpr=m.pr[i]??0;
     if(pk100){ mws=m.ws100?.[i]??null; mwd=m.wd100?.[i]??mwd; mwg=Math.max(mwg??0,mws??0); if(mws!=null){ mws*=kc; mwg*=kc; } }
+    if(ct){ mws=m.ws100?.[i]!=null?COAST_K*m.ws100[i]:null; if(mws!=null) mwg=Math.max(mwg??0,mws); }
     if(mws==null) continue; n++;
     const df=dirFactor(site,mwd,mws,kind==="thermal").f;
     const sf=kind==="thermal"?(mws<=site.wind[3]?1:0):speedF(mws,rw);
     if(df*sf*(kind==="thermal"?1:gustF(mws,mwg,rw[3]))*rainF(mpr,0)>=.55) agree++;
   }
-  return {i,hr,score,kind,ridge,thermal,ws,wd,wg,pr,pp,cape,top,usable,lapse,w850,d850:c("d850"),lcc,flags,dir:dirInfo,agree,n,storm,obs:!!ho,pk100};
+  return {i,hr,score,kind,ridge,thermal,ws,wd,wg,pr,pp,cape,top,usable,lapse,w850,d850:c("d850"),lcc,flags,dir:dirInfo,agree,n,storm,obs:!!ho,pk100,ct};
 }
 // Safety details (closures, warnings, limits, heights, positions) come straight from sites.json, so a correction shows at once
 // instead of waiting for the next forecast refresh; the forecast file's own copy is the fallback.
@@ -657,6 +663,8 @@ const SAFE_KEYS=["bar","warn","height","lat","lon","dirs","wind","rating","note"
 function applySafety(sites,all){ const by=new Map((all||[]).map(x=>[x.id,x])); for(const s of sites){ const x=by.get(s.id); if(x) for(const k of SAFE_KEYS) s[k]=x[k]; } }
 const DC=new Map();
 function dayCalc(site,date){ const k=site.id+"|"+date; if(!DC.has(k)) DC.set(k,dayCalcRaw(site,date)); return DC.get(k); }
+// the normal site's result, shown beside the trial's
+function dayStandard(site,date){ const k="std|"+site.id+"|"+date; if(!DC.has(k)){ S.trial=false; try{ DC.set(k,dayCalcRaw(site,date)); } finally{ S.trial=true; } } return DC.get(k); }
 function dayCalcRaw(site,date){
   const idx=[]; site.t.forEach((t,i)=>{ if(t.startsWith(date)) idx.push(i); });
   const hrs=idx.map(i=>hourCalc(site,i)).filter(h=>h.hr>=6&&h.hr<=18);
@@ -746,10 +754,11 @@ function keyline(s,dc){
 function siteCard(s,dc){
   const conf=confText(dc.agreeRatio,dc.date), isOpen=S.open.has(s.id);
   const dirs=s.dirs.length?s.dirs.map(d=>d[2]).join(", "):s.tow?"any direction (tow)":"any direction";
+  const std=S.trial&&!s.bar&&dc.hrs.some(h=>h.ct)?dayStandard(s,dc.date):null;
   return `<details class="site" id="site-${esc(s.id)}" data-id="${esc(s.id)}"${isOpen?" open":""}>
    <summary>
      <div class="site-title"><h3>${esc(s.name)}</h3><span class="sub">${esc(s.sub||"")} · ${esc(dirs)} · ${esc(s.rating)}</span></div>
-     <div class="verdict"><span class="pill ${s.bar?"bar":dc.verdict}">${s.bar?esc(s.bar[0]):`${verdictText[dc.verdict]} ${dc.best}`}</span><span class="conf">${s.bar?"not scored":`${conf} confidence`}</span></div>
+     <div class="verdict"><span class="pill ${s.bar?"bar":dc.verdict}">${s.bar?esc(s.bar[0]):`${verdictText[dc.verdict]} ${dc.best}`}</span><span class="conf">${s.bar?"not scored":`${conf} confidence`}</span>${std?`<span class="conf std">Normal site: ${verdictText[std.verdict]} ${std.best}</span>`:""}</div>
      <div class="keyline">${keyline(s,dc)}</div>
      ${stripHTML(dc)}
    </summary>
@@ -774,7 +783,7 @@ function detailHTML(s,dc){
     const ok=h.dir.light?"y":h.dir.f>=1?"y":h.dir.f>=.5?"m":"n";
     const okTxt=!s.dirs.length?"":`<span class="dirok ${ok}">${h.dir.light?"light, thermal":ok==="y"?"on":ok==="m"?"cross":"off"}</span>`;
     const col=h.score>=60?"var(--go)":h.score>=35?"var(--maybe)":"var(--no)";
-    const models=mk.map(k=>{const m=s.m[k];const w=h.pk100?m.ws100?.[h.i]:m.ws[h.i],d=h.pk100?m.wd100?.[h.i]:m.wd[h.i];return w==null?"–":`${kt(w)}${comp(d)}`}).join(" · ");
+    const models=mk.map(k=>{const m=s.m[k];const w=h.pk100?m.ws100?.[h.i]:h.ct?(m.ws100?.[h.i]!=null?COAST_K*m.ws100[h.i]:null):m.ws[h.i],d=h.pk100?m.wd100?.[h.i]:m.wd[h.i];return w==null?"–":`${kt(w)}${comp(d)}`}).join(" · ");
     return `<tr class="${winHrs.has(h.hr)?"best":""}"><td>${String(h.hr).padStart(2,"0")}:00</td>
       <td><span class="scorebar"><b style="width:${h.score}%;background:${col}"></b></span>${h.score}</td>
       <td>${arrow(h.wd)}${comp(h.wd)} ${kt(h.ws)}${h.wg!=null&&!h.pk100?` g${kt(h.wg)}`:""} ${okTxt}${h.obs?' <span class="obs-tag">Holfuy obs</span>':""}</td>
@@ -782,7 +791,7 @@ function detailHTML(s,dc){
       ${thermalCols?`<td>${h.top!=null?topText(s,h.top):"–"}</td><td>${fmt(h.lapse,1)}</td><td>${h.w850!=null?`${comp(h.d850)} ${kt(h.w850)}`:"–"}</td>`:""}
       <td>${fmt(h.lcc)}%</td><td>${h.pr>=.1?fmt(h.pr,1)+" mm":"–"} ${h.pp?`<span class="models">${fmt(h.pp)}%</span>`:""}</td><td>${h.cape>=300?`<span class="${h.storm?"flag":""}">${fmt(h.cape)}</span>`:fmt(h.cape)}</td></tr>`;
   }).join("");
-  const head=`<tr><th>Time</th><th>Score</th><th>${pkHead?"Wind at 100 m, kt":"Wind, kt"}</th><th>Models, kt (${mk.map(k=>mname[k]).join(" · ")})</th>${thermalCols?"<th>Top of lift</th><th>Lapse °C/km</th><th>Wind ~1,500 m, kt</th>":""}<th>Low cloud</th><th>Rain</th><th>CAPE</th></tr>`;
+  const head=`<tr><th>Time</th><th>Score</th><th>${pkHead?"Wind at 100 m, kt":dc.hrs.some(h=>h.ct)?"Coastal wind (trial), kt":"Wind, kt"}</th><th>Models, kt (${mk.map(k=>mname[k]).join(" · ")})</th>${thermalCols?"<th>Top of lift</th><th>Lapse °C/km</th><th>Wind ~1,500 m, kt</th>":""}<th>Low cloud</th><th>Rain</th><th>CAPE</th></tr>`;
   const ob=s.bom?.obs||S.data.stations.find(x=>x.id===s.bom?.id)?.obs||[];
   let obsHTML="<span class='note'>No recent observation available.</span>";
   if(ob.length){
@@ -1764,6 +1773,8 @@ $("filters").addEventListener("click",e=>{
 // scrolled-to cards and panels stop below the sticky filter bar, not under it
 { const tb=$("toolbar"); const setH=()=>document.documentElement.style.setProperty("--tbh",tb.offsetHeight+"px");
   try{ new ResizeObserver(setH).observe(tb); }catch(_){ setH(); } }
+S.trial=/[?&]trial=coast(&|$)/.test(location.search);
+if(S.trial){ $("trialBar").hidden=false; $("homeLink").href="./?trial=coast"; $("trialOff").addEventListener("click",e=>{ e.preventDefault(); location.href=location.pathname+location.hash; }); }
 (async function init(){
   const f=store.get("sw-filter"); if(f){ S.filter=f; document.querySelectorAll("#filters [data-f]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===f)); }
   const pw=store.get("sw-pkwing"); S.pkWing=pw&&WINGS.some(x=>x.id===pw)?pw:"m2-18";
