@@ -173,7 +173,7 @@ The 18 Dec check looked only for "closed" and missed "temporarily prohibited for
 - **`warn`** = must-know rules (radio, airspace, induction, wind limit), shown in a red box at the top of the site panel; 58 sites.
 - **Heights are above sea level.** The import had taken "agl" figures (or read "1,380m" as 380) for 24 sites, which skewed top of
   lift and landing glide. Where the guide gives no sea-level height, or it disagrees with the terrain, `height` is null and
-  the page shows the terrain model's figure (Gillies: guide 750 m, terrain ~510 m at its pin).
+  the page shows the terrain model's figure (Gillies: guide 750 m, terrain ~510 m at its pin; Mt Buffalo: guide 1,380 m, terrain ~1,290 and ~1,220 m).
 - Wind limits set from the guide's paraglider figures (Broadwater had the hang-glider range). The Heatons, Hunter Lookout and
   Werribee maxima are cautious estimates around the guide's "ideal": Felix's group should confirm.
 - Mona Vale no longer includes SSW (guide: rotor, do not launch); Merewether is 135–175°. Markers that were the average of

@@ -2519,7 +2519,7 @@
   "region": "Victoria inland",
   "lat": -36.715,
   "lon": 146.822,
-  "height": 1290,
+  "height": null,
   "mode": "both",
   "dirs": [
    [
@@ -2549,7 +2549,7 @@
   "region": "Victoria inland",
   "lat": -36.7216,
   "lon": 146.8236,
-  "height": 1280,
+  "height": null,
   "mode": "both",
   "dirs": [
    [
