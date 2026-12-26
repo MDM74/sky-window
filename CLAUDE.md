@@ -267,6 +267,20 @@ The 18 Dec check looked only for "closed" and missed "temporarily prohibited for
 - `stations.json` entries still carry an old embedded `obs` (13 Dec, from the artifact); refresh.py uses it only if
   a BOM fetch fails, and `reporting_wind()` treats it as stale.
 
+## Garmin watch feed (26 Dec 2026, Mark's request)
+
+- `watch.mjs` (Node, no packages) cuts the site's data into small files for the "Sky Window" fēnix 6X app, one per 1° square with a site
+  within ~55 km, named by its south-west corner. The app's source is not in this repo (Mark's computer, `/mnt/spare/sky-window-watch`).
+  - `node watch.mjs live w obs.json` → `w/<lat>_<lon>.txt` (under 5 KB): readings and today's/tomorrow's paraglider scores. Run by obs.yml
+    every 10 min and published beside obs.json on the `live` branch. If it fails, obs.json still goes out. Lines: `V` version, times and
+    hashes; `S` station; `L` launch (fields are listed in the app's `Feed.mc`). Text, because raw.githubusercontent serves everything as text/plain.
+  - `node watch.mjs places watch` → `watch/land-*.json`, `watch/air-*.json` (under 20 KB), committed by places.yml when they change and
+    served by Pages. Airspace outlines are simplified by up to 40 m. The live file carries their hashes, so the watch downloads them only when changed.
+- Scores and readings come from index.html's own functions, cut out by marker text (`cut()`) and run in Node. If those markers are renamed
+  the watch feed stops with "index.html changed", so run `node watch.mjs live /tmp/w <obs.json>` after editing the scoring code.
+- The watch applies the page's `flyReach()`, `flyAirspace()` and `launchCheck()` rules itself: change them there too (its `tools/check.mjs` compares both).
+- Changing the file format: raise the `V|1` number only together with a new app version; the app ignores versions it doesn't know.
+
 ## Working on it
 
 - Test the page locally: serve the repo folder (`python3 -m http.server`) and open it in Playwright at
