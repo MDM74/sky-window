@@ -2,6 +2,8 @@ name: Live observations
 # Every ~10 minutes: python3 obs.py rebuilds obs.json (nearest BOM stations, re-fetched every 25+ min,
 # and FreeFlightWx launch stations) and force-pushes it as the only file on the `live` branch, so it adds
 # no history to main. The page reads it from raw.githubusercontent.com.
+# Beside it goes w/: small per-square files for the Garmin watch app (watch.mjs). If that step fails, the
+# watch files are left out that time and obs.json is still published.
 # One job loops for ~5 h 30 min, then queues the next run. The hourly schedule only restarts the chain
 # if it breaks: it exits at once when obs.json is under 20 min old.
 on:
@@ -34,8 +36,8 @@ jobs:
             echo "Observations are fresh: another run is looping"; exit 0
           fi
           publish() {
-            tmp=$(mktemp -d); cp obs.json "$tmp/"; (
-              cd "$tmp" && git init -q -b live && git add obs.json &&
+            tmp=$(mktemp -d); cp obs.json "$tmp/"; [ -d w ] && cp -r w "$tmp/"; (
+              cd "$tmp" && git init -q -b live && git add . &&
               git -c user.name="sky-window-bot" -c user.email="actions@users.noreply.github.com" commit -q -m "Live observations" &&
               git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" live ) || echo "publish failed"
             rm -rf "$tmp"
@@ -43,7 +45,11 @@ jobs:
           end=$((SECONDS + 330*60))
           while [ $SECONDS -lt $end ]; do
             git pull -q --ff-only origin main || true      # picks up new forecast files / site changes
-            if python3 obs.py prev.json obs.json; then cp obs.json prev.json; publish; fi
+            if python3 obs.py prev.json obs.json; then
+              cp obs.json prev.json; rm -rf w
+              node watch.mjs live w obs.json || { echo "watch feed failed"; rm -rf w; }
+              publish
+            fi
             sleep 600
           done
           gh workflow run obs.yml --repo "$REPO" --ref main

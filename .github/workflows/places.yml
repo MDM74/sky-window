@@ -21,13 +21,13 @@ jobs:
       - uses: actions/checkout@v5
       - name: Build landings.json and airspace.json
         timeout-minutes: 8
-        run: python3 places.py .
+        run: python3 places.py . && rm -rf watch && node watch.mjs places watch   # watch/: the same data cut into squares for the Garmin app
       - name: Commit if changed
         timeout-minutes: 5
         run: |
           git config user.name "sky-window-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add landings.json airspace.json
+          git add landings.json airspace.json watch
           git diff --cached --quiet && { echo "No changes"; exit 0; }
           git commit -m "Update landings and airspace from the Site Guide"
           for i in 1 2 3; do
