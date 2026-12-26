@@ -98,6 +98,9 @@ notes or "ask Claude" wording.
 - The front page region map has the same kind of moving lines (`HFLOW`, `hfLoad()` … `hfLoop()` in index.html; `HF` was
   already taken by the Holfuy link helper): the model's 10 m wind *now* over eastern Australia, on a canvas (`#hfCv`) laid
   over the SVG (`pointer-events:none`, so region taps go through), placed with the map's own projection (`ausP`/`AUS`).
+- Size (26 Dec 2026): `.ausmap-wrap` needs its `width:100%`; without it the flex panel shrank the map to 300 px. Max 560 px, less on
+  short windows (`72vh`, never under 420). Label sizes are in map units, so they scale with the map: bigger units under 600 px wide.
+  Check label overlaps at 320 px after moving anything in `RLAB`.
 - On by default; "Wind flow: on/off" button under the map, remembered as `sw-homeflow`.
 - Data: the visitor's browser fetches Open-Meteo on a 2° grid, lon 130–160, lat −10 to −44 (288 points = 288 of its own
   10,000 free daily calls, ~100 KB uncompressed, sent compressed), keeps it 2 hours in `sw-homeflow-data` (forecast_hours=4,
