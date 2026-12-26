@@ -102,15 +102,17 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
 .ausmap .rg path{stroke:var(--panel);stroke-width:.8;stroke-linejoin:round;transition:filter .15s,opacity .15s}
 .ausmap .rg:hover path,.ausmap .rg:focus-visible path{filter:brightness(1.12) saturate(1.15);stroke:var(--ink);stroke-width:1.6}
 .ausmap .rg.last path{stroke:var(--ink);stroke-width:1.4;stroke-dasharray:3 2}
-.ausmap .rg text{font-family:var(--f-display);font-weight:700;font-size:12.5px;fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:3px;stroke-linejoin:round}
-.ausmap .rg text .n{font-family:var(--f-body);font-weight:400;font-size:9.5px;fill:var(--muted)}
+.ausmap .rg text{font-family:var(--f-display);font-weight:700;font-size:15px;fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:3px;stroke-linejoin:round}
+.ausmap .rg text .n{font-family:var(--f-body);font-weight:400;font-size:12px;fill:var(--muted)}
 .ausmap .rg:hover text,.ausmap .rg:focus-visible text{text-decoration:underline}
 .ausmap .lead{stroke:var(--ink);stroke-width:.7;opacity:.55}
 .ausmap .hit{fill:transparent;stroke:none}
 .ausmap .sdot{fill:#fff;stroke:#132430;stroke-width:.6;pointer-events:none}
-.ausmap .oth{font-family:var(--f-body);font-size:9px;fill:var(--muted);pointer-events:none}
-.ausmap-wrap{position:relative;max-width:520px;margin:0 auto}
+.ausmap .oth{font-family:var(--f-body);font-size:11px;fill:var(--muted);pointer-events:none}
+.ausmap-wrap{position:relative;width:100%;max-width:clamp(420px,72vh,560px);margin:0 auto} /* without a width the panel's flex layout shrinks it to 300px */
 .ausmap-wrap .ausmap{max-width:none}
+@media (min-width:600px){.ausmap .rg text{font-size:13px}.ausmap .rg text .n{font-size:10.5px}.ausmap .oth{font-size:9.5px}}
+@media (max-width:480px){.ausmap-wrap{width:calc(100% + 20px);margin-inline:-10px}} /* phones: use most of the panel's side padding */
 #hfCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:10px}
 .hf-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;margin-top:8px;text-align:center}
 .hf-bar .btn{min-height:36px;padding:5px 12px}
@@ -1662,8 +1664,8 @@ const AUS={"W0":128.6,"N0":-9.6,"C":0.891007,"K":12.0,"w":373.2,"h":415.2,"land"
 const RCOL={nq:"#f08c3a",seq:"#e5484d",nnsw:"#e0ad1b",syd:"#30a46c",snsw:"#3e7bd9",vici:"#c44fc0",vicc:"#1fa3b3"};
 const RSHORT={nq:"North Queensland",seq:"South-East Qld",nnsw:"Northern NSW",syd:"Sydney & central",snsw:"Southern NSW & ACT",vici:"Victoria inland",vicc:"Victoria coast"};
 // label position [lon,lat], text anchor, leader-line end [lon,lat]
-const RLAB={nq:[151.6,-16.6,"start",146.2,-18.4],seq:[154.4,-25.2,"start",153.0,-26.4],nnsw:[154.4,-29.6,"start",153.1,-29.9],
-  syd:[154.4,-32.9,"start",151.4,-33.3],snsw:[154.4,-36.3,"start",150.0,-35.7],vicc:[149.6,-41.0,"start",146.0,-38.7],vici:[137.4,-34.2,"end",142.8,-36.0]};
+const RLAB={nq:[151.6,-16.6,"start",146.2,-18.4],seq:[154.4,-25.2,"start",153.0,-26.4],nnsw:[154.4,-29.3,"start",153.1,-29.9],
+  syd:[153.5,-32.9,"start",151.4,-33.3],snsw:[152.6,-36.3,"start",150.0,-35.7],vicc:[149.6,-41.0,"start",146.0,-38.7],vici:[137.4,-34.2,"end",142.8,-36.0]};
 const ausP=(lon,lat)=>[(lon-AUS.W0)*AUS.C*AUS.K,(AUS.N0-lat)*AUS.K];
 let SITES_ALL=null;
 function renderPicker(){
@@ -1674,13 +1676,13 @@ function renderPicker(){
     return `<g class="rg${r.slug===last?" last":""}" data-region="${esc(r.slug)}" role="button" tabindex="0" aria-label="${esc(r.name)}: ${r.sites} sites. Open forecast">
       <path d="${AUS.regions[r.slug]}" fill="${RCOL[r.slug]}"/>
       <line class="lead" x1="${(L[2]==="start"?lx-3:lx+3).toFixed(1)}" y1="${(ly-4).toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}"/>
-      <rect class="hit" x="${(L[2]==="start"?lx-4:lx-104).toFixed(1)}" y="${(ly-15).toFixed(1)}" width="108" height="28"/>
-      <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${L[2]}">${esc(RSHORT[r.slug]||r.name)}<tspan class="n" x="${lx.toFixed(1)}" dy="11">${r.sites} sites</tspan></text></g>`;}).join("");
+      <rect class="hit" x="${(L[2]==="start"?lx-4:lx-112).toFixed(1)}" y="${(ly-16).toFixed(1)}" width="116" height="34"/>
+      <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${L[2]}">${esc(RSHORT[r.slug]||r.name)}<tspan class="n" x="${lx.toFixed(1)}" dy="13">${r.sites} sites</tspan></text></g>`;}).join("");
   const dots=(SITES_ALL||[]).map(x=>{const [a,b]=ausP(x.lon,x.lat); return `<circle class="sdot" cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="1.5"/>`;}).join("");
-  const [tx,ty]=ausP(146.3,-42.0), [ax,ay]=ausP(133.5,-24.5);
+  const [tx,ty]=ausP(146.3,-42.0), [ax,ay]=ausP(133.4,-20.5), [bx,by]=ausP(133.4,-28.8);
   $("picker").setAttribute("viewBox",`0 0 ${AUS.w} ${AUS.h}`);
   $("picker").innerHTML=`<path class="rest" d="${AUS.land}"/>${g}<path class="states" d="${AUS.states}"/>${dots}
-    <text class="oth" x="${ax.toFixed(1)}" y="${ay.toFixed(1)}" text-anchor="middle">Northern Territory · SA</text><text class="oth" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle">Tas</text>`;
+    <text class="oth" x="${ax.toFixed(1)}" y="${ay.toFixed(1)}" text-anchor="middle">Northern Territory</text><text class="oth" x="${bx.toFixed(1)}" y="${by.toFixed(1)}" text-anchor="middle">South Australia</text><text class="oth" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle">Tas</text>`;
   const lr=regs.find(r=>r.slug===last);
   $("homeActions").innerHTML=lr?`<button type="button" class="btn home-btn" data-region="${esc(lr.slug)}">Continue to ${esc(lr.name)} →</button>`:"";
   const STATE={seq:"Queensland",nq:"Queensland",nnsw:"New South Wales & ACT",syd:"New South Wales & ACT",snsw:"New South Wales & ACT",vicc:"Victoria",vici:"Victoria"};
