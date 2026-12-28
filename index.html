@@ -292,7 +292,8 @@ body.fly-on{overflow:hidden}
 .fy-you{width:44px;height:44px}
 #fyMap .fy-flowctl .fy-btn{min-height:46px;max-width:150px;font-size:.9rem;line-height:1.15;padding:4px 10px;text-align:left;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 #fyMap .fy-flowctl .fy-btn small{display:block;font-weight:700;font-size:.75rem;opacity:.85}
-#fyMap .fy-flowctl .fy-btn[aria-pressed="true"]{background:var(--fi);color:var(--fb)}
+#fyMap .fy-flowctl .fy-btn[aria-pressed="true"]{background:#0c1424;border-color:#0c1424;color:#fff}
+#fyMap .fy-flowctl .fy-btn[aria-pressed="true"].ground{background:#8a008e;border-color:#8a008e}   /* the button matches the lines */
 .fy-flowcv{pointer-events:none}
 .fy-hero{display:grid;grid-template-columns:minmax(0,44vw) minmax(0,1fr);gap:6px 12px;align-items:center;padding:10px 12px;border-bottom:3px solid var(--fl)}
 .fy-hero .nm{grid-column:1/-1;font:800 1.15rem/1.2 var(--f-body);overflow-wrap:anywhere}
@@ -1095,7 +1096,9 @@ function flyTerrain(pts,R,lat0,lon0){
 // when the pilot has moved well away from the grid's centre.
 const FLOW={mode:(()=>{ try{ const v=localStorage.getItem("sw-flyflow"); return v==="surf"||v==="alt"?v:"off"; }catch(e){ return "off"; } })(),
   data:null,at:0,tried:0,busy:false,err:null,field:null,alt:null,map:null,cv:null,ctx:null,box:null,parts:[],raf:0,last:0};
-const FLOW_LV=[975,950,925,900,850,800,700], FLOW_K=.08, FLOW_INK="rgba(12,20,36,.82)";
+const FLOW_LV=[975,950,925,900,850,800,700], FLOW_K=.08;
+const flowGround=()=>FLOW.mode==="surf"||(!!FLOW.field&&FLOW.alt==null);   // what the lines really show: without a GPS height, MY HEIGHT shows ground wind too
+const flowInk=()=>flowGround()?"rgba(163,0,168,.85)":"rgba(12,20,36,.82)";   // ground: magenta, at your height: near black
 const flowUV=(s,d)=>[-s*Math.sin(d*Math.PI/180),-s*Math.cos(d*Math.PI/180)];   // knots → [east, north] the air moves towards
 const flowReduce=()=>!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
 function flowFetch(lat0,lon0,R){
@@ -1164,7 +1167,7 @@ function flowLoop(ts){
   const F=FLOW.field, B=FLOW.box, c=FLOW.ctx, P=FLOW.parts, want=clamp(Math.round(B.W*B.H/450),120,900);
   while(P.length<want) P.push(flowSpawn(B,true)); P.length=want;
   c.globalCompositeOperation="destination-in"; c.fillStyle="rgba(0,0,0,.95)"; c.fillRect(0,0,B.W,B.H);   // fade the trails
-  c.globalCompositeOperation="source-over"; c.lineWidth=1.7; c.lineCap="round"; c.strokeStyle=FLOW_INK; c.beginPath();
+  c.globalCompositeOperation="source-over"; c.lineWidth=1.7; c.lineCap="round"; c.strokeStyle=flowInk(); c.beginPath();
   for(let n=0;n<P.length;n++){ const p=P[n], uv=flowAt(F,...flowGeo(B,p.x,p.y));
     if(!uv||++p.age>p.max){ P[n]=flowSpawn(B,false); continue; }
     const nx=p.x+uv[0]*FLOW_K, ny=p.y-uv[1]*FLOW_K; c.moveTo(p.x,p.y); c.lineTo(nx,ny); p.x=nx; p.y=ny;
@@ -1172,7 +1175,7 @@ function flowLoop(ts){
   c.stroke();
 }
 function flowStatic(){   // reduced motion: still arrows on a grid instead of moving lines
-  const F=FLOW.field, B=FLOW.box, c=FLOW.ctx; c.clearRect(0,0,B.W,B.H); c.strokeStyle=FLOW_INK; c.lineWidth=2.2; c.lineCap="round"; c.beginPath();
+  const F=FLOW.field, B=FLOW.box, c=FLOW.ctx; c.clearRect(0,0,B.W,B.H); c.strokeStyle=flowInk(); c.lineWidth=2.2; c.lineCap="round"; c.beginPath();
   for(let y=35;y<B.H;y+=70) for(let x=35;x<B.W;x+=70){ const uv=flowAt(F,...flowGeo(B,x,y)); if(!uv) continue;
     const s=Math.hypot(uv[0],uv[1]); if(s<.5) continue; const len=Math.min(34,10+s*1.2), ux=uv[0]/s, uy=-uv[1]/s, x1=x+ux*len/2, y1=y+uy*len/2;
     c.moveTo(x-ux*len/2,y-uy*len/2); c.lineTo(x1,y1); c.lineTo(x1-ux*8-uy*6,y1-uy*8+ux*6); c.moveTo(x1,y1); c.lineTo(x1-ux*8+uy*6,y1-uy*8-ux*6); }
@@ -1180,7 +1183,7 @@ function flowStatic(){   // reduced motion: still arrows on a grid instead of mo
 }
 function flowUI(){   // the map button says what the lines show and the model's wind where you are
   const b=$("fyFlow"); if(!b) return; const m=FLOW.mode;
-  b.setAttribute("aria-pressed",m!=="off");
+  b.setAttribute("aria-pressed",m!=="off"); b.classList.toggle("ground",m!=="off"&&flowGround());
   if(m==="off"){ b.textContent="FLOW OFF"; b.setAttribute("aria-label","Forecast wind flow is off. Press to show it at ground level"); return; }
   const pos=LV.pos, uv=FLOW.field&&pos?flowAt(FLOW.field,pos[0],pos[1]):null, s=uv?Math.hypot(uv[0],uv[1]):null, dir=uv?(Math.atan2(-uv[0],-uv[1])*180/Math.PI+360)%360:null;
   const top=m==="surf"?"FLOW · GROUND":FLOW.alt!=null?`FLOW · ${Math.round(FLOW.alt).toLocaleString()} m`:"FLOW · MY HEIGHT";
@@ -1193,7 +1196,8 @@ function flowUpdate(lat0,lon0,R){
   const D=FLOW.data, now=Date.now(), moved=D?Math.hypot(...kmXY(D.lat0,D.lon0,lat0,lon0)):Infinity;
   const stale=!D||now-FLOW.at>30*60000||moved>D.R*.6||R>D.R;
   if(stale&&!FLOW.busy&&now-FLOW.tried>(FLOW.err?5*60000:60000)) flowFetch(lat0,lon0,R).then(()=>{ if(FLY.on) renderFly(); });
-  FLOW.field=flowField(); flowUI(); flowKick();
+  const was=flowInk(); FLOW.field=flowField(); if(flowInk()!==was&&FLOW.box) FLOW.ctx.clearRect(0,0,FLOW.box.W,FLOW.box.H);   // no left-over trails in the other colour
+  flowUI(); flowKick();
 }
 document.addEventListener("click",e=>{ if(!e.target.closest("#fyFlow")) return;
   FLOW.mode={off:"surf",surf:"alt",alt:"off"}[FLOW.mode]; try{ localStorage.setItem("sw-flyflow",FLOW.mode); }catch(_){} flowUI(); renderFly(); });
