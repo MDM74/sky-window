@@ -1494,7 +1494,8 @@
   "url": "https://siteguide.org.au/Sites/Details/Eungella",
   "cond": "ENE-SE",
   "type": "Inland",
-  "tow": false
+  "tow": false,
+  "warn": "Two launches. The Chalet ramp is for hang gliders only: paragliders use the small caravan park launch. High-voltage lines rise from the valley between the two."
  },
  {
   "id": "gillies-lookout",
@@ -1553,7 +1554,8 @@
   "url": "https://siteguide.org.au/Sites/Details/Rex%20Lookout",
   "cond": "E-SE",
   "type": "Coastal",
-  "tow": false
+  "tow": false,
+  "warn": "Cairns Hang Gliding Club membership is required (temporary is available). Visiting pilots must be briefed and supervised by a club member, and should not fly north alone on early visits."
  },
  {
   "id": "killarney",
@@ -1732,7 +1734,8 @@
   "holfuy": "1622",
   "tide_note": null,
   "guide_name": "Buchy's, at Gerrards Lookout",
-  "url_guide": "https://siteguide.org.au/Sites/Details/Buchy%27s,%20at%20Gerrards%20Lookout%20"
+  "url_guide": "https://siteguide.org.au/Sites/Details/Buchy%27s,%20at%20Gerrards%20Lookout%20",
+  "warn": "Face-to-face site induction is mandatory for all pilots before flying. SAFA and Sunshine Coast Free Flyers membership and a UHF radio (channel 14) are required. Shared with radio-controlled gliders."
  },
  {
   "id": "widgee",
@@ -1764,7 +1767,8 @@
   "holfuy": null,
   "tide_note": null,
   "guide_name": "Mt. Widgee",
-  "url_guide": "https://siteguide.org.au/Sites/Details/Mt.%20Widgee"
+  "url_guide": "https://siteguide.org.au/Sites/Details/Mt.%20Widgee",
+  "warn": "SAFA and Sunshine Coast Free Flyers membership are both required, and a UHF radio is mandatory."
  },
  {
   "id": "cartwright",
@@ -1830,7 +1834,8 @@
   "tide": true,
   "tide_note": "Some high tides leave no safe beach landing below launch.",
   "guide_name": "Rainbow Beach - Carlo Sand Blow",
-  "url_guide": "https://siteguide.org.au/Sites/Details/Rainbow%20Beach%20-%20Carlo%20Sand%20Blow"
+  "url_guide": "https://siteguide.org.au/Sites/Details/Rainbow%20Beach%20-%20Carlo%20Sand%20Blow",
+  "warn": "SAFA and Sunshine Coast Free Flyers membership are both required, and you must carry a UHF radio (channel 14). At most 30 pilots on site."
  },
  {
   "id": "sunrise",
@@ -1897,7 +1902,8 @@
   "tide": true,
   "tide_note": "4WD beach access: check tide before driving.",
   "guide_name": "Teewah Beach",
-  "url_guide": "https://siteguide.org.au/Sites/Details/Teewah%20Beach"
+  "url_guide": "https://siteguide.org.au/Sites/Details/Teewah%20Beach",
+  "warn": "SAFA and Sunshine Coast Free Flyers membership are both required. At most 10 pilots on site."
  },
  {
   "id": "cairns-bay",
@@ -2110,7 +2116,8 @@
   "url": "https://siteguide.org.au/Sites/Details/Kilcunda",
   "cond": "S-SW",
   "type": "Coastal Dunes",
-  "tow": false
+  "tow": false,
+  "warn": "Do not launch from the old railway embankment near town: Parks Victoria prohibits it. From August to April, do not fly past the point right of launch towards Trestle Bridge (nesting plovers)."
  },
  {
   "id": "portsea",
@@ -2540,7 +2547,8 @@
   "cond": "",
   "type": "Inland mountain",
   "tow": false,
-  "note": "The site guide gives no wind direction; the launch faces about ENE (morning sun). Very little room for crosswind: get a local briefing."
+  "note": "The site guide gives no wind direction; the launch faces about ENE (morning sun). Very little room for crosswind: get a local briefing.",
+  "warn": "Top landing is forbidden in Mt Buffalo National Park. PG4 pilots may launch only under instructor or senior safety officer supervision."
  },
  {
   "id": "mt-buffalo-the-gorge-hg-ramp",
@@ -3880,7 +3888,8 @@
   "cta": null,
   "note": null,
   "holfuy": null,
-  "tide_note": null
+  "tide_note": null,
+  "warn": "SAFA and Sunshine Coast Free Flyers membership are both required. Tight launch and a tricky landing with several hazards."
  },
  {
   "id": "moffats",
