@@ -29,6 +29,8 @@ notes or "ask Claude" wording.
   Hourly cron is a safety net that skips when `regions.json` is under 3.5 h old.
   **Open-Meteo budget:** ~1,070 weighted calls per refresh (125 sites × 4 models × 2 for >10 variables,
   plus tides); 6 a day ≈ 6,400 of the free 10,000. More sites or more frequent refreshes will hit the limit.
+- If the fetch step fails (21 and 22 Dec 2026: Open-Meteo answered 429 to GitHub's shared address), the next run starts after 40 min
+  instead of ~3 h 55; before 28 Dec it waited the full time, leaving the forecasts ~8 h old.
 - No `quality_check` like the old version: if every model fails, refresh.py crashes and the previous
   files stay live.
 
@@ -196,6 +198,9 @@ The 18 Dec check looked only for "closed" and missed "temporarily prohibited for
 - **`bar: [label, reason]`** in sites.json = never scored, ✕ everywhere, sorted last. Closed: Eagles Nest, Cave Hill, Mt Buangor
   (Parks Victoria). Hang gliders only: Colliers Gap, Eagle Rise, Mt Donna Buang, Winkipop, Mt Buffalo Gorge ramp.
 - **`warn`** = must-know rules (radio, airspace, induction, wind limit), shown in a red box at the top of the site panel; 58 sites.
+- 28 Dec 2026: nine more `warn` boxes (67 sites now) from the Site Guide text and freeflyers.com.au site pages: Kilcunda, Eungella, Rex Lookout,
+  Mt Buffalo Reed's, Rainbow Beach, Teewah, Mt Widgee, Buchy's, Towers. The first pass missed rules in the body text and on club pages. Eungella's
+  marker is still the average of its two launches, ~200 m apart. Bells Beach's "HG only" text refers to Winkipop, not to Southside.
 - **Heights are above sea level.** The import had taken "agl" figures (or read "1,380m" as 380) for 24 sites, which skewed top of
   lift and landing glide. Where the guide gives no sea-level height, or it disagrees with the terrain, `height` is null and
   the page shows the terrain model's figure (Gillies: guide 750 m, terrain ~510 m at its pin; Mt Buffalo: guide 1,380 m, terrain ~1,290 and ~1,220 m).
