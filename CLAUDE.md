@@ -83,6 +83,9 @@ notes or "ask Claude" wording.
 - Apple Weather-style moving lines on Flight mode's **Terrain** map (`FLOW`, `flowFetch()` … `flowUpdate()` in index.html),
   switched by a map button that cycles FLOW OFF → GROUND → MY HEIGHT (remembered as `sw-flyflow`, default off). The button's
   second line gives the model's wind at the pilot's position.
+- Colours (28 Dec 2026, Mark's request): ground wind is magenta, wind at the pilot's height is near black, and the button's background
+  matches. The colour follows what is really drawn, so MY HEIGHT without a GPS height is magenta (`flowGround()`, `flowInk()`).
+  White was tried for ground and was too faint on the pale terrain.
 - Data: the phone itself fetches Open-Meteo `best_match` on a 7×7 grid spanning ±1.6 × the range ring around the pilot
   (10 m wind plus 975–700 hPa wind and geopotential height, 3 hours, `cell_selection=nearest`): ~127 weighted calls and ~80 KB
   per fetch, from the phone's own IP allowance, not the refresh job's. Refetched when 30 min old, when the pilot has moved
