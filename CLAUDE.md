@@ -207,6 +207,8 @@ The 18 Dec check looked only for "closed" and missed "temporarily prohibited for
 - 30 Dec 2026: required radios added to seven `warn` boxes that had missed them: Teewah, Point Cartwright, Moffat, Kings, Sunrise (UHF ch 14), Montes
   (UHF ch 20) and Cooks Terrace (its PG2 rule only). Moffat also says PG2/PG3 may not fly. When reading a source, check which heading or bullet a rule
   sits under: Long Reef's mandatory VHF is for *powered* paragliders only, so it is left out.
+- 30 Dec 2026: Kings Beach rating changed from "Experienced pilots" to PG4 (its club page: "This is a PG4 Site"), and its box now gives the
+  SAFA + club membership and visitor briefing rules.
 - **Heights are above sea level.** The import had taken "agl" figures (or read "1,380m" as 380) for 24 sites, which skewed top of
   lift and landing glide. Where the guide gives no sea-level height, or it disagrees with the terrain, `height` is null and
   the page shows the terrain model's figure (Gillies: guide 750 m, terrain ~510 m at its pin; Mt Buffalo: guide 1,380 m, terrain ~1,290 and ~1,220 m).
