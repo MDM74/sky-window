@@ -391,7 +391,7 @@
   "cond": "PG SE to ENE 5-15kt / HG: ESE through to ENE 4-20kt.",
   "type": "Inland Ridge",
   "tow": false,
-  "warn": "Private property: club membership, site induction and check-in are mandatory before you enter."
+  "warn": "Private property: club membership, site induction and check-in are mandatory before you enter. You must carry a UHF radio (channel 20)."
  },
  {
   "id": "possums",
@@ -1078,7 +1078,7 @@
   "cond": "HG: NE-E, PG: East. Site will accommodate ENE to ESE for PG2. PG4 rated pilots may fly NE ridge in NE wind direction.",
   "type": "Coastal Cliff",
   "tow": false,
-  "warn": "In a NE wind PG4 only. A no-fly exclusion zone applies beside the south end of the reserve."
+  "warn": "In a NE wind PG4 only. PG2 pilots need on-ground supervision and must use a UHF radio. A no-fly exclusion zone applies beside the south end of the reserve."
  },
  {
   "id": "long-reef-ne",
@@ -1801,7 +1801,7 @@
   "tide_note": null,
   "guide_name": "Point Cartwright",
   "url_guide": "https://siteguide.org.au/Sites/Details/Point%20Cartwright",
-  "warn": "Inside controlled airspace: only for Sunshine Coast Free Flyers members, under strict site rules."
+  "warn": "Inside controlled airspace: only for Sunshine Coast Free Flyers members, under strict site rules. You must carry a UHF radio (channel 14)."
  },
  {
   "id": "rainbow",
@@ -1869,7 +1869,7 @@
   "tide_note": null,
   "guide_name": "Sunrise Beach",
   "url_guide": "https://siteguide.org.au/Sites/Details/Sunrise%20Beach",
-  "warn": "Face-to-face site induction, club membership and online check-in are mandatory."
+  "warn": "Face-to-face site induction, club membership and online check-in are mandatory, and you must carry a UHF radio (channel 14)."
  },
  {
   "id": "teewah",
@@ -1903,7 +1903,7 @@
   "tide_note": "4WD beach access: check tide before driving.",
   "guide_name": "Teewah Beach",
   "url_guide": "https://siteguide.org.au/Sites/Details/Teewah%20Beach",
-  "warn": "SAFA and Sunshine Coast Free Flyers membership are both required. At most 10 pilots on site."
+  "warn": "SAFA and Sunshine Coast Free Flyers membership are both required, and you must carry a UHF radio (channel 14). At most 10 pilots on site."
  },
  {
   "id": "cairns-bay",
@@ -3920,7 +3920,7 @@
   "note": null,
   "holfuy": null,
   "tide_note": null,
-  "warn": "Self-assessment, a supervised first flight and check-in are mandatory. Do not fly at high tide."
+  "warn": "PG2 and PG3 pilots may not fly here, even supervised. Self-assessment, a supervised first flight and check-in are mandatory, and you must carry a UHF radio (channel 14). Do not fly at high tide."
  },
  {
   "id": "kings",
@@ -3952,7 +3952,7 @@
   "holfuy": null,
   "tide": true,
   "tide_note": "Do not fly at high tide: no contingency landing.",
-  "warn": "Check-in is mandatory. Any west in the wind puts the bowl in rotor. Do not fly at high tide: there is no other landing."
+  "warn": "Check-in is mandatory, and you must carry a UHF radio (channel 14). Any west in the wind puts the bowl in rotor. Do not fly at high tide: there is no other landing."
  },
  {
   "id": "barney",
