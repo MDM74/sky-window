@@ -204,6 +204,9 @@ The 18 Dec check looked only for "closed" and missed "temporarily prohibited for
 - 28 Dec 2026: nine more `warn` boxes (67 sites now) from the Site Guide text and freeflyers.com.au site pages: Kilcunda, Eungella, Rex Lookout,
   Mt Buffalo Reed's, Rainbow Beach, Teewah, Mt Widgee, Buchy's, Towers. The first pass missed rules in the body text and on club pages. Eungella's
   marker is still the average of its two launches, ~200 m apart. Bells Beach's "HG only" text refers to Winkipop, not to Southside.
+- 30 Dec 2026: required radios added to seven `warn` boxes that had missed them: Teewah, Point Cartwright, Moffat, Kings, Sunrise (UHF ch 14), Montes
+  (UHF ch 20) and Cooks Terrace (its PG2 rule only). Moffat also says PG2/PG3 may not fly. When reading a source, check which heading or bullet a rule
+  sits under: Long Reef's mandatory VHF is for *powered* paragliders only, so it is left out.
 - **Heights are above sea level.** The import had taken "agl" figures (or read "1,380m" as 380) for 24 sites, which skewed top of
   lift and landing glide. Where the guide gives no sea-level height, or it disagrees with the terrain, `height` is null and
   the page shows the terrain model's figure (Gillies: guide 750 m, terrain ~510 m at its pin; Mt Buffalo: guide 1,380 m, terrain ~1,290 and ~1,220 m).
