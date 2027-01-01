@@ -299,8 +299,10 @@ The 18 Dec check looked only for "closed" and missed "temporarily prohibited for
 The site was restyled to match the phone app (`../sky-window-app`). Where older sections mention the region toolbar, header theme switch
 or expanding site rows, this section wins. Scoring, glide, airspace, launch checks and stale limits were not changed.
 
-- **Addresses:** none = home, `#seq` = region, `#seq/rainbow` = one site, `#near`, `#more`. `qld` and `nsw` still work. `route()` picks the
+- **Addresses:** none = home, `#seq` = region, `#seq/rainbow` = one site, `#near`, `#more`, `#sources`. `qld` and `nsw` still work. `route()` picks the
   view, `showView()` shows its sections (`VIEWS`). Back must always work: Flight mode and the full-screen map add their own history entry.
+- **Sources and credits** (`#sources`, linked from the footer and More): the same words as the app's `lib/ui/sources.dart` and `terms.dart`; change both together
+  when a source is added or dropped. Open-Meteo requires its linked credit beside the data, so it stays in the footer. Never say a source gave permission unless it has.
 - **Tabs** (`#tabs`): bottom bar on phones, side rail on computers. Tapping Forecast again goes up a level. Theme and "how scores work" are under More.
 - **Site page** (`renderSite()` + `detailHTML()`): replaces the expanding rows. Bar reason and "Before you fly" stay at the top, above the scores.
 - **My sites:** stars are kept on the device only (`sw-favs`). **Flashing yellow** on the home map: today's best, up to three per region, Good or
