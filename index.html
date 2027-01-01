@@ -530,7 +530,9 @@ body.tp-open{overflow:hidden}
 @media (min-width:840px){#tabs{top:0;right:auto;width:var(--rail);height:auto;flex-direction:column;justify-content:flex-start;gap:4px;padding:18px 0;border-top:0;border-right:1px solid var(--line)} #tabs button{flex:none;height:64px;font-size:.95rem}}
 @media (min-width:840px){.wrap{padding-left:24px;padding-right:24px}}
 footer{font-size:.78rem;color:var(--muted);max-width:75ch}
-footer .copy{margin:.6em 0 0}
+footer p{margin:0} footer .pills{margin-top:10px} footer .copy{margin:1em 0 0}
+.srcs{list-style:none;margin:0;gap:0} .srcs li{padding:6px 0 10px;border-top:1px solid var(--line)} .srcs li:first-child{border-top:0;padding-top:0} .srcs li:last-child{padding-bottom:0}
+.srcs p{margin:0;max-width:75ch;font-size:.9rem} .srcs .note{font-size:.82rem} .srcs .nm{display:flex;flex-wrap:wrap;gap:0 18px} .srcs .nm a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 </style>
 <section class="view" id="morePage" hidden>
   <h1>More</h1>
@@ -548,12 +550,39 @@ footer .copy{margin:.6em 0 0}
   <p><b>Sites</b> outside South-East Queensland come from the SAFA National Site Guide: launch arcs are read from each site's listed wind directions (sites with several launches have one arc per launch) and the wind ranges are starting estimates. Tow paddocks launch into whatever the wind is, so they score any direction as on. Launches the guide lists as closed or for hang gliders only are marked ✕ and never scored, and each site's main rules (radio, airspace, induction, wind limits) are shown when you open it. The scores do not know about NOTAMs, Total Fire Bans or same-day closures. Always read the site guide and get a local briefing.</p>
   </div></div>
   <div class="sec"><h2>About</h2>
-    <div class="pills"><a class="btn" href="https://www.bom.gov.au/aviation/observations/aerological-diagrams/" target="_blank" rel="noopener">BOM aerological diagrams</a></div>
-    <p class="note" style="margin:0;max-width:75ch">Privacy: no account, no tracking, no advertising. Your settings, starred sites and location stay on this device. Maps, radar and wind lines come from the services credited below and on each map, which see the area you look at. Typefaces come from Google Fonts.</p></div>
+    <div class="pills"><a class="btn" href="https://www.bom.gov.au/aviation/observations/aerological-diagrams/" target="_blank" rel="noopener">BOM aerological diagrams</a><a class="btn" href="#sources">Sources and credits</a></div>
+    <p class="note" style="margin:0;max-width:75ch">Privacy: no account, no tracking, no advertising. Your settings, starred sites and location stay on this device. Maps, radar and wind lines come from the services listed under sources and credits and on each map, which see the area you look at. Typefaces come from Google Fonts.</p></div>
+</section>
+
+<!-- Same words and sources as the phone app (lib/ui/sources.dart, lib/ui/terms.dart): change both together -->
+<section class="view" id="sourcesPage" hidden>
+  <div class="pills"><a class="btn" href="#more">← More</a></div>
+  <h1>Sources and credits</h1>
+  <div class="sec"><h2>Where the information comes from</h2><div class="panel howto">
+  <p>Sky Window does not take its own weather readings or write the original site, airspace or map information. It gathers them from the sources listed below, and we thank them for their work.</p>
+  <p>The scores, ratings, summaries and the way information is combined are Sky Window's own work, not the sources'. Mistakes in them are not the sources' mistakes.</p>
+  <p>Sky Window is independent. Naming a source does not mean it is connected with this site, or has checked, approved or endorsed it.</p>
+  <p>Each source keeps its rights in its own information, and its own terms apply to that information. For the official or latest version, go to the source.</p>
+  </div></div>
+  <div class="sec"><div class="sechead"><h2>Sources</h2><span class="note">Tap a name to open its website.</span></div>
+  <ul class="panel srcs">
+    <li><p class="nm"><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" aria-label="Licence for Open-Meteo">Licence</a></p><p>Wind and weather forecasts, and tides</p><p class="note">Weather data by Open-Meteo.com, licensed CC BY 4.0. Forecasts use the ECMWF, NOAA GFS, DWD ICON and UK Met Office models. Changed by Sky Window: models are combined, summarised and scored.</p></li>
+    <li><p class="nm"><a href="https://www.bom.gov.au/" target="_blank" rel="noopener">Bureau of Meteorology</a></p><p>Weather station readings</p><p class="note">© Bureau of Meteorology.</p></li>
+    <li><p class="nm"><a href="https://siteguide.org.au/" target="_blank" rel="noopener">Australian National Site Guide</a></p><p>Flying sites, landing fields, powerlines and airspace</p><p class="note">Site information from the SAFA National Site Guide and the clubs and pilots who contribute to it.</p></li>
+    <li><p class="nm"><a href="https://freeflyers.com.au/" target="_blank" rel="noopener">Sunshine Coast Free Flyers</a></p><p>Club pages for some Sunshine Coast sites</p><p class="note">Site pages by Sunshine Coast Free Flyers.</p></li>
+    <li><p class="nm"><a href="https://www.freeflightwx.com/" target="_blank" rel="noopener">FreeFlightWx</a></p><p>Live wind at some launches</p><p class="note">Readings from FreeFlightWx and its station owners.</p></li>
+    <li><p class="nm"><a href="https://holfuy.com/" target="_blank" rel="noopener">Holfuy</a></p><p>Live wind panels at some launches</p><p class="note">Panels served by Holfuy, from its station owners.</p></li>
+    <li><p class="nm"><a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a></p><p>Rain radar</p><p class="note">Weather data by RainViewer.</p></li>
+    <li><p class="nm"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener" aria-label="Licence for OpenStreetMap">Licence</a></p><p>Street map, and the data behind the topographic map</p><p class="note">© OpenStreetMap contributors, Open Database Licence.</p></li>
+    <li><p class="nm"><a href="https://opentopomap.org/" target="_blank" rel="noopener">OpenTopoMap</a><a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener" aria-label="Licence for OpenTopoMap">Licence</a></p><p>Topographic map</p><p class="note">Map data: © OpenStreetMap contributors, SRTM. Map style: © OpenTopoMap, licensed CC BY-SA 3.0.</p></li>
+    <li><p class="nm"><a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" aria-label="Licence for Terrain Tiles">Licence</a></p><p>Ground height and relief</p><p class="note">Mapzen, hosted by Amazon Web Services. Australia terrain data © Commonwealth of Australia (Geoscience Australia) 2017, CC BY 4.0. SRTM and GMTED2010 data courtesy of the U.S. Geological Survey.</p></li>
+    <li><p class="nm"><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a></p><p>Coastline and state borders</p><p class="note">Made with Natural Earth.</p></li>
+  </ul></div>
 </section>
 
 <footer>
-  Forecast data: ECMWF, NOAA GFS, DWD ICON and UK Met Office models via Open-Meteo (CC BY 4.0); tides via Open-Meteo Marine; station observations and aerological diagrams © Bureau of Meteorology; launch wind stations via Holfuy. Sites from the SAFA National Site Guide and club pages. Coastline © Natural Earth. This is a planning aid only: confirm conditions on site, follow SAFA rules and club site protocols, and get a briefing from the duty pilot or safety officer.
+  <p>Station readings © Bureau of Meteorology. Sites, landing fields and airspace from the Australian National Site Guide and clubs. Launch wind from FreeFlightWx and Holfuy. These sources have not checked or endorsed this site. It is a planning aid only: confirm conditions on site, follow SAFA rules and club site protocols, and get a briefing from the duty pilot or safety officer.</p>
+  <div class="pills"><a class="btn" href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a><a class="btn" href="#sources">All sources and credits</a></div>
   <p class="copy">© 2026 Sky Window. All rights reserved.</p>
 </footer>
 </div>
@@ -1911,10 +1940,10 @@ if("IntersectionObserver" in window) new IntersectionObserver(es=>{ HFLOW.seen=e
 if("ResizeObserver" in window) new ResizeObserver(()=>{ HFLOW.box=null; if(HFLOW.on) hfKick(); }).observe($("ausWrap"));
 document.addEventListener("visibilitychange",()=>{ if(document.hidden) hfStop(); else hfKick(); });
 setInterval(()=>{ if(hfLive()) hfKick(); },5*60000);
-// ---- Views: the home map, a region, one site, Near me and More share one page; the address says which (#seq, #seq/rainbow, #near, #more)
-const VIEWS={home:["homeHead","start"],region:["regHead","status","toolbar","weekCard","mapCard","dayCard"],site:["sitePage"],near:["liveCard"],more:["morePage"]};
+// ---- Views: the home map, a region, one site, Near me and More share one page; the address says which (#seq, #seq/rainbow, #near, #more, #sources)
+const VIEWS={home:["homeHead","start"],region:["regHead","status","toolbar","weekCard","mapCard","dayCard"],site:["sitePage"],near:["liveCard"],more:["morePage"],sources:["sourcesPage"]};
 let VIEW="", VKEY=null, REG_Y=0;
-function setTab(t){ t??=VIEW==="near"||VIEW==="more"?VIEW:"forecast"; document.querySelectorAll("#tabs button").forEach(b=>{ if(b.dataset.tab===t) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); }); }
+function setTab(t){ t??=VIEW==="near"||VIEW==="more"?VIEW:VIEW==="sources"?"more":"forecast"; document.querySelectorAll("#tabs button").forEach(b=>{ if(b.dataset.tab===t) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); }); }
 function showView(v){
   if(VIEW==="region"&&v!=="region") REG_Y=scrollY;
   VIEW=v; for(const k in VIEWS) for(const id of VIEWS[k]) $(id).hidden=k!==v;
@@ -1930,7 +1959,7 @@ function goHome(){ if(location.hash){ history.pushState(null,"",location.pathnam
 const regionName=slug=>S.regions?.regions.find(r=>r.slug===slug)?.name||"";
 function route(){
   const {slug,site}=hashParts(), ok=REGION_RE.test(slug)&&S.regions?.regions.some(r=>r.slug===slug);
-  const key=ok?`${slug}/${site||""}`:slug==="near"||slug==="more"?slug:"home";
+  const key=ok?`${slug}/${site||""}`:slug==="near"||slug==="more"||slug==="sources"?slug:"home";
   if(key!=="near"&&!FLY.on&&LV.watch!=null) stopNear();   // no location use once Near me and Flight mode are closed
   if(key===VKEY) return;   // already showing it (e.g. Back after closing the terrain map)
   const from=VIEW; VKEY=key;
@@ -1941,7 +1970,7 @@ function route(){
     if(S.loaded===slug&&S.data&&FCS[slug]?.d===S.data&&age<(stay?180:30)*60000) showLoaded(slug,site); else loadRegion(slug,site);
     return; }
   if(key==="home"){ S.region=null; document.title="Sky Window"; showView("home"); renderPicker(); renderMySites(); renderBest(); setTimeout(loadBest,600); }
-  else { showView(key); document.title=`${key==="near"?"Near me":"More"} · Sky Window`; if(key==="near"){ if(LV.mode!=="near"&&store.get("sw-near")==="1") startNear(); else renderLive(); } }
+  else { showView(key); document.title=`${key==="near"?"Near me":key==="sources"?"Sources and credits":"More"} · Sky Window`; if(key==="near"){ if(LV.mode!=="near"&&store.get("sw-near")==="1") startNear(); else renderLive(); } }
   window.scrollTo(0,0);
 }
 function showLoaded(slug,site){
