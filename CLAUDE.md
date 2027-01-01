@@ -294,6 +294,24 @@ The 18 Dec check looked only for "closed" and missed "temporarily prohibited for
 - The watch applies the page's `flyReach()`, `flyAirspace()` and `launchCheck()` rules itself: change them there too (its `tools/check.mjs` compares both).
 - Changing the file format: raise the `V|1` number only together with a new app version; the app ignores versions it doesn't know.
 
+## App design (2 Jan 2027, Mark's request)
+
+The site was restyled to match the phone app (`../sky-window-app`). Where older sections mention the region toolbar, header theme switch
+or expanding site rows, this section wins. Scoring, glide, airspace, launch checks and stale limits were not changed.
+
+- **Addresses:** none = home, `#seq` = region, `#seq/rainbow` = one site, `#near`, `#more`. `qld` and `nsw` still work. `route()` picks the
+  view, `showView()` shows its sections (`VIEWS`). Back must always work: Flight mode and the full-screen map add their own history entry.
+- **Tabs** (`#tabs`): bottom bar on phones, side rail on computers. Tapping Forecast again goes up a level. Theme and "how scores work" are under More.
+- **Site page** (`renderSite()` + `detailHTML()`): replaces the expanding rows. Bar reason and "Before you fly" stay at the top, above the scores.
+- **My sites:** stars are kept on the device only (`sw-favs`). **Flashing yellow** on the home map: today's best, up to three per region, Good or
+  Marginal only, never barred sites, and a region is left out if its forecast is over 7 h old.
+- **Forecast downloads** go through `getFc()`: kept in memory 30 min (3 h while moving around inside a region), loaded one region at a time at
+  home. `withFc()` scores another region with the page's own functions, then puts the current one back.
+- **Near me** starts by itself once it has been used (`sw-near`), and location stops when Near me and Flight mode are both closed.
+- **Flight mode:** controls at the bottom, and the whole glide line takes the colour of its answer. On a phone held sideways the map sits on the
+  right; the airspace and glide answers must stay visible without scrolling (check 568 x 320).
+- Testing: the script is wrapped in a block, so its names can't be reached from outside. Many home page loads make Open-Meteo answer 429 (no wind lines).
+
 ## Working on it
 
 - Test the page locally: serve the repo folder (`python3 -m http.server`) and open it in Playwright at
