@@ -301,8 +301,12 @@ or expanding site rows, this section wins. Scoring, glide, airspace, launch chec
 
 - **Addresses:** none = home, `#seq` = region, `#seq/rainbow` = one site, `#near`, `#more`, `#sources`. `qld` and `nsw` still work. `route()` picks the
   view, `showView()` shows its sections (`VIEWS`). Back must always work: Flight mode and the full-screen map add their own history entry.
-- **Sources and credits** (`#sources`, linked from the footer and More): the same words as the app's `lib/ui/sources.dart` and `terms.dart`; change both together
-  when a source is added or dropped. Open-Meteo requires its linked credit beside the data, so it stays in the footer. Never say a source gave permission unless it has.
+- **Safety, sources and liability** (`#sources`, linked from the footer and More): the same words as the app's `lib/ui/sources.dart` and `terms.dart` ("website" in
+  place of "app"); change both together when the wording or a source changes, and raise `SW_TERMS` (top of index.html) so everyone is asked to accept it again.
+  Until it is accepted (`sw-terms`, per device) `<html>` has the class `ask`: only that page shows, and `init()`, `route()` and the wind lines wait. Links to a
+  site are kept and open afterwards. The button must stay below all the wording.
+  Open-Meteo requires its linked credit beside the data, so it stays in the footer. Never say a source gave permission unless it has.
+- **Front page caution** ("Planning aid only…"): also the app's words (`SafetyBanner`). Keep it above the map.
 - **Tabs** (`#tabs`): bottom bar on phones, side rail on computers. Tapping Forecast again goes up a level. Theme and "how scores work" are under More.
 - **Site page** (`renderSite()` + `detailHTML()`): replaces the expanding rows. Bar reason and "Before you fly" stay at the top, above the scores.
 - **My sites:** stars are kept on the device only (`sw-favs`). **Flashing yellow** on the home map: today's best, up to three per region, Good or
@@ -312,7 +316,7 @@ or expanding site rows, this section wins. Scoring, glide, airspace, launch chec
 - **Near me** starts by itself once it has been used (`sw-near`), and location stops when Near me and Flight mode are both closed.
 - **Flight mode:** controls at the bottom, and the whole glide line takes the colour of its answer. On a phone held sideways the map sits on the
   right; the airspace and glide answers must stay visible without scrolling (check 568 x 320).
-- Testing: the script is wrapped in a block, so its names can't be reached from outside. Many home page loads make Open-Meteo answer 429 (no wind lines).
+- Testing: set `sw-terms` in localStorage first, or only the safety page shows. The script is wrapped in a block, so its names can't be reached from outside. Many home page loads make Open-Meteo answer 429 (no wind lines).
 
 ## Working on it
 

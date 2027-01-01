@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>try{var t=localStorage.getItem("sw-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>
+// Safety, sources and liability: everyone accepts that page once before the site opens. Raise this number when its wording or its list of sources
+// changes, so everyone is asked again. The phone app counts the same way (termsVersion in lib/ui/terms.dart).
+var SW_TERMS=2;
+try{if(!(+localStorage.getItem("sw-terms")>=SW_TERMS))throw 0}catch(e){document.documentElement.classList.add("ask")}
+</script>
 <title>Sky Window SEQ</title>
 <meta name="claude:search" content="A paragliding and parakite flying-conditions dashboard for eastern Australian sites in Queensland, New South Wales, the ACT and Victoria. Pick a region, then see a 7-day outlook grid, a site map, hourly tables in knots and metres, live wind from launch and weather stations near you, and zoomable topographic maps of each site. Similar to a pilot's briefing board or a soaring forecast.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -135,6 +141,7 @@ header{display:flex;flex-direction:column;gap:10px}
 @keyframes bestflash{0%{opacity:0}10%,60%{opacity:1}70%,100%{opacity:0}}
 </style>
 <section class="view" id="start" aria-labelledby="startTitle">
+  <div class="alert soft"><b>Planning aid only. Do not rely on this website alone.</b> Forecasts and site details can be wrong or out of date. Before every flight, check official weather, airspace, site rules and the actual conditions. The decision to fly is yours.</div>
   <div class="sec" id="mySites"></div>
   <div class="sec">
     <div class="sechead"><h2 id="startTitle">Where are you flying?</h2><span class="note">Tap a region on the map to see its sites and forecast.</span></div>
@@ -531,6 +538,8 @@ body.tp-open{overflow:hidden}
 @media (min-width:840px){.wrap{padding-left:24px;padding-right:24px}}
 footer{font-size:.78rem;color:var(--muted);max-width:75ch}
 footer p{margin:0} footer .pills{margin-top:10px} footer .copy{margin:1em 0 0}
+html.ask .wrap>:not(#sourcesPage),html.ask #tabs,html.ask .read-only,html:not(.ask) .ask-only{display:none!important} html.ask #sourcesPage{display:flex!important} html.ask body{padding:0}
+.howto.terms{font-size:1rem} #termsOk{align-self:stretch;min-height:52px;font-size:1.05rem}
 .srcs{list-style:none;margin:0;gap:0} .srcs li{padding:6px 0 10px;border-top:1px solid var(--line)} .srcs li:first-child{border-top:0;padding-top:0} .srcs li:last-child{padding-bottom:0}
 .srcs p{margin:0;max-width:75ch;font-size:.9rem} .srcs .note{font-size:.82rem} .srcs .nm{display:flex;flex-wrap:wrap;gap:0 18px} .srcs .nm a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 </style>
@@ -550,21 +559,26 @@ footer p{margin:0} footer .pills{margin-top:10px} footer .copy{margin:1em 0 0}
   <p><b>Sites</b> outside South-East Queensland come from the SAFA National Site Guide: launch arcs are read from each site's listed wind directions (sites with several launches have one arc per launch) and the wind ranges are starting estimates. Tow paddocks launch into whatever the wind is, so they score any direction as on. Launches the guide lists as closed or for hang gliders only are marked ✕ and never scored, and each site's main rules (radio, airspace, induction, wind limits) are shown when you open it. The scores do not know about NOTAMs, Total Fire Bans or same-day closures. Always read the site guide and get a local briefing.</p>
   </div></div>
   <div class="sec"><h2>About</h2>
-    <div class="pills"><a class="btn" href="https://www.bom.gov.au/aviation/observations/aerological-diagrams/" target="_blank" rel="noopener">BOM aerological diagrams</a><a class="btn" href="#sources">Sources and credits</a></div>
+    <div class="pills"><a class="btn" href="https://www.bom.gov.au/aviation/observations/aerological-diagrams/" target="_blank" rel="noopener">BOM aerological diagrams</a><a class="btn" href="#sources">Safety, sources and liability</a></div>
     <p class="note" style="margin:0;max-width:75ch">Privacy: no account, no tracking, no advertising. Your settings, starred sites and location stay on this device. Maps, radar and wind lines come from the services listed under sources and credits and on each map, which see the area you look at. Typefaces come from Google Fonts.</p></div>
 </section>
 
 <!-- Same words and sources as the phone app (lib/ui/sources.dart, lib/ui/terms.dart): change both together -->
 <section class="view" id="sourcesPage" hidden>
-  <div class="pills"><a class="btn" href="#more">← More</a></div>
-  <h1>Sources and credits</h1>
-  <div class="sec"><h2>Where the information comes from</h2><div class="panel howto">
+  <div class="pills read-only"><a class="btn" href="#more">← More</a></div>
+  <h1 class="read-only">Safety, sources and liability</h1>
+  <div class="brand ask-only"><h1>Sky Window</h1><span class="note">Please read this page to the end. The button to start is at the bottom.</span></div>
+  <div class="sec"><h2>Your safety</h2><div class="panel howto terms">
+  <p>Paragliding and hang gliding can cause serious injury or death. Sky Window gives general information, not flying advice or instruction. Scores are computer estimates, and a high score does not mean it is safe to fly. Information may be wrong, late or missing.</p>
+  <p>You are responsible for checking conditions, airspace and site rules, for flying within your rating and ability, and for deciding whether to fly.</p>
+  </div></div>
+  <div class="sec"><h2>Where the information comes from</h2><div class="panel howto terms">
   <p>Sky Window does not take its own weather readings or write the original site, airspace or map information. It gathers them from the sources listed below, and we thank them for their work.</p>
   <p>The scores, ratings, summaries and the way information is combined are Sky Window's own work, not the sources'. Mistakes in them are not the sources' mistakes.</p>
-  <p>Sky Window is independent. Naming a source does not mean it is connected with this site, or has checked, approved or endorsed it.</p>
+  <p>Sky Window is independent. Naming a source does not mean it is connected with this website, or has checked, approved or endorsed it.</p>
   <p>Each source keeps its rights in its own information, and its own terms apply to that information. For the official or latest version, go to the source.</p>
   </div></div>
-  <div class="sec"><div class="sechead"><h2>Sources</h2><span class="note">Tap a name to open its website.</span></div>
+  <div class="sec"><div class="sechead"><h2>Sources and credits</h2><span class="note">Tap a name to open its website.</span></div>
   <ul class="panel srcs">
     <li><p class="nm"><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" aria-label="Licence for Open-Meteo">Licence</a></p><p>Wind and weather forecasts, and tides</p><p class="note">Weather data by Open-Meteo.com, licensed CC BY 4.0. Forecasts use the ECMWF, NOAA GFS, DWD ICON and UK Met Office models. Changed by Sky Window: models are combined, summarised and scored.</p></li>
     <li><p class="nm"><a href="https://www.bom.gov.au/" target="_blank" rel="noopener">Bureau of Meteorology</a></p><p>Weather station readings</p><p class="note">© Bureau of Meteorology.</p></li>
@@ -578,10 +592,16 @@ footer p{margin:0} footer .pills{margin-top:10px} footer .copy{margin:1em 0 0}
     <li><p class="nm"><a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" aria-label="Licence for Terrain Tiles">Licence</a></p><p>Ground height and relief</p><p class="note">Mapzen, hosted by Amazon Web Services. Australia terrain data © Commonwealth of Australia (Geoscience Australia) 2017, CC BY 4.0. SRTM and GMTED2010 data courtesy of the U.S. Geological Survey.</p></li>
     <li><p class="nm"><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a></p><p>Coastline and state borders</p><p class="note">Made with Natural Earth.</p></li>
   </ul></div>
+  <div class="sec"><h2>Liability</h2><div class="panel howto terms">
+  <p>To the extent the law allows, neither we nor the sources listed above are liable for death, personal injury or other loss arising from use of this website, including from information that is wrong, late, missing or withdrawn.</p>
+  <p>Nothing here removes rights that cannot be excluded by law, including under the Australian Consumer Law.</p>
+  </div></div>
+  <div class="sec ask-only"><p class="note" id="termsNote" style="margin:0">By tapping the button, you confirm that you have read this page, including where the information comes from, and accept it.</p>
+    <button type="button" class="btn primary" id="termsOk" aria-describedby="termsNote">I understand and accept</button></div>
 </section>
 
 <footer>
-  <p>Station readings © Bureau of Meteorology. Sites, landing fields and airspace from the Australian National Site Guide and clubs. Launch wind from FreeFlightWx and Holfuy. These sources have not checked or endorsed this site. It is a planning aid only: confirm conditions on site, follow SAFA rules and club site protocols, and get a briefing from the duty pilot or safety officer.</p>
+  <p>Station readings © Bureau of Meteorology. Sites, landing fields and airspace from the Australian National Site Guide and clubs. Launch wind from FreeFlightWx and Holfuy. These sources have not checked or endorsed this website. It is a planning aid only: confirm conditions on site, follow SAFA rules and club site protocols, and get a briefing from the duty pilot or safety officer.</p>
   <div class="pills"><a class="btn" href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a><a class="btn" href="#sources">All sources and credits</a></div>
   <p class="copy">© 2026 Sky Window. All rights reserved.</p>
 </footer>
@@ -611,6 +631,7 @@ const fmt=(x,n=0)=>x==null||isNaN(x)?"–":Number(x).toFixed(n);
 const kt=x=>x==null||isNaN(x)?"–":Math.round(x/KT);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const arrow=d=>d==null?"":`<span class="arrow" style="transform:rotate(${(d+180)%360}deg)" aria-hidden="true">↑</span>`;
+const asking=()=>document.documentElement.classList.contains("ask");   // the safety page has not been accepted yet
 const store={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
 const $=id=>document.getElementById(id);
 
@@ -1908,6 +1929,7 @@ function hfUI(){
     :HFLOW.err?"The forecast wind couldn't load just now.":"Loading the forecast wind…";
 }
 function hfKick(){
+  if(asking()) return;
   if(!HFLOW.on){ hfStop(); hfUI(); return; }
   hfLoad().then(()=>{ if(HFLOW.data){ HFLOW.F=hfField(); HFLOW.Fat=Date.now(); } hfUI();
     if(!hfLive()||!hfReset()){ hfStop(); return; }
@@ -1957,7 +1979,10 @@ function hashParts(){ let h=""; try{ h=decodeURIComponent(location.hash.slice(1)
 function goRegion(slug){ if(location.hash!=="#"+slug) location.hash=slug; else route(); }
 function goHome(){ if(location.hash){ history.pushState(null,"",location.pathname+location.search); } route(); }
 const regionName=slug=>S.regions?.regions.find(r=>r.slug===slug)?.name||"";
+// Nothing else opens, and no forecast, wind or map loads, until the safety page is accepted; the address (a shared region or site link) is kept and opened afterwards
+const termsAsked=()=>new Promise(go=>$("termsOk").addEventListener("click",()=>{ store.set("sw-terms",String(SW_TERMS)); document.documentElement.classList.remove("ask"); window.scrollTo(0,0); go(); },{once:true}));
 function route(){
+  if(asking()) return;
   const {slug,site}=hashParts(), ok=REGION_RE.test(slug)&&S.regions?.regions.some(r=>r.slug===slug);
   const key=ok?`${slug}/${site||""}`:slug==="near"||slug==="more"||slug==="sources"?slug:"home";
   if(key!=="near"&&!FLY.on&&LV.watch!=null) stopNear();   // no location use once Near me and Flight mode are closed
@@ -1970,7 +1995,7 @@ function route(){
     if(S.loaded===slug&&S.data&&FCS[slug]?.d===S.data&&age<(stay?180:30)*60000) showLoaded(slug,site); else loadRegion(slug,site);
     return; }
   if(key==="home"){ S.region=null; document.title="Sky Window"; showView("home"); renderPicker(); renderMySites(); renderBest(); setTimeout(loadBest,600); }
-  else { showView(key); document.title=`${key==="near"?"Near me":key==="sources"?"Sources and credits":"More"} · Sky Window`; if(key==="near"){ if(LV.mode!=="near"&&store.get("sw-near")==="1") startNear(); else renderLive(); } }
+  else { showView(key); document.title=`${key==="near"?"Near me":key==="sources"?"Safety, sources and liability":"More"} · Sky Window`; if(key==="near"){ if(LV.mode!=="near"&&store.get("sw-near")==="1") startNear(); else renderLive(); } }
   window.scrollTo(0,0);
 }
 function showLoaded(slug,site){
@@ -2078,6 +2103,7 @@ if(S.trial){ $("trialBar").hidden=false; $("homeLink").href="./?trial=coast"; $(
   const f=store.get("sw-filter"); if(f){ S.filter=f; document.querySelectorAll("#filters [data-f]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===f)); }
   const pw=store.get("sw-pkwing"); S.pkWing=pw&&WINGS.some(x=>x.id===pw)?pw:"m2-18";
   syncWing();
+  if(asking()){ document.title="Sky Window"; await termsAsked(); }
   SITES_P=fetch("sites.json",{cache:"no-cache"}).then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(a=>{ SITES_ALL=a; }).catch(()=>{});
   const saved0=hashParts().slug;
   if(REGION_RE.test(saved0)) getFc(saved0).catch(()=>{});   // starts downloading with the region list
