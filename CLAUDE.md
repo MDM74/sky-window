@@ -212,6 +212,8 @@ The 18 Dec check looked only for "closed" and missed "temporarily prohibited for
   sits under: Long Reef's mandatory VHF is for *powered* paragliders only, so it is left out.
 - 30 Dec 2026: Kings Beach rating changed from "Experienced pilots" to PG4 (its club page: "This is a PG4 Site"), and its box now gives the
   SAFA + club membership and visitor briefing rules.
+- 2 Jan 2027: two rules added from the club pages: Buchy's (PG2 only under supervision) and Point Cartwright (full members only, no temporary or
+  visiting members). Club pages also give Widgee E to S and Teewah E to ESE; ours stay E to SSE and E until the club answers.
 - **Heights are above sea level.** The import had taken "agl" figures (or read "1,380m" as 380) for 24 sites, which skewed top of
   lift and landing glide. Where the guide gives no sea-level height, or it disagrees with the terrain, `height` is null and
   the page shows the terrain model's figure (Gillies: guide 750 m, terrain ~510 m at its pin; Mt Buffalo: guide 1,380 m, terrain ~1,290 and ~1,220 m).
