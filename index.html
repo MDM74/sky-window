@@ -69,7 +69,6 @@ table.hours{border-collapse:collapse;width:100%;font-size:.8rem;min-width:620px}
 .hours th{font-family:var(--f-display);font-weight:600;font-size:.88rem;color:var(--muted);text-align:left;padding:6px 8px;background:var(--soft);white-space:nowrap}
 .hours td{padding:5px 8px;border-top:1px solid var(--line);white-space:nowrap;font-family:var(--f-data);font-variant-numeric:tabular-nums}
 .hours tr.best td{background:color-mix(in srgb,var(--go-bg) 60%,transparent)}
-.hours td.trend{white-space:normal;min-width:240px;font-family:var(--f-body)}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:.88rem;display:flex;flex-direction:column;gap:6px;min-width:0}
 .box h4{margin:0;font-family:var(--f-display);font-size:1.2rem;line-height:1.15}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
@@ -158,7 +157,6 @@ header{display:flex;flex-direction:column;gap:10px}
 
 <style>
 .obs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-.obs-tag{font-family:var(--f-body);font-size:.68rem;padding:0 5px;border-radius:3px;background:var(--soft);color:var(--accent)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:.84rem;margin:0}
 .kv dt{color:var(--muted)} .kv dd{margin:0;font-family:var(--f-data);font-variant-numeric:tabular-nums}
 .alert{border-left:4px solid var(--risk);background:var(--risk-bg);padding:10px 12px;border-radius:6px;font-size:.9rem}
@@ -559,7 +557,7 @@ html.ask .wrap>:not(#sourcesPage),html.ask #tabs,html.ask .read-only,html:not(.a
   <p><b>Parakite</b> scores soaring sites on the models' 100 m wind (about launch height, the layer Windy shows) from ECMWF, GFS and ICON; the UK model has no 100 m wind. Thermal scoring is off and thermal-only sites are hidden. The Parakite button shows only with the Coastal soaring filter.</p>
   <p><b>Parakite size</b>: each size has one reference wind range (pilots over ~68 kg) used for every soaring site. Pick the size closest to your wing; 18 m² is the default. Each size shows its note, including lighter-pilot figures. Your own wing's manual comes first. A size scores best from about a third of the way into its range; the bottom of the range is marginal. At Rainbow Beach the steep cliff compresses the wind, so the launch wind is scored about 10% above the forecast (with an 18 m², 14 kt forecast reads as good but not top, as local pilots report).</p>
   <p><b>Model agreement</b> re-scores the launch wind with each model separately. Low agreement means treat the day as uncertain, especially 4+ days out.</p>
-  <p><b>Observed today</b> (South-East Queensland) overrides the model for the observed hour at launches with a Holfuy station and uses the BOM Brisbane sounding: usable lift is capped at its cloudbase, and a lifted index of −4 or lower adds a storm penalty to inland sites from 12:00. These overrides only apply on the snapshot's date.</p>
+  <p><b>Observed today</b> (South-East Queensland) uses the BOM Brisbane sounding: usable lift is capped at its cloudbase, and a lifted index of −4 or lower adds a storm penalty to inland sites from 12:00. These overrides only apply on the snapshot's date.</p>
   <p><b>Sites</b> outside South-East Queensland come from the SAFA National Site Guide: launch arcs are read from each site's listed wind directions (sites with several launches have one arc per launch) and the wind ranges are starting estimates. Seaford and Snapper Point in South Australia come from the South Australian Paragliding club's pages, and their map positions are estimates. In South Australia you must contact a local pilot before flying any site. Tow paddocks launch into whatever the wind is, so they score any direction as on. Launches the guide lists as closed or for hang gliders only are marked ✕ and never scored, and each site's main rules (radio, airspace, induction, wind limits) are shown when you open it. The scores do not know about NOTAMs, Total Fire Bans or same-day closures. Always read the site guide and get a local briefing.</p>
   </div></div>
   <div class="sec"><h2>About</h2>
@@ -642,18 +640,13 @@ const asking=()=>document.documentElement.classList.contains("ask");   // the sa
 const store={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
 const $=id=>document.getElementById(id);
 
-// ---- Observation snapshot (BOM Brisbane sounding + Holfuy launch stations), South-East Queensland only, applied on OBS.date only.
+// ---- Observation snapshot (BOM Brisbane sounding), South-East Queensland only, applied on OBS.date only.
 const OBS={
-  date:"2026-12-13", regions:["seq"], checked:"Sun 13 Dec, 13:05 AEST", holfuyTime:"13:00",
+  date:"2026-12-13", regions:["seq"], checked:"Sun 13 Dec, 13:05 AEST",
   alert:"BOM: Heatwave warning current for Queensland. No Severe Thunderstorm Warning listed at 13:05 AEST, but with a lifted index of −7.7 cells can build within the hour. Watch the sky and the radar, not only the scores.",
   sounding:{station:"Brisbane (Redland Bay 94159)",time:"23:00 UTC 12 Dec = 09:00 AEST 13 Dec",li:-7.7,tt:40,pw:38.8,ts:35.8,ds:21.3,plcl:820,lcl_m:1750,
-    read:"Strongly unstable once the ground reaches about 36°C, and the launch stations were already at 30–34°C by 13:00. Expect fast-building cumulus and storms from early afternoon. Dry layers aloft favour strong outflow gusts and downbursts. Today's scores cap usable lift at this cloudbase and put a storm penalty on inland sites from 12:00.",
-    next:"BOM's morning sounding goes online around 10:00 AEST each day."},
-  holfuy:{
-    beechmont:{st:1342,name:"Beechmont",launch:"Rosin's · launch NE–SSE",arc:[[45,157.5]],hr:13,ws:10,wg:23,wd:359,t:30.8,trend:"E/ESE before 07:00, then NW–NNW at 3–7 kt with a 9 kt peak around 08:15. Blowing over the back of this launch."},
-    tamborine:{st:1312,name:"Tambo (Mt Tamborine)",launch:"launch SW–NW",arc:[[225,315]],hr:13,ws:3,wg:13,wd:307,t:33.6,trend:"W up to about 7 kt from 08:00 to 10:30, gusting 11 kt. No data 10:45–11:45. Eased to 2–3 kt W→NW by 12:00–13:00."},
-    hinchies:{st:1341,name:"Hinchcliffe's",launch:"Flattop · launch E–S",arc:[[90,180]],hr:13,ws:2,wg:9,wd:300,t:30.3,trend:"Light and variable: N/NNW early, SW/WSW 08:45–10:00, WNW/NW by midday. Mostly under 3 kt, gusting to 8 kt around 12:30."}
-  }
+    read:"Strongly unstable once the ground reaches about 36°C. Expect fast-building cumulus and storms from early afternoon. Dry layers aloft favour strong outflow gusts and downbursts. Today's scores cap usable lift at this cloudbase and put a storm penalty on inland sites from 12:00.",
+    next:"BOM's morning sounding goes online around 10:00 AEST each day."}
 };
 const obsOn=()=>OBS.regions.includes(S.region);
 
@@ -665,18 +658,11 @@ function renderObs(){
   if(!obsOn()||OBS.date!==todayStr()){ el.hidden=true; return; }   // a hand-made snapshot: only shown on the day it was taken
   el.hidden=false;
   const s=OBS.sounding, stale=OBS.date!==todayStr();
-  const rows=Object.values(OBS.holfuy).map(o=>{
-    let fit="off";
-    for(const [a,b] of o.arc){ if(inArc(o.wd,a,b)) fit="on"; else if(fit!=="on"&&Math.min(angDist(o.wd,a),angDist(o.wd,b))<=15) fit="cross"; }
-    const cls=fit==="on"?"y":fit==="cross"?"m":"n";
-    return `<tr><td><a href="https://holfuy.com/en/weather/${o.st}" target="_blank" rel="noopener">${esc(o.name)}</a><br><span class="note">${esc(o.launch)}</span></td><td>${arrow(o.wd)}${comp(o.wd)} ${kt(o.ws)} g${kt(o.wg)} kt</td><td><span class="dirok ${cls}">${fit}</span></td><td>${fmt(o.t,1)}°C</td><td class="trend">${esc(o.trend)}</td></tr>`;
-  }).join("");
   el.innerHTML=`<div class="head"><h2 id="obsTitle">Observed today</h2><span class="note">${stale?`<span class="flag">Snapshot from ${esc(OBS.date)}, not today.</span>`:`Checked ${esc(OBS.checked)}. Applied to today's scores.`}</span></div>
    ${stale?"":`<div class="alert">${esc(OBS.alert)}</div>`}
    <div class="obs-grid"><div class="box"><h4>Sounding · ${esc(s.station)}</h4><span class="note">${esc(s.time)}</span>
      <dl class="kv"><dt>Lifted index</dt><dd>${s.li} (very unstable)</dd><dt>Total totals</dt><dd>${s.tt}</dd><dt>Precipitable water</dt><dd>${s.pw} mm</dd><dt>Parcel</dt><dd>${s.ts}°C, dew point ${s.ds}°C</dd><dt>Cloudbase (LCL)</dt><dd>${s.plcl} hPa ≈ ${s.lcl_m.toLocaleString()} m ASL</dd></dl>
-     <div>${esc(s.read)}</div><span class="note">${esc(s.next)} <a href="https://www.bom.gov.au/aviation/observations/aerological-diagrams/" target="_blank" rel="noopener">BOM aerological diagrams</a></span></div></div>
-   <div class="table-scroll"><table class="hours"><thead><tr><th>Launch station (Holfuy)</th><th>${esc(OBS.holfuyTime)} wind</th><th>Launch</th><th>Temp</th><th>Today so far</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+     <div>${esc(s.read)}</div><span class="note">${esc(s.next)} <a href="https://www.bom.gov.au/aviation/observations/aerological-diagrams/" target="_blank" rel="noopener">BOM aerological diagrams</a></span></div></div>`;
 }
 
 // ---- Scoring (internal units km/h; display in knots)
@@ -733,8 +719,6 @@ function hourCalc(site,i){
   const t=c("t"),td=c("td"),blh=c("blh"),lcc=c("lcc")??0,sw=c("sw")??0,w850=c("w850");
   const hr=+site.t[i].slice(11,13), day=site.t[i].slice(0,10);
   const live=obsOn()&&OBS.date===day;
-  const ho=live&&OBS.holfuy[site.id]&&OBS.holfuy[site.id].hr===hr?OBS.holfuy[site.id]:null;
-  if(ho){ ws=ho.ws; wd=ho.wd; wg=ho.wg; }
   const snd=live?OBS.sounding:null;
   const sndStorm=!!(snd&&snd.li<=-4&&hr>=12&&site.mode!=="ridge");
   const storm=cape>=1800||(cape>=1000&&pp>=30)||sndStorm;
@@ -742,10 +726,10 @@ function hourCalc(site,i){
   const flags=[];
   if(sndStorm) flags.push(`Storm risk (sounding LI ${snd.li})`); else if(storm) flags.push("Storm risk");
   const rw=ridgeWind(site);
-  const pk100=S.wing==="pk"&&site.mode!=="thermal"&&!ho&&c("ws100")!=null;
+  const pk100=S.wing==="pk"&&site.mode!=="thermal"&&c("ws100")!=null;
   if(pk100){ ws=c("ws100"); wd=c("wd100")??wd; wg=Math.max(wg??0,ws); }
   // Coastal wind trial (?trial=coast): near-ground model wind reads light on open coast, 95% of the 100 m wind matched stations
-  const ct=!!S.trial&&S.wing!=="pk"&&site.mode==="ridge"&&!ho&&c("ws100")!=null;
+  const ct=!!S.trial&&S.wing!=="pk"&&site.mode==="ridge"&&c("ws100")!=null;
   if(ct){ ws=COAST_K*c("ws100"); wg=Math.max(wg??0,ws); }
   const kc=pk100?(COMPRESS[site.id]||1):1, wsE=ws==null?null:ws*kc, wgE=wg==null?null:wg*kc;
   let ridge=0, dirInfo=dirFactor(site,wd,ws,false);
@@ -785,7 +769,7 @@ function hourCalc(site,i){
     const sf=kind==="thermal"?(mws<=site.wind[3]?1:0):speedF(mws,rw);
     if(df*sf*(kind==="thermal"?1:gustF(mws,mwg,rw[3]))*rainF(mpr,0)>=.55) agree++;
   }
-  return {i,hr,score,kind,ridge,thermal,ws,wd,wg,pr,pp,cape,top,usable,lapse,w850,d850:c("d850"),lcc,flags,dir:dirInfo,agree,n,storm,obs:!!ho,pk100,ct};
+  return {i,hr,score,kind,ridge,thermal,ws,wd,wg,pr,pp,cape,top,usable,lapse,w850,d850:c("d850"),lcc,flags,dir:dirInfo,agree,n,storm,pk100,ct};
 }
 // Safety details (closures, warnings, limits, heights, positions) come straight from sites.json, so a correction shows at once
 // instead of waiting for the next forecast refresh; the forecast file's own copy is the fallback.
@@ -915,7 +899,7 @@ function detailHTML(s,dc){
     const models=mk.map(k=>{const m=s.m[k];const w=h.pk100?m.ws100?.[h.i]:h.ct?(m.ws100?.[h.i]!=null?COAST_K*m.ws100[h.i]:null):m.ws[h.i],d=h.pk100?m.wd100?.[h.i]:m.wd[h.i];return w==null?"–":`${kt(w)}${comp(d)}`}).join(" · ");
     return `<tr class="${winHrs.has(h.hr)?"best":""}"><td>${String(h.hr).padStart(2,"0")}:00</td>
       <td><span class="scorebar"><b style="width:${h.score}%;background:${col}"></b></span>${h.score}</td>
-      <td>${arrow(h.wd)}${comp(h.wd)} ${kt(h.ws)}${h.wg!=null&&!h.pk100?` g${kt(h.wg)}`:""} ${okTxt}${h.obs?' <span class="obs-tag">Holfuy obs</span>':""}</td>
+      <td>${arrow(h.wd)}${comp(h.wd)} ${kt(h.ws)}${h.wg!=null&&!h.pk100?` g${kt(h.wg)}`:""} ${okTxt}</td>
       <td class="models">${models}</td>
       ${thermalCols?`<td>${h.top!=null?topText(s,h.top):"–"}</td><td>${fmt(h.lapse,1)}</td><td>${h.w850!=null?`${comp(h.d850)} ${kt(h.w850)}`:"–"}</td>`:""}
       <td>${fmt(h.lcc)}%</td><td>${h.pr>=.1?fmt(h.pr,1)+" mm":"–"} ${h.pp?`<span class="models">${fmt(h.pp)}%</span>`:""}</td><td>${h.cape>=300?`<span class="${h.storm?"flag":""}">${fmt(h.cape)}</span>`:fmt(h.cape)}</td></tr>`;

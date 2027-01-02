@@ -25,7 +25,7 @@ notes or "ask Claude" wording.
   If `sites.json` is missing it falls back to the embedded `KIT` copy (that is how refresh-py.txt in the
   artifact is self-contained); the repo uses the json files.
 - `index.html` is the whole page (inline CSS/JS, Google Fonts only). It does all scoring in the browser,
-  has paraglider and parakite (wing size) modes, a Live wind "Near me" card, terrain maps, and a hand-made "Observed today" snapshot (`OBS`, SEQ only) that is shown only on the day it was taken.
+  has paraglider and parakite (wing size) modes, a Live wind "Near me" card, terrain maps, and a hand-made "Observed today" snapshot (`OBS`, BOM sounding, SEQ only; its hand-copied Holfuy readings were removed 2 Jan 2027, don't add any back) that is shown only on the day it was taken.
 - `.github/workflows/refresh.yml` chains itself: refresh, wait ~4 h 35 min, dispatch the next run.
   Hourly cron is a safety net that skips when `regions.json` is under 4.25 h old.
   **Open-Meteo budget:** ~1,570 weighted calls per refresh (182 sites × 4 models × 2 for >10 variables,
