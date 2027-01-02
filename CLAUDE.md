@@ -1,6 +1,6 @@
 # Sky Window — project notes for Claude
 
-Paragliding / parakite forecast dashboard for eastern Australia, used by a group of free-flight pilots
+Paragliding / parakite forecast dashboard for eastern Australia, South Australia and Western Australia, used by a group of free-flight pilots
 (Felix and friends). Live at https://mdm74.github.io/sky-window/. Owner: Mark (repo MDM74/sky-window).
 Mark is not a developer: explain changes in plain language, and keep the public page free of internal
 notes or "ask Claude" wording.
@@ -18,29 +18,30 @@ notes or "ask Claude" wording.
 ## How it works
 
 - `refresh.py` (Python stdlib only) reads `sites.json` + `stations.json` and writes `forecast-<slug>.json`
-  for 7 regions (seq, nq, nnsw, syd, snsw, vicc, vici) and `regions.json`. Open-Meteo forecast (4 models:
+  for 14 regions: 7 eastern (seq, nq, nnsw, syd, snsw, vicc, vici; listed in `regions.json`) and 7 in SA and WA
+  (sa, per, whb, sww, swc, mwa, nwa; listed in `regions-west.json`, see "South and Western Australia"). Open-Meteo forecast (4 models:
   ECMWF IFS 9 km, GFS, ICON, UKMO 10 km; 20 hourly variables, 06–19 h local, 7 days), Open-Meteo Marine
-  sea level for ridge-site tides, BOM `fwo/ID?60801` observation JSON for 257 stations.
+  sea level for ridge-site tides, BOM `fwo/ID?60801` observation JSON for 341 stations.
   If `sites.json` is missing it falls back to the embedded `KIT` copy (that is how refresh-py.txt in the
   artifact is self-contained); the repo uses the json files.
 - `index.html` is the whole page (inline CSS/JS, Google Fonts only). It does all scoring in the browser,
   has paraglider and parakite (wing size) modes, a Live wind "Near me" card, terrain maps, and a hand-made "Observed today" snapshot (`OBS`, SEQ only) that is shown only on the day it was taken.
-- `.github/workflows/refresh.yml` chains itself: refresh, wait ~3 h 55 min, dispatch the next run.
-  Hourly cron is a safety net that skips when `regions.json` is under 3.5 h old.
-  **Open-Meteo budget:** ~1,070 weighted calls per refresh (125 sites × 4 models × 2 for >10 variables,
-  plus tides); 6 a day ≈ 6,400 of the free 10,000. More sites or more frequent refreshes will hit the limit.
+- `.github/workflows/refresh.yml` chains itself: refresh, wait ~4 h 35 min, dispatch the next run.
+  Hourly cron is a safety net that skips when `regions.json` is under 4.25 h old.
+  **Open-Meteo budget:** ~1,570 weighted calls per refresh (182 sites × 4 models × 2 for >10 variables,
+  plus tides); 5 a day ≈ 7,900 of the free 10,000. The free limits are also 600 a minute and 5,000 an hour: hence the 4.5 s pauses. More sites or more frequent refreshes will hit the limit.
 - If the fetch step fails (21 and 22 Dec 2026: Open-Meteo answered 429 to GitHub's shared address), the next run starts after 40 min
-  instead of ~3 h 55; before 28 Dec it waited the full time, leaving the forecasts ~8 h old.
+  instead of ~4 h 35; before 28 Dec it waited the full time, leaving the forecasts ~8 h old.
 - No `quality_check` like the old version: if every model fails, refresh.py crashes and the previous
   files stay live.
 
 ## Front page map (added 14 Dec 2026, Mark's request)
 
-- The start page is a clickable map of eastern Australia with the 7 regions coloured (`AUS` const in index.html:
+- The start page is a clickable map of eastern Australia with the regions coloured (`AUS_EAST` / `AUS_WEST`, shown one half at a time since 2 Jan 2027:
   Natural Earth 50 m states clipped into region bands with shapely, simplified 0.04°, ~15 KB; `RCOL` colours,
   `RLAB` label/leader positions, site dots from `sites.json`). The old region cards were removed; the dropdown
   stays in the region view's toolbar next to a **Map** button. The site title also goes home.
-- The address carries the region (`#seq` … `#vici`; old `#qld`/`#nsw` map to seq/nnsw), so the phone's Back
+- The address carries the region (`#seq` … `#nwa`; old `#qld`/`#nsw` map to seq/nnsw), so the phone's Back
   button returns to the map and links can be shared. The front page always shows first unless the link has a
   region; the last region viewed is outlined and offered as "Continue to …".
 
@@ -101,13 +102,13 @@ notes or "ask Claude" wording.
 ## Wind flow on the home map (16 Dec 2026, Mark's request)
 
 - The front page region map has the same kind of moving lines (`HFLOW`, `hfLoad()` … `hfLoop()` in index.html; `HF` was
-  already taken by the Holfuy link helper): the model's 10 m wind *now* over eastern Australia, on a canvas (`#hfCv`) laid
+  already taken by the Holfuy link helper): the model's 10 m wind *now* over the half of the map being shown, on a canvas (`#hfCv`) laid
   over the SVG (`pointer-events:none`, so region taps go through), placed with the map's own projection (`ausP`/`AUS`).
 - Size (26 Dec 2026): `.ausmap-wrap` needs its `width:100%`; without it the flex panel shrank the map to 300 px. Max 560 px, less on
   short windows (`72vh`, never under 420). Label sizes are in map units, so they scale with the map: bigger units under 600 px wide.
   Check label overlaps at 320 px after moving anything in `RLAB`.
 - On by default; "Wind flow: on/off" button under the map, remembered as `sw-homeflow`.
-- Data: the visitor's browser fetches Open-Meteo on a 2° grid, lon 130–160, lat −10 to −44 (288 points = 288 of its own
+- Data: the visitor's browser fetches Open-Meteo on a 2° grid, lon 130–160, lat −10 to −44 (South & West half: lon 110–140, kept in `sw-homeflow-west`; 288 points = 288 of its own
   10,000 free daily calls, ~100 KB uncompressed, sent compressed), keeps it 2 hours in `sw-homeflow-data` (forecast_hours=4,
   so it stays valid). A 1.5° grid (456 points, 179 KB) was too heavy for a page some people leave open.
 - Runs only while the map is on screen (IntersectionObserver), the page is visible and the front page is showing; still
@@ -123,7 +124,7 @@ notes or "ask Claude" wording.
     every 5 min while visible; time shown top right of the map.
   - *Airspace* and *Landings & no-landing zones*: `airspace.json` / `landings.json`, built by `places.py` from the
     Australian National Site Guide downloads (siteguide.org.au/Downloads: XCTrack JSON for landings/no-landing/
-    powerlines; OpenAir "including airspace below FL125" for airspace; eastern states only; NOTAM-activated danger and
+    powerlines; OpenAir "including airspace below FL125" for airspace; the whole country (`BOX`); NOTAM-activated danger and
     restricted areas drawn dotted without fill). LZ elevations from AWS terrarium tiles (zoom 12).
     `.github/workflows/places.yml` reruns it every 6 h and commits only if changed; on bad data it exits and the old
     files stay. It does not touch forecast or obs files.
@@ -317,6 +318,28 @@ or expanding site rows, this section wins. Scoring, glide, airspace, launch chec
 - **Flight mode:** controls at the bottom, and the whole glide line takes the colour of its answer. On a phone held sideways the map sits on the
   right; the airspace and glide answers must stay visible without scrolling (check 568 x 320).
 - Testing: set `sw-terms` in localStorage first, or only the safety page shows. The script is wrapped in a block, so its names can't be reached from outside. Many home page loads make Open-Meteo answer 429 (no wind lines).
+
+## South and Western Australia (2 Jan 2027, Mark's request)
+
+57 sites (SA 8, WA 49), 84 BOM stations and two FreeFlightWx beacons (`tunk4` Tunkalilla, `ladybay`) in 7 regions, with every feature the
+eastern regions have.
+
+- **Two lists on purpose.** Phone app 1.0.8 and older reads `regions.json` and only knows the eastern time zones, so SA and WA are in
+  `regions-west.json`. Don't merge them until the app handles the new zones. If that file is missing the page shows the eastern half only.
+- **Home map halves:** `HALVES`, `setHalf()`, the East / South & West switch (`#mapSw`), remembered as `sw-half`. Opening a region picks its half.
+  Only the half on show downloads forecasts (today's best) and wind lines.
+- **Adelaide's half hour:** Open-Meteo's rows are whole UTC hours, so its "12:00" for Adelaide is really 12:30. `on_the_hour()` averages
+  neighbouring rows, and `fetch_tides()` adds 30 minutes. Needed for any half-hour time zone.
+- **Tides:** the sea level is read about 3 km out the way the launch faces (`sea_point()`), because "a little east" is land in WA.
+  `turning_points()` drops false highs and lows where the level only pauses (common in the south-west's small tides); applies to all states.
+- **Sources:** the SAFA Site Guide, except **Seaford** and **Snapper Point** (South Australian Paragliding pages, map positions estimated).
+  Avalon, Warnbro and Two Rocks have approximate pins. Wind ranges are our starting estimates, as in the east. Observatory Point's direction is
+  marked "SE?" in the guide. A local pilot should confirm these.
+- **Left out:** sites the guide lists as closed or not permitted (e.g. Bluff Knoll, Frenchman's Peak, West Cape Howe's Back Beach and Dingo's
+  Beach), and Eucla and Windy Harbour. Don't add them without the site guide or club saying they are open.
+- Some remote sites have no live wind within 45 km (Kalbarri, Lynton, Cape Couvier, Westonia).
+- SAHPGA and HGPAWA are credited as contact points only: no site information was taken from their pages.
+- The phone app needs its own update for the new regions and the three new lines in the source list (`lib/ui/sources.dart`, `termsVersion` 3).
 
 ## Working on it
 

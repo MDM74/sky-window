@@ -16,7 +16,10 @@ from datetime import datetime, timezone
 
 UA = {"User-Agent": "SkyWindow/1.0 (paragliding planning dashboard)"}  # BOM refuses agents with a URL in them
 BOM_EVERY = 25 * 60
-BEACON_POS = {"killarney": (-28.29515, 152.33855)}  # on the SE launch, 8 km from the site's marker (N launch)
+BEACON_POS = {"killarney": (-28.29515, 152.33855),      # on the SE launch, 8 km from the site's marker (N launch)
+              "ladybay": (-35.475672, 138.2934087)}     # Lady Bay, between Cape Jervis and Sellicks Beach
+ZONES = {"Queensland": "Australia/Brisbane", "Victoria": "Australia/Melbourne", "South Australia": "Australia/Adelaide",
+         "WA ": "Australia/Perth", "Perth": "Australia/Perth", "Wheatbelt": "Australia/Perth"}   # found in the region's name; others are Sydney
 
 
 def get(url, timeout=30):
@@ -40,7 +43,7 @@ def ff_beacons():
         for slug, label in re.findall(r'FF\("([^"]+)","([^"]*)"\)', entries):
             s = sites.get(sid)
             if s and slug not in out:
-                tz = "Australia/Brisbane" if "Queensland" in s["region"] else "Australia/Melbourne" if "Victoria" in s["region"] else "Australia/Sydney"
+                tz = next((z for k, z in ZONES.items() if k in s["region"]), "Australia/Sydney")
                 lat, lon = BEACON_POS.get(slug, (s["lat"], s["lon"]))
                 out[slug] = (label, lat, lon, tz)
     return out

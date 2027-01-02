@@ -3978,5 +3978,1697 @@
   "holfuy": null,
   "tide_note": null,
   "warn": "Not in the national Site Guide. Launch position and direction are unconfirmed: get local advice."
+ },
+ {
+  "id": "seaford-sa",
+  "name": "Seaford",
+  "sub": "Adelaide south coast",
+  "region": "South Australia",
+  "lat": -35.1929,
+  "lon": 138.4699,
+  "height": null,
+  "mode": "ridge",
+  "dirs": [
+   [
+    225.0,
+    292.5,
+    "SW\u2013WNW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG4 (PG2 and PG3 only with a PG5 supervising)",
+  "club": "SAHPGA",
+  "url": "https://sapg.com.au/flying-sites/seaford/",
+  "cond": "WNW to SW",
+  "type": "Coastal cliff",
+  "tow": false,
+  "warn": "Not in the national Site Guide. Contact a local South Australian pilot before flying: this is a requirement at every site in the state. Narrow lawn with a busy road behind, a wooden fence and rotor. Always land on the beach, and check the tide first. Marker position is estimated."
+ },
+ {
+  "id": "snapper-point",
+  "name": "Snapper Point",
+  "sub": "Aldinga, Fleurieu Peninsula",
+  "region": "South Australia",
+  "lat": -35.2735,
+  "lon": 138.4444,
+  "height": null,
+  "mode": "ridge",
+  "dirs": [
+   [
+    337.5,
+    0.0,
+    "NNW\u2013N"
+   ]
+  ],
+  "wind": [
+   16,
+   19,
+   28,
+   32
+  ],
+  "rating": "PG4 (PG2 and PG3 only with a PG5 or safety officer supervising)",
+  "club": "SAHPGA",
+  "url": "https://sapg.com.au/flying-sites/snapper-point/",
+  "cond": "N to NNW",
+  "type": "Low coastal cliff",
+  "tow": false,
+  "warn": "Not in the national Site Guide. Contact a local South Australian pilot before flying: this is a requirement at every site in the state. Near-vertical cliff with a high fence on launch, a road behind, rocks on the beach and rotor. Check the tide first. Marker position is estimated."
+ },
+ {
+  "id": "barn-hill",
+  "name": "Barn Hill (The Bluff)",
+  "sub": "Mid North",
+  "region": "South Australia",
+  "lat": -33.58777,
+  "lon": 138.13567,
+  "height": 335,
+  "mode": "both",
+  "dirs": [
+   [
+    135.0,
+    225.0,
+    "Main ridge (SE\u2013SW)"
+   ],
+   [
+    247.5,
+    292.5,
+    "West face"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Barn%20Hill%20(The%20Bluff)",
+  "cond": "Main ridge SW-SE, small W face. Best ridge lift in due S.",
+  "type": "Inland hill",
+  "tow": false,
+  "warn": "Contact a local South Australian pilot before flying: this is a requirement at every site in the state. Private land: contact SAHPGA before your first flight. A power line runs up the western gully to the relay tower. Never land, pack up or drive in crop paddocks."
+ },
+ {
+  "id": "cape-jervis",
+  "name": "Cape Jervis",
+  "sub": "Fleurieu Peninsula",
+  "region": "South Australia",
+  "lat": -35.5961,
+  "lon": 138.1065,
+  "height": 60,
+  "mode": "ridge",
+  "dirs": [
+   [
+    247.5,
+    292.5,
+    "WSW\u2013WNW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Cape%20Jervis",
+  "cond": "WSW-WNW",
+  "type": "Coastal ridge",
+  "tow": false,
+  "warn": "Contact a local South Australian pilot before flying: this is a requirement at every site in the state. No road access between Cape Jervis and Rapid Head. Stakes, furrows and weeds on launch. Usually only flyable from winter to early spring.",
+  "tide_note": "The beach can disappear at high tide: check before flying."
+ },
+ {
+  "id": "gull-rock",
+  "name": "Gull Rock",
+  "sub": "Fleurieu Peninsula",
+  "region": "South Australia",
+  "lat": -35.24784,
+  "lon": 138.46262,
+  "height": 23,
+  "mode": "ridge",
+  "dirs": [
+   [
+    247.5,
+    292.5,
+    "WSW\u2013WNW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG2",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Gull%20Rock",
+  "cond": "WNW-WSW, best W",
+  "type": "Coastal cliff",
+  "tow": false,
+  "warn": "Contact a local South Australian pilot before flying: this is a requirement at every site in the state. Do not head north without plenty of height. A pilot has been dragged into the fences. Watch for cliff falls, helicopters and the public."
+ },
+ {
+  "id": "ochre-point",
+  "name": "Ochre Point, Maslins",
+  "sub": "Fleurieu Peninsula",
+  "region": "South Australia",
+  "lat": -35.2212,
+  "lon": 138.4698,
+  "height": 50,
+  "mode": "ridge",
+  "dirs": [
+   [
+    225.0,
+    315.0,
+    "SW\u2013NW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Ochre%20Point%20-%20Maslins",
+  "cond": "NW-SW",
+  "type": "Coastal ridge",
+  "tow": false,
+  "warn": "Contact a local South Australian pilot before flying: this is a requirement at every site in the state. Private land: contact SAHPGA before your first flight. No take-off or landing on the Maslins beach reserve. A south-easterly can switch offshore."
+ },
+ {
+  "id": "sellicks-beach",
+  "name": "Sellicks Beach",
+  "sub": "Fleurieu Peninsula",
+  "region": "South Australia",
+  "lat": -35.3382,
+  "lon": 138.4469,
+  "height": 60,
+  "mode": "ridge",
+  "dirs": [
+   [
+    247.5,
+    315.0,
+    "WSW\u2013NW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Intermediate",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Sellicks%20Beach",
+  "cond": "NW-WSW (best WNW)",
+  "type": "Coastal ridge / cliff",
+  "tow": false,
+  "warn": "Contact a local South Australian pilot before flying: this is a requirement at every site in the state. Power lines and a tree behind launch. Top landing is tight and may be impossible in strong wind. Beware of SW to SE changes. A permit is needed to drive on the beach from December to March.",
+  "tide_note": "The beach is narrow near high tide."
+ },
+ {
+  "id": "tunkalilla",
+  "name": "Tunkalilla",
+  "sub": "Fleurieu Peninsula",
+  "region": "South Australia",
+  "lat": -35.6342,
+  "lon": 138.3155,
+  "height": 85,
+  "mode": "ridge",
+  "dirs": [
+   [
+    135.0,
+    202.5,
+    "SE\u2013SSW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Supervised (top landing HG Intermediate)",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Tunkalilla",
+  "cond": "SE - SSW",
+  "type": "Coastal ridge",
+  "tow": false,
+  "warn": "Contact a local South Australian pilot before flying: this is a requirement at every site in the state. Get a briefing and the gate keys. Land only on the lease or the beach. Power lines to the west. From June to December stay out of the sea eagle no-fly zone east at Waitpinga (Kings Head to Newland Head, below 2,000 ft)."
+ },
+ {
+  "id": "avalon-wa",
+  "name": "Avalon",
+  "sub": "Mandurah coast",
+  "region": "Perth region",
+  "lat": -32.57,
+  "lon": 115.65,
+  "height": 15,
+  "mode": "ridge",
+  "dirs": [
+   [
+    292.5,
+    337.5,
+    "NW"
+   ]
+  ],
+  "wind": [
+   16,
+   19,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Avalon",
+  "cond": "NW",
+  "type": "Low coastal dune",
+  "tow": false,
+  "warn": "Low dunes: rotor behind them, and the strong wind needed has caused dragging injuries. Do not land in the water. Rarely flown and may be washed away. Road behind the north end. Marker position is approximate."
+ },
+ {
+  "id": "burns-beach",
+  "name": "Burns Beach",
+  "sub": "Perth coast",
+  "region": "Perth region",
+  "lat": -31.729,
+  "lon": 115.717,
+  "height": 15,
+  "mode": "ridge",
+  "dirs": [
+   [
+    225.0,
+    270.0,
+    "SW\u2013W"
+   ]
+  ],
+  "wind": [
+   16,
+   19,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Burns%20Beach",
+  "cond": "SW-W",
+  "type": "Low coastal dune",
+  "tow": false,
+  "warn": "Low dunes: rotor behind them, and the strong wind needed has caused dragging injuries. Do not land in the water. Rangers may refuse flying. The toilet-block launch is for experienced pilots only. Gullies speed up the wind."
+ },
+ {
+  "id": "cottesloe",
+  "name": "Cottesloe",
+  "sub": "Perth coast",
+  "region": "Perth region",
+  "lat": -32.0187,
+  "lon": 115.7513,
+  "height": 15,
+  "mode": "ridge",
+  "dirs": [
+   [
+    247.5,
+    292.5,
+    "W"
+   ]
+  ],
+  "wind": [
+   16,
+   19,
+   28,
+   32
+  ],
+  "rating": "PG5 with induction / HG Advanced with induction",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Cottesloe",
+  "cond": "W",
+  "type": "Low coastal cliff / dune",
+  "tow": false,
+  "warn": "PG5 or HG Advanced only, and only after a site induction. Road and bystanders close to launch. Do not land in the water."
+ },
+ {
+  "id": "gingin",
+  "name": "Gingin",
+  "sub": "North of Perth",
+  "region": "Perth region",
+  "lat": -31.35,
+  "lon": 115.9,
+  "height": null,
+  "mode": "both",
+  "dirs": [
+   [
+    202.5,
+    225.0,
+    "SSW\u2013SW"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Gingin",
+  "cond": "SSW-SW",
+  "type": "Inland ridge",
+  "tow": false,
+  "warn": "Inside Pearce military airspace (R155). Do not fly until R155 is deactivated: check NOTAMs first. Private land: first flight with a club member. Fly only in smooth evening air."
+ },
+ {
+  "id": "mullaloo-beach",
+  "name": "Mullaloo Beach",
+  "sub": "Perth coast",
+  "region": "Perth region",
+  "lat": -31.7884,
+  "lon": 115.7334,
+  "height": 15,
+  "mode": "ridge",
+  "dirs": [
+   [
+    247.5,
+    292.5,
+    "W"
+   ]
+  ],
+  "wind": [
+   16,
+   19,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Mullaloo%20Beach",
+  "cond": "W",
+  "type": "Low coastal dune",
+  "tow": false,
+  "warn": "Low dunes: rotor behind them, and the strong wind needed has caused dragging injuries. Do not land in the water. Rangers may refuse flying. Watch for model aircraft."
+ },
+ {
+  "id": "quinns-rocks",
+  "name": "Quinns Rocks",
+  "sub": "Perth coast",
+  "region": "Perth region",
+  "lat": -31.65404,
+  "lon": 115.687,
+  "height": 15,
+  "mode": "ridge",
+  "dirs": [
+   [
+    247.5,
+    292.5,
+    "W"
+   ]
+  ],
+  "wind": [
+   16,
+   19,
+   28,
+   32
+  ],
+  "rating": "Supervised, with an Intermediate pilot supervising",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Quinns%20Rocks",
+  "cond": "W",
+  "type": "Low coastal dune",
+  "tow": false,
+  "warn": "Tell the City of Wanneroo before each day's flying. Dog beach users have priority. Low dunes: rotor behind them, and the strong wind needed has caused dragging injuries. Do not land in the water.",
+  "tide_note": "Very little beach at high tide."
+ },
+ {
+  "id": "seabird",
+  "name": "Seabird",
+  "sub": "North of Perth",
+  "region": "Perth region",
+  "lat": -31.279,
+  "lon": 115.441,
+  "height": 15,
+  "mode": "ridge",
+  "dirs": [
+   [
+    247.5,
+    292.5,
+    "W"
+   ]
+  ],
+  "wind": [
+   16,
+   19,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Seabird",
+  "cond": "W",
+  "type": "Low coastal dune",
+  "tow": false,
+  "warn": "Low dunes: rotor behind them, and the strong wind needed has caused dragging injuries. Do not land in the water. Power lines and houses are close."
+ },
+ {
+  "id": "serpentine",
+  "name": "Serpentine",
+  "sub": "Darling Scarp",
+  "region": "Perth region",
+  "lat": -32.4149,
+  "lon": 115.9975,
+  "height": null,
+  "mode": "both",
+  "dirs": [
+   [
+    225.0,
+    292.5,
+    "SW\u2013WNW"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG Intermediate, or Supervised with Advanced supervision / HG Intermediate",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Serpentine",
+  "cond": "SW-WNW",
+  "type": "Inland ridge",
+  "tow": false,
+  "warn": "Landowner's permission is needed each day. Power lines and a tower nearby. Strong thermals, rough air and sink are common. Top landing is not recommended."
+ },
+ {
+  "id": "two-rocks-beach",
+  "name": "Two Rocks Beach",
+  "sub": "Perth coast",
+  "region": "Perth region",
+  "lat": -31.49,
+  "lon": 115.579,
+  "height": 15,
+  "mode": "ridge",
+  "dirs": [
+   [
+    247.5,
+    292.5,
+    "W"
+   ]
+  ],
+  "wind": [
+   16,
+   19,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Two%20Rocks%20Beach",
+  "cond": "W",
+  "type": "Low coastal dune",
+  "tow": false,
+  "warn": "Low dunes: rotor behind them, and the strong wind needed has caused dragging injuries. Do not land in the water. Rangers may refuse flying. Marker position is approximate."
+ },
+ {
+  "id": "warnbro",
+  "name": "Warnbro",
+  "sub": "Perth coast",
+  "region": "Perth region",
+  "lat": -32.33,
+  "lon": 115.74,
+  "height": 15,
+  "mode": "ridge",
+  "dirs": [
+   [
+    225.0,
+    270.0,
+    "SW\u2013W"
+   ]
+  ],
+  "wind": [
+   16,
+   19,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Warnbro",
+  "cond": "SW-W",
+  "type": "Low coastal dune",
+  "tow": false,
+  "warn": "Low dunes: rotor behind them, and the strong wind needed has caused dragging injuries. Do not land in the water. At the northern part, launch only from the park and keep off the dunes. Marker position is approximate."
+ },
+ {
+  "id": "bakewell-lower",
+  "name": "Mount Bakewell (lower launch)",
+  "sub": "Wheatbelt, York",
+  "region": "Wheatbelt & Goldfields",
+  "lat": -31.848,
+  "lon": 116.777,
+  "height": null,
+  "mode": "both",
+  "dirs": [
+   [
+    157.5,
+    202.5,
+    "SSE\u2013SSW"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG: Supervised with Advanced supervision, or Intermediate with site induction / HG: Intermediate theory + 15 hours",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Mount%20Bakewell%20(lower%20launch)",
+  "cond": "SSE-SSW",
+  "type": "Inland ridge",
+  "tow": false,
+  "warn": "Private and very sensitive: owner's permission, check-in and a first flight with a club member are required. Keep below 8,500 ft. Power lines, landing bans and strong thermals."
+ },
+ {
+  "id": "bakewell-top",
+  "name": "Mount Bakewell (top launches)",
+  "sub": "Wheatbelt, York",
+  "region": "Wheatbelt & Goldfields",
+  "lat": -31.853,
+  "lon": 116.761,
+  "height": null,
+  "mode": "both",
+  "dirs": [
+   [
+    90.0,
+    135.0,
+    "Top launch (E\u2013SE)"
+   ],
+   [
+    135.0,
+    180.0,
+    "Middle and south launches (SE\u2013S)"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG: Supervised with Advanced supervision, or Intermediate with site induction / HG: Intermediate theory + 15 hours",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Mount%20Bakewell%20(top%20launches)",
+  "cond": "E-S",
+  "type": "Inland ridge",
+  "tow": false,
+  "warn": "Private and very sensitive: owner's permission, check-in and a first flight with a club member are required. Keep below 8,500 ft. Skydiving behind the hill, power lines and landing bans. In a strong southerly the top launch is in rotor even if it feels gentle. The Bowl is not recommended."
+ },
+ {
+  "id": "westonia",
+  "name": "Westonia Tow Paddocks",
+  "sub": "Wheatbelt",
+  "region": "Wheatbelt & Goldfields",
+  "lat": -31.302,
+  "lon": 118.693,
+  "height": 350,
+  "mode": "thermal",
+  "dirs": [],
+  "wind": [
+   0,
+   4,
+   18,
+   24
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Westonia%20Tow%20Paddocks",
+  "cond": "All",
+  "type": "Tow paddocks",
+  "tow": true,
+  "warn": "Towing only. Contact the Goldfields Dustdevils club first."
+ },
+ {
+  "id": "white-lakes",
+  "name": "White Lakes Farm",
+  "sub": "Wheatbelt, Toodyay",
+  "region": "Wheatbelt & Goldfields",
+  "lat": -31.55,
+  "lon": 116.48,
+  "height": null,
+  "mode": "both",
+  "dirs": [
+   [
+    112.5,
+    157.5,
+    "SE"
+   ]
+  ],
+  "wind": [
+   7,
+   11,
+   20,
+   24
+  ],
+  "rating": "PG: Intermediate with site induction / HG: Intermediate theory + 15 hours",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/White%20Lakes%20Farm,%20Toodyay",
+  "cond": "SE",
+  "type": "Inland ridge",
+  "tow": false,
+  "warn": "Check in with the owner each day. Electric fences. A light-wind site."
+ },
+ {
+  "id": "windmill-hill",
+  "name": "Windmill Hill",
+  "sub": "Wheatbelt, Toodyay",
+  "region": "Wheatbelt & Goldfields",
+  "lat": -31.55,
+  "lon": 116.47,
+  "height": null,
+  "mode": "both",
+  "dirs": [
+   [
+    292.5,
+    337.5,
+    "NW"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG: Intermediate with site induction / HG: Advanced (not recommended)",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Windmill%20Hill,%20Toodyay",
+  "cond": "NW",
+  "type": "Inland ridge",
+  "tow": false,
+  "warn": "Not flown since the land changed hands: the owner must be asked first. Power lines, an uncontrolled railway crossing and rough summer thermals."
+ },
+ {
+  "id": "wyalkatchem",
+  "name": "Wyalkatchem",
+  "sub": "Wheatbelt",
+  "region": "Wheatbelt & Goldfields",
+  "lat": -31.18,
+  "lon": 117.38,
+  "height": null,
+  "mode": "thermal",
+  "dirs": [],
+  "wind": [
+   0,
+   4,
+   18,
+   24
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Wyalkatchem",
+  "cond": "Any",
+  "type": "Tow paddock",
+  "tow": true,
+  "warn": "Towing only, for Western Soarers members. No towing in a total fire ban. Keep below 10,000 ft."
+ },
+ {
+  "id": "york-airstrip",
+  "name": "York Airstrip",
+  "sub": "Wheatbelt, York",
+  "region": "Wheatbelt & Goldfields",
+  "lat": -31.857,
+  "lon": 116.797,
+  "height": null,
+  "mode": "thermal",
+  "dirs": [],
+  "wind": [
+   0,
+   4,
+   18,
+   24
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/York%20Airstrip",
+  "cond": "NE/SW",
+  "type": "Airstrip towing",
+  "tow": true,
+  "warn": "Towing only, along the NE/SW strip. Aircraft use this strip. Tell the York tourist information centre each day. Keep below 8,500 ft."
+ },
+ {
+  "id": "york-greenhills",
+  "name": "York\u2013Greenhills Towing",
+  "sub": "Wheatbelt, York",
+  "region": "Wheatbelt & Goldfields",
+  "lat": -31.9502,
+  "lon": 116.9979,
+  "height": null,
+  "mode": "thermal",
+  "dirs": [],
+  "wind": [
+   0,
+   4,
+   18,
+   24
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/York%20-%20Greenhills%20Towing",
+  "cond": "All",
+  "type": "Tow paddock",
+  "tow": true,
+  "warn": "Towing only, on private land: contact the Cloudbase club. Humphrey's paddock closes from mid November to mid March, and Penny's is closed. No towing in a total fire ban. Keep below 8,500 ft."
+ },
+ {
+  "id": "york-silos",
+  "name": "York Silos, Gwambygine Hill",
+  "sub": "Wheatbelt, York",
+  "region": "Wheatbelt & Goldfields",
+  "lat": -31.93,
+  "lon": 116.78,
+  "height": null,
+  "mode": "both",
+  "dirs": [
+   [
+    22.5,
+    67.5,
+    "NE"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG: Supervised / HG: Intermediate theory + 15 hours",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/York%20Silos%20-%20Gwambygine%20Hill",
+  "cond": "NE",
+  "type": "Inland ridge",
+  "tow": false,
+  "warn": "Check in with the owner each day. Fly only in smooth conditions."
+ },
+ {
+  "id": "kalgoorlie",
+  "name": "Kalgoorlie, Lake Perkolilly",
+  "sub": "Goldfields",
+  "region": "Wheatbelt & Goldfields",
+  "lat": -30.572,
+  "lon": 121.7118,
+  "height": null,
+  "mode": "thermal",
+  "dirs": [],
+  "wind": [
+   0,
+   4,
+   18,
+   24
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Kalgoorlie%20-%20Lake%20Perkolilly",
+  "cond": "All",
+  "type": "Tow paddock",
+  "tow": true,
+  "warn": "Towing only. The City's written permission is needed: contact the Goldfields Dustdevils club."
+ },
+ {
+  "id": "brunswick-junction",
+  "name": "Brunswick Junction",
+  "sub": "Inland from Bunbury",
+  "region": "WA South West",
+  "lat": -33.29,
+  "lon": 115.84,
+  "height": null,
+  "mode": "both",
+  "dirs": [
+   [
+    247.5,
+    292.5,
+    "W"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Brunswick%20Junction",
+  "cond": "W",
+  "type": "Inland hill",
+  "tow": false,
+  "warn": "Private and locked: the owner must be contacted before every visit. First flight with a club member."
+ },
+ {
+  "id": "bunbury-back-beach",
+  "name": "Bunbury Back Beach",
+  "sub": "Bunbury",
+  "region": "WA South West",
+  "lat": -33.35174,
+  "lon": 115.6202,
+  "height": 15,
+  "mode": "ridge",
+  "dirs": [
+   [
+    247.5,
+    292.5,
+    "WSW\u2013WNW"
+   ]
+  ],
+  "wind": [
+   16,
+   19,
+   28,
+   32
+  ],
+  "rating": "PG4 / HG Intermediate (PG2 / HG Supervised with conditions)",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Bunbury%20Back%20Beach",
+  "cond": "WSW-WNW",
+  "type": "Low coastal cliff / dune",
+  "tow": false
+ },
+ {
+  "id": "conto-springs",
+  "name": "Conto Springs",
+  "sub": "Margaret River coast",
+  "region": "WA South West",
+  "lat": -34.0821,
+  "lon": 115.0066,
+  "height": 60,
+  "mode": "ridge",
+  "dirs": [
+   [
+    247.5,
+    292.5,
+    "WSW\u2013WNW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Conto%20Springs",
+  "cond": "WSW-WNW",
+  "type": "Coastal ridge",
+  "tow": false,
+  "warn": "Rotor off the left ridge in a southerly. A N or NNE wind can feel like a westerly on launch. Top landing is difficult."
+ },
+ {
+  "id": "cosy-corner",
+  "name": "Cosy Corner",
+  "sub": "Margaret River coast",
+  "region": "WA South West",
+  "lat": -34.256,
+  "lon": 115.028,
+  "height": 30,
+  "mode": "ridge",
+  "dirs": [
+   [
+    180.0,
+    202.5,
+    "S\u2013SSW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Cosy%20Corner",
+  "cond": "S-SSW",
+  "type": "Coastal ridge",
+  "tow": false,
+  "warn": "The guide only says this looks like a site, so get local advice. The overhung cliff causes turbulence."
+ },
+ {
+  "id": "greenhills-augusta",
+  "name": "Greenhills",
+  "sub": "Augusta",
+  "region": "WA South West",
+  "lat": -34.32,
+  "lon": 115.09,
+  "height": null,
+  "mode": "ridge",
+  "dirs": [
+   [
+    202.5,
+    247.5,
+    "SW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Greenhills",
+  "cond": "SW",
+  "type": "Coastal ridge",
+  "tow": false,
+  "warn": "Not flown by paragliders for years and the guide needs updating: get local advice. Scenic aircraft fly here.",
+  "tide_note": "The bottom landing can disappear at high tide."
+ },
+ {
+  "id": "injidup",
+  "name": "Injidup",
+  "sub": "Yallingup coast",
+  "region": "WA South West",
+  "lat": -33.699,
+  "lon": 114.988,
+  "height": 20,
+  "mode": "ridge",
+  "dirs": [
+   [
+    225.0,
+    45.0,
+    "SW\u2013NE"
+   ]
+  ],
+  "wind": [
+   16,
+   19,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Injidup",
+  "cond": "SW-NW-NE",
+  "type": "Low coastal ridge / dune",
+  "tow": false,
+  "warn": "Trees at the south end, and a road behind the ridge at the far north."
+ },
+ {
+  "id": "moses-rocks",
+  "name": "Moses Rocks",
+  "sub": "Yallingup coast",
+  "region": "WA South West",
+  "lat": -33.75894,
+  "lon": 114.99114,
+  "height": 20,
+  "mode": "ridge",
+  "dirs": [
+   [
+    270.0,
+    315.0,
+    "WNW"
+   ]
+  ],
+  "wind": [
+   16,
+   19,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Moses%20Rocks",
+  "cond": "WNW",
+  "type": "Low coastal ridge",
+  "tow": false,
+  "warn": "Narrow, rocky beach."
+ },
+ {
+  "id": "point-matthew",
+  "name": "Point Matthew",
+  "sub": "Augusta",
+  "region": "WA South West",
+  "lat": -34.37,
+  "lon": 115.15,
+  "height": null,
+  "mode": "ridge",
+  "dirs": [
+   [
+    135.0,
+    180.0,
+    "SE\u2013S"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG Intermediate / HG Advanced",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Point%20Matthew",
+  "cond": "SE-S",
+  "type": "Coastal ridge",
+  "tow": false,
+  "warn": "Hazardous: tight landings and power lines."
+ },
+ {
+  "id": "sarge-bay",
+  "name": "Sarge Bay",
+  "sub": "Augusta",
+  "region": "WA South West",
+  "lat": -34.37,
+  "lon": 115.139,
+  "height": 6,
+  "mode": "ridge",
+  "dirs": [
+   [
+    135.0,
+    180.0,
+    "SE\u2013S"
+   ]
+  ],
+  "wind": [
+   16,
+   19,
+   28,
+   32
+  ],
+  "rating": "PG4 / HG Intermediate",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Sarge%20Bay",
+  "cond": "SE-S",
+  "type": "Low coastal ridge",
+  "tow": false,
+  "warn": "Not flown for years: get local advice. The dune is low, so it needs a fairly strong breeze."
+ },
+ {
+  "id": "rabbit-hill",
+  "name": "Rabbit Hill",
+  "sub": "Yallingup coast",
+  "region": "WA South West",
+  "lat": -33.634,
+  "lon": 115.0295,
+  "height": 10,
+  "mode": "ridge",
+  "dirs": [
+   [
+    247.5,
+    292.5,
+    "W"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Yallingup%20-%20Rabbit%20Hill",
+  "cond": "W",
+  "type": "Coastal ridge",
+  "tow": false,
+  "warn": "Sea cliffs to the north drop straight into the ocean. Wind increases with height."
+ },
+ {
+  "id": "three-bears",
+  "name": "Three Bears",
+  "sub": "Yallingup coast",
+  "region": "WA South West",
+  "lat": -33.584,
+  "lon": 115.014,
+  "height": null,
+  "mode": "ridge",
+  "dirs": [
+   [
+    247.5,
+    292.5,
+    "W"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Yallingup%20-%20Three%20Bears",
+  "cond": "W",
+  "type": "Coastal ridge",
+  "tow": false,
+  "warn": "Four-wheel drive access only. Take care in stronger winds."
+ },
+ {
+  "id": "parry-beach",
+  "name": "Parry Beach, Point Hillier",
+  "sub": "Denmark coast",
+  "region": "WA South Coast",
+  "lat": -35.04654,
+  "lon": 117.15483,
+  "height": null,
+  "mode": "ridge",
+  "dirs": [
+   [
+    67.5,
+    135.0,
+    "ENE\u2013SE"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Parry%20Beach%20-%20Point%20Hillier",
+  "cond": "SE - ENE",
+  "type": "Coastal ridge / cliff",
+  "tow": false,
+  "warn": "Never get blown over the back. The cliff drops straight to the sea. Four-wheel drive access; emergency marker DE639."
+ },
+ {
+  "id": "porongorups",
+  "name": "Porongorups",
+  "sub": "Albany",
+  "region": "WA South Coast",
+  "lat": -34.68,
+  "lon": 117.88,
+  "height": 500,
+  "mode": "both",
+  "dirs": [
+   [
+    0.0,
+    45.0,
+    "N\u2013NE"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "Not a rated site",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Porongorups",
+  "cond": "N-NE, S(?)",
+  "type": "Inland mountain range",
+  "tow": false,
+  "warn": "A single-use permit from the park service in Albany is needed, and rangers must be told the day before. Tall trees and a steep hike. VHF radio (CTAF 127.85) applies within 10 NM of Albany aerodrome."
+ },
+ {
+  "id": "sand-patch",
+  "name": "Sand Patch",
+  "sub": "Albany",
+  "region": "WA South Coast",
+  "lat": -35.0653,
+  "lon": 117.79393,
+  "height": null,
+  "mode": "ridge",
+  "dirs": [
+   [
+    202.5,
+    247.5,
+    "SW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG4 / HG Intermediate",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Sand%20Patch",
+  "cond": "SW",
+  "type": "Coastal ridge",
+  "tow": false,
+  "warn": "VHF radio is mandatory (CTAF 127.85). Contact the club's duty pilot before your first visit. Plan to top land only. Wind turbines nearby. When launch is flyable, the beach has very little wind."
+ },
+ {
+  "id": "shelley-beach",
+  "name": "Shelley Beach",
+  "sub": "Albany",
+  "region": "WA South Coast",
+  "lat": -35.10571,
+  "lon": 117.63101,
+  "height": 85,
+  "mode": "ridge",
+  "dirs": [
+   [
+    112.5,
+    157.5,
+    "ESE\u2013SSE"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Shelley%20Beach",
+  "cond": "ESE-SSE",
+  "type": "Coastal ridge",
+  "tow": false,
+  "warn": "National park: fees apply, and a site briefing if you are new. Rotor in an easterly, and mostly unflyable once the wind is past south. VHF radio (CTAF 127.85) applies within 10 NM of Albany aerodrome."
+ },
+ {
+  "id": "observatory-point",
+  "name": "Observatory Point, Twilight Beach",
+  "sub": "Esperance",
+  "region": "WA South Coast",
+  "lat": -33.907,
+  "lon": 121.796,
+  "height": null,
+  "mode": "ridge",
+  "dirs": [
+   [
+    112.5,
+    157.5,
+    "SE"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "Supervised (PG)",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Observatory%20Point%20-%20Twilight%20Beach",
+  "cond": "SE?",
+  "type": "Coastal ridge",
+  "tow": false,
+  "warn": "The guide itself is unsure of the direction (\u201cSE?\u201d), so get local advice. The sea breeze picks up very quickly, and scenic helicopters fly low. Away from launch, top landing is scrub or road."
+ },
+ {
+  "id": "city-view",
+  "name": "City View",
+  "sub": "Geraldton",
+  "region": "WA Mid West",
+  "lat": -28.71,
+  "lon": 114.678,
+  "height": null,
+  "mode": "both",
+  "dirs": [
+   [
+    225.0,
+    270.0,
+    "SW\u2013W"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/City%20View",
+  "cond": "SW-W",
+  "type": "Table top hill",
+  "tow": false,
+  "warn": "No access without the landowner's clearance, arranged through local pilots. 500 ft height limit; higher only with VHF radio on 126.8. Power lines and a fence."
+ },
+ {
+  "id": "wozzas-knob",
+  "name": "Wozza's Knob",
+  "sub": "Geraldton",
+  "region": "WA Mid West",
+  "lat": -28.6943,
+  "lon": 114.693,
+  "height": null,
+  "mode": "both",
+  "dirs": [
+   [
+    112.5,
+    157.5,
+    "SE"
+   ],
+   [
+    22.5,
+    67.5,
+    "NE"
+   ],
+   [
+    247.5,
+    292.5,
+    "W"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Wozza%27s%20Knob",
+  "cond": "SE, NE, W",
+  "type": "Table top hill",
+  "tow": false,
+  "warn": "No access without the landowner's clearance, arranged through local pilots. 500 ft height limit; higher only with VHF radio on 126.8. Avoid southerlies. The SE launch has dangerous rotor in strong wind."
+ },
+ {
+  "id": "mount-rennie",
+  "name": "Mount Rennie",
+  "sub": "Geraldton",
+  "region": "WA Mid West",
+  "lat": -28.6609,
+  "lon": 114.7425,
+  "height": 190,
+  "mode": "both",
+  "dirs": [
+   [
+    157.5,
+    202.5,
+    "SSE\u2013SSW"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG4 / HG Intermediate",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Mount%20Rennie",
+  "cond": "SSW to SSE",
+  "type": "Table top hill",
+  "tow": false,
+  "warn": "No access without the landowner's clearance, arranged through local pilots. The hill makes the wind very strong right at launch, so paragliders should pick lighter days. Top landing is not recommended."
+ },
+ {
+  "id": "horrocks-beach",
+  "name": "Horrocks Beach",
+  "sub": "Northampton coast",
+  "region": "WA Mid West",
+  "lat": -28.3417,
+  "lon": 114.4119,
+  "height": 90,
+  "mode": "ridge",
+  "dirs": [
+   [
+    202.5,
+    315.0,
+    "SSW\u2013NW"
+   ]
+  ],
+  "wind": [
+   11,
+   15,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Horrocks%20Beach",
+  "cond": "SSW-NW",
+  "type": "Coastal ridge",
+  "tow": false,
+  "warn": "Turbulent at launch in a southerly. Sections to the north have no bottom landing."
+ },
+ {
+  "id": "kalbarri-north",
+  "name": "Kalbarri North, Zuytdorp Cliffs",
+  "sub": "Kalbarri",
+  "region": "WA Mid West",
+  "lat": -27.69,
+  "lon": 114.16,
+  "height": null,
+  "mode": "ridge",
+  "dirs": [
+   [
+    225.0,
+    315.0,
+    "SW\u2013NW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "Supervised to Advanced",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Kalbarri%20North%20Coastal%20-%20Zuytdorp%20Sea%20Cliffs",
+  "cond": "SW-NW",
+  "type": "Coastal ridge / sea cliffs",
+  "tow": false,
+  "warn": "The cliffs are not for novices. Reached by boat across the river, with no facilities."
+ },
+ {
+  "id": "kalbarri-south",
+  "name": "Kalbarri South Sea Cliffs",
+  "sub": "Kalbarri",
+  "region": "WA Mid West",
+  "lat": -27.745,
+  "lon": 114.14,
+  "height": null,
+  "mode": "ridge",
+  "dirs": [
+   [
+    225.0,
+    315.0,
+    "SW\u2013NW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG4 / HG Intermediate",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Kalbarri%20South%20Sea%20Cliffs",
+  "cond": "SW-NW",
+  "type": "Sea cliffs",
+  "tow": false,
+  "warn": "Little or no bottom landing. Fly only when you can hold height for a top landing."
+ },
+ {
+  "id": "lynton-farm",
+  "name": "Lynton Farm",
+  "sub": "Northampton coast",
+  "region": "WA Mid West",
+  "lat": -28.2074,
+  "lon": 114.307,
+  "height": null,
+  "mode": "ridge",
+  "dirs": [
+   [
+    225.0,
+    315.0,
+    "SW\u2013NW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Lynton%20Farm",
+  "cond": "SW-NW",
+  "type": "Coastal ridge",
+  "tow": false,
+  "warn": "Private land: owners' permission is needed."
+ },
+ {
+  "id": "cape-couvier",
+  "name": "Cape Couvier",
+  "sub": "Gascoyne",
+  "region": "WA North",
+  "lat": -24.211,
+  "lon": 113.426,
+  "height": 90,
+  "mode": "ridge",
+  "dirs": [
+   [
+    270.0,
+    315.0,
+    "W\u2013NW"
+   ]
+  ],
+  "wind": [
+   14,
+   17,
+   28,
+   32
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Cape%20Couvier",
+  "cond": "W-NW",
+  "type": "Coastal ridge",
+  "tow": false,
+  "warn": "There is no beach below. Remote: carry your own communications."
+ },
+ {
+  "id": "bastion",
+  "name": "Bastion",
+  "sub": "Kimberley, Wyndham",
+  "region": "WA North",
+  "lat": -15.451,
+  "lon": 128.119,
+  "height": 330,
+  "mode": "both",
+  "dirs": [
+   [
+    225.0,
+    315.0,
+    "Sunset launch (SW\u2013NW)"
+   ],
+   [
+    315.0,
+    45.0,
+    "North launch (NW\u2013NE)"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Bastion",
+  "cond": "SW-NW, NW-NE",
+  "type": "Big hill",
+  "tow": false,
+  "warn": "Power lines, and a crocodile farm at the base."
+ },
+ {
+  "id": "mt-harrison",
+  "name": "Mt Harrison",
+  "sub": "Kimberley, Wyndham",
+  "region": "WA North",
+  "lat": -15.83,
+  "lon": 128.28,
+  "height": 250,
+  "mode": "both",
+  "dirs": [
+   [
+    315.0,
+    45.0,
+    "NW\u2013NE"
+   ]
+  ],
+  "wind": [
+   10,
+   14,
+   24,
+   28
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Mt%20Harrison",
+  "cond": "NW-NE",
+  "type": "Inland ridge",
+  "tow": false,
+  "warn": "Locked gate: get the key from local pilots."
+ },
+ {
+  "id": "wyndham-towing",
+  "name": "Wyndham Towing",
+  "sub": "Kimberley, Wyndham",
+  "region": "WA North",
+  "lat": -15.53,
+  "lon": 128.15,
+  "height": null,
+  "mode": "thermal",
+  "dirs": [],
+  "wind": [
+   0,
+   4,
+   18,
+   24
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Wyndham%20Towing",
+  "cond": "All",
+  "type": "Tow strip",
+  "tow": true,
+  "warn": "Towing only, and close to the airport. Wet from December to March."
+ },
+ {
+  "id": "mount-nameless",
+  "name": "Mount Nameless",
+  "sub": "Pilbara",
+  "region": "WA North",
+  "lat": -22.718,
+  "lon": 117.762,
+  "height": null,
+  "mode": "thermal",
+  "dirs": [],
+  "wind": [
+   0,
+   4,
+   18,
+   24
+  ],
+  "rating": "No rating given",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Mount%20Nameless",
+  "cond": "All",
+  "type": "Mountain",
+  "tow": false,
+  "warn": "Difficult launch. The guide gives very little detail, so get local advice.",
+  "note": "The guide lists every direction, so wind direction is not scored."
+ },
+ {
+  "id": "table-mountain",
+  "name": "Table Mountain",
+  "sub": "Pilbara, near Karratha",
+  "region": "WA North",
+  "lat": -21.035,
+  "lon": 117.109,
+  "height": null,
+  "mode": "thermal",
+  "dirs": [],
+  "wind": [
+   0,
+   4,
+   18,
+   24
+  ],
+  "rating": "PG2 / HG Supervised",
+  "club": "See site guide",
+  "url": "https://siteguide.org.au/Sites/Details/Table%20Mountain",
+  "cond": "All",
+  "type": "Table top hill",
+  "tow": false,
+  "warn": "The guide gives very little detail, so get local advice.",
+  "note": "The guide lists every direction, so wind direction is not scored."
  }
 ]
