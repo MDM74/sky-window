@@ -149,7 +149,7 @@ header{display:flex;flex-direction:column;gap:10px}
   <div class="sec">
     <div class="sechead"><h2 id="startTitle">Where are you flying?</h2><span class="note">Tap a region on the map to see its sites and forecast.</span></div>
     <div class="home-actions" id="homeActions"></div>
-    <div class="mapsw" id="mapSw" role="group" aria-label="Part of Australia to show" hidden><button type="button" data-half="east" aria-pressed="true">East</button><button type="button" data-half="west" aria-pressed="false">South &amp; West</button></div>
+    <div class="mapsw" id="mapSw" role="group" aria-label="Part of Australia to show" hidden><button type="button" data-half="west" aria-pressed="false">South &amp; West</button><button type="button" data-half="east" aria-pressed="true">East</button></div>
     <div class="ausmap-wrap" id="ausWrap"><svg class="ausmap" id="picker" role="group" aria-label="Map of the flying regions of eastern Australia"></svg><canvas id="hfCv" aria-hidden="true"></canvas></div>
     <p class="note" id="bestNote" style="margin:0" role="status"></p>
     <div class="hf-bar"><button type="button" class="btn" id="hfBtn" aria-pressed="true">Wind flow: on</button><span class="note" id="hfNote"></span></div>
@@ -1906,12 +1906,13 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&S.region
 // remembered as sw-homeflow). The visitor's browser fetches a 2° grid from Open-Meteo (288 points = 288 of its own 10,000
 // free daily calls, ~100 KB) and keeps it for 2 hours (each half has its own grid, fetched only when that half is shown). It runs only while the map is on screen.
 const HFLOW={on:store.get("sw-homeflow")!=="0",got:{east:{},west:{}},F:null,Fat:0,parts:[],raf:0,last:0,frame:0,box:null,ink:"rgba(20,30,40,.7)",seen:true};
-const HF_K=.06, hfGot=()=>HFLOW.got[HALF];   // {data,busy,err,tried} for the half on screen
+const HF_K=.06, hfGot=()=>HFLOW.got[HALF];   // {data,busy,err,tried,fails} for the half on screen
+const HF_WAIT=[65000,3*60000,10*60000];   // after a failed load (often Open-Meteo's 600 a minute limit), try again after these waits while the map is on screen
 function hfLoad(){
   const G=HALVES[HALF].hf, key=HALVES[HALF].key, H=hfGot(), fresh=d=>d&&Date.now()-d.at<2*3600000&&Array.isArray(d.u)&&d.u.length===G.nx*G.ny;
   if(fresh(H.data)) return Promise.resolve();
   try{ const c=JSON.parse(store.get(key)||"null"); if(fresh(c)){ H.data=c; return Promise.resolve(); } }catch(_){}
-  if(H.busy||Date.now()-(H.tried||0)<(H.err?10*60000:60000)) return Promise.resolve();
+  if(H.busy||Date.now()-(H.tried||0)<(H.err?H.wait:60000)) return Promise.resolve();
   const la=[], lo=[]; for(let i=0;i<G.ny;i++) for(let j=0;j<G.nx;j++){ la.push(G.lat0-i*G.d); lo.push(G.lon0+j*G.d); }
   H.busy=true; H.tried=Date.now();
   return fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la.join(",")}&longitude=${lo.join(",")}&hourly=wind_speed_10m,wind_direction_10m&wind_speed_unit=kn&timeformat=unixtime&forecast_hours=4&cell_selection=nearest`)
@@ -1919,8 +1920,10 @@ function hfLoad(){
       if(!Array.isArray(js)||js.length!==G.nx*G.ny) throw new Error("grid");
       const T=js[0].hourly.time.map(t=>t*1000), uvc=(h,k,f)=>h.wind_speed_10m[k]==null||h.wind_direction_10m[k]==null?null:+(-h.wind_speed_10m[k]*f(h.wind_direction_10m[k]*Math.PI/180)).toFixed(1);
       H.data={at:Date.now(),T,u:js.map(a=>T.map((_,k)=>uvc(a.hourly,k,Math.sin))),v:js.map(a=>T.map((_,k)=>uvc(a.hourly,k,Math.cos)))};
-      H.err=false; store.set(key,JSON.stringify(H.data));
-    }).catch(()=>{ H.err=true; }).finally(()=>{ H.busy=false; });
+      H.err=false; H.fails=0; store.set(key,JSON.stringify(H.data));
+    }).catch(()=>{ H.err=true; H.wait=HF_WAIT[Math.min(H.fails||0,HF_WAIT.length-1)]; H.fails=(H.fails||0)+1;
+      setTimeout(()=>{ if(HFLOW.on&&HFLOW.seen&&!document.hidden&&!$("start").hidden&&H===hfGot()) hfKick(); },H.wait-(Date.now()-H.tried)+500);
+    }).finally(()=>{ H.busy=false; });
 }
 function hfField(){   // the grid's wind for this moment, between model hours
   const D=hfGot().data; if(!D) return null; const now=Date.now(), T=D.T; let k=0; while(k<T.length-2&&now>=T[k+1]) k++;
@@ -1951,7 +1954,7 @@ function hfUI(){
   const b=$("hfBtn"), n=$("hfNote"); if(!b) return;
   b.textContent=HFLOW.on?"Wind flow: on":"Wind flow: off"; b.setAttribute("aria-pressed",HFLOW.on);
   n.textContent=!HFLOW.on?"":HFLOW.F?"Moving lines show the forecast wind near the ground right now (Open-Meteo model), not live readings."
-    :hfGot().err?"The forecast wind couldn't load just now.":"Loading the forecast wind…";
+    :hfGot().err?`The forecast wind couldn't load just now. Trying again in ${hfGot().wait<120000?"about a minute":"a few minutes"}.`:"Loading the forecast wind…";
 }
 function hfKick(){
   if(asking()) return;
