@@ -6,7 +6,7 @@ load into XCTrack / SeeYou / XCSoar:
   * /Downloads/XCTrackJson          landings, emergency landings, no-landing and no-fly zones,
                                     powerlines and hazards around flying sites
   * /Downloads/OpenAir?...FL125     the same plus Australian airspace below FL125
-Only the eastern states are kept (the area Sky Window covers). Landing elevations come from
+Everything around Australia's mainland and Tasmania is kept (Sky Window covers every state but the NT and Tasmania). Landing elevations come from
 AWS Terrain Tiles (terrarium, zoom 12), so the glide check can work out height above a landing.
 
 Usage: python3 places.py [outdir]     (writes only if the content changed; exits 1 on bad data)
@@ -15,7 +15,7 @@ import io, json, math, os, re, struct, sys, urllib.request, zlib
 
 UA = "SkyWindow/1.0 (paragliding planning dashboard)"
 SG = "https://siteguide.org.au"
-BOX = (-44.5, -9.0, 137.5, 154.5)          # lat min, lat max, lon min, lon max (QLD/NSW/ACT/VIC)
+BOX = (-44.5, -9.0, 112.5, 154.5)          # lat min, lat max, lon min, lon max
 OUT = sys.argv[1] if len(sys.argv) > 1 else "."
 
 

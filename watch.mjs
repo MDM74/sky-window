@@ -78,7 +78,8 @@ const stations = page.points(obs).filter(p => p.at && Date.now() - p.at < 3 * 36
 
 const score = [];
 let made = Infinity;
-for (const r of read("regions.json").regions ?? read("regions.json")) {
+const regions = ["regions.json", "regions-west.json"].flatMap(f => { try { const d = read(f); return d.regions ?? d; } catch { return []; } });
+for (const r of regions) {
   const f = read(`forecast-${r.slug ?? r}.json`); page.setTz(f.tz); page.applySafety(f.sites, sites);
   made = Math.min(made, new Date(f.generated).getTime());
   const today = page.today(), tomorrow = new Date(Date.parse(today + "T12:00:00Z") + 864e5).toISOString().slice(0, 10);
@@ -92,7 +93,7 @@ for (const r of read("regions.json").regions ?? read("regions.json")) {
       kt(s.wind[3]), s.bar ? clean(s.bar[0], 24) : "", s.warn ? 1 : 0, ...days].join("|") });
   }
 }
-if (score.length < sites.length * .8 || stations.length < 50) throw new Error(`too little data: ${score.length} sites, ${stations.length} stations`);
+if (score.length < regions.reduce((n, r) => n + (r.sites ?? 0), 0) * .8 || score.length < 50 || stations.length < 50) throw new Error(`too little data: ${score.length} sites, ${stations.length} stations`);
 
 let biggest = 0;
 const hash = f => { try { return read(f).h; } catch { return ""; } };

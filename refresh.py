@@ -5,7 +5,9 @@ Reads sites.json (sites with launch arcs and wind ranges) and stations.json
 (BOM automatic weather stations near the sites), pulls 7-day hourly forecasts
 from four models via Open-Meteo (ECMWF, GFS, ICON, UK Met Office), tides from
 Open-Meteo Marine and the latest BOM observations, and writes one file per
-region: forecast-<region>.json, plus regions.json (the region list).
+region: forecast-<region>.json, plus the region lists: regions.json (eastern states)
+and regions-west.json (South and Western Australia). They are separate files because
+phone app 1.0.8 and older reads regions.json and only knows the eastern time zones.
 
 Run: python3 refresh.py [out_dir]     Stdlib only.
 Needs network access to api.open-meteo.com, marine-api.open-meteo.com and
@@ -41,9 +43,12 @@ INT0 = {"cape", "blh", "sw", "z850", "z700", "lcc", "cc", "pp"}
 REGIONS = [("seq", "South-East Queensland"), ("nq", "North Queensland"), ("nnsw", "Northern NSW"),
            ("syd", "Sydney & central NSW"), ("snsw", "Southern NSW & ACT"),
            ("vicc", "Victoria coast"), ("vici", "Victoria inland")]
+WEST = [("sa", "South Australia"), ("per", "Perth region"), ("whb", "Wheatbelt & Goldfields"),
+        ("sww", "WA South West"), ("swc", "WA South Coast"), ("mwa", "WA Mid West"), ("nwa", "WA North")]
 CHUNK = 20
 REGION_TZ = dict(seq="Australia/Brisbane", nq="Australia/Brisbane", nnsw="Australia/Sydney", syd="Australia/Sydney",
-                 snsw="Australia/Sydney", vicc="Australia/Melbourne", vici="Australia/Melbourne")
+                 snsw="Australia/Sydney", vicc="Australia/Melbourne", vici="Australia/Melbourne",
+                 sa="Australia/Adelaide", **{k: "Australia/Perth" for k in ("per", "whb", "sww", "swc", "mwa", "nwa")})
 
 
 def get_json(url, tries=5):
@@ -52,7 +57,7 @@ def get_json(url, tries=5):
     for i in range(tries):
         try:
             if "open-meteo.com" in url:
-                time.sleep(1.5)  # stay well under Open-Meteo's free per-minute limit
+                time.sleep(4.5)  # a full request counts as ~40 calls: stay under Open-Meteo's free 600 a minute
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
                 return json.loads(r.read().decode("utf-8"))
         except Exception as e:  # noqa: BLE001
@@ -79,6 +84,33 @@ def vec_mean(dirs, speeds):
     return None if not n else round((math.degrees(math.atan2(u, v)) + 360) % 360)
 
 
+def half_hour(tz):
+    """True for a time zone that is half an hour off the whole hours (Adelaide)."""
+    return datetime.now(ZoneInfo(tz)).utcoffset().total_seconds() % 3600 == 1800
+
+
+def on_the_hour(hourly):
+    """Open-Meteo's hours are whole UTC hours, so for Adelaide its "12:00" row really is 12:30 local time.
+    Average each row with the one before, so that every value belongs to the hour on its label."""
+    out = dict(hourly)
+    for v in VARS:
+        x = hourly.get(v)
+        if not x:
+            continue
+        sp = hourly.get(v.replace("direction", "speed")) if "direction" in v else None
+        new = [x[0]]
+        for i in range(1, len(x)):
+            a, b = x[i - 1], x[i]
+            if a is None or b is None:
+                new.append(b if a is None else a)
+            elif sp:
+                new.append(vec_mean([a, b], sp[i - 1:i + 1]))
+            else:
+                new.append((a + b) / 2)
+        out[v] = new
+    return out
+
+
 def fetch_models(sites, tz=TZ):
     out = {}
     for mid, key, _ in MODELS:
@@ -92,9 +124,33 @@ def fetch_models(sites, tz=TZ):
                                                 forecast_days=DAYS, wind_speed_unit="kmh"))
                 d = get_json("https://api.open-meteo.com/v1/forecast?" + q)
                 rows += d if isinstance(d, list) else [d]
+            if half_hour(tz):
+                for r in rows:
+                    r["hourly"] = on_the_hour(r["hourly"])
             out[key] = rows
         except Exception as e:  # noqa: BLE001
             print("model failed", key, e, file=sys.stderr)
+    return out
+
+
+def sea_point(s):
+    """A point about 3 km out to sea: east of the launch in the eastern states, the way the launch faces elsewhere."""
+    if s["region"] not in {n for _, n in WEST} or not s["dirs"]:
+        return s["lat"], round(s["lon"] + 0.03, 4)
+    a, b = s["dirs"][0][:2]
+    m = math.radians(a + (b - a) % 360 / 2)
+    return round(s["lat"] + 0.03 * math.cos(m), 4), round(s["lon"] + 0.03 * math.sin(m) / math.cos(math.radians(s["lat"])), 4)
+
+
+def turning_points(ext):
+    """Highs and lows must take turns: where the sea level only pauses on its way, keep the higher high or the lower low."""
+    out = []
+    for e in ext:
+        if out and out[-1][1] == e[1]:
+            if (e[2] > out[-1][2]) == (e[1] == "H") and e[2] != out[-1][2]:
+                out[-1] = e
+        else:
+            out.append(e)
     return out
 
 
@@ -103,8 +159,8 @@ def fetch_tides(sites, tz=TZ):
     res = {}
     for k in range(0, len(pts), CHUNK):
         part = pts[k:k + CHUNK]
-        q = urllib.parse.urlencode(dict(latitude=",".join(str(s["lat"]) for s in part),
-                                        longitude=",".join(str(round(s["lon"] + 0.03, 4)) for s in part),
+        q = urllib.parse.urlencode(dict(latitude=",".join(str(sea_point(s)[0]) for s in part),
+                                        longitude=",".join(str(sea_point(s)[1]) for s in part),
                                         hourly="sea_level_height_msl", timezone=tz, forecast_days=DAYS))
         try:
             d = get_json("https://marine-api.open-meteo.com/v1/marine?" + q)
@@ -114,6 +170,8 @@ def fetch_tides(sites, tz=TZ):
             continue
         for s, x in zip(part, d):
             t, h = x["hourly"]["time"], x["hourly"]["sea_level_height_msl"]
+            if half_hour(tz):  # the "12:00" row is the level at 12:30 (see on_the_hour)
+                t = [(datetime.fromisoformat(v) + timedelta(minutes=30)).strftime("%Y-%m-%dT%H:%M") for v in t]
             if not any(v is not None for v in h):
                 continue
             ext = []
@@ -124,7 +182,7 @@ def fetch_tides(sites, tz=TZ):
                     ext.append([t[i], "H", round(h[i], 2)])
                 elif h[i] <= h[i - 1] and h[i] < h[i + 1]:
                     ext.append([t[i], "L", round(h[i], 2)])
-            res[s["id"]] = dict(ext=ext)
+            res[s["id"]] = dict(ext=turning_points(ext))
     return res
 
 
@@ -236,12 +294,12 @@ def main():
         sites, stations = kit["sites"], kit["stations"]
     obs = fetch_obs(stations)
     gen = datetime.now(AEST).isoformat(timespec="seconds")
-    listing = []
-    for slug, name in REGIONS:
+    listing = {}
+    for slug, name in REGIONS + WEST:
         rs = [s for s in sites if s["region"] == name]
         rst = [dict(id=s["id"], name=s["name"], lat=s["lat"], lon=s["lon"], wmo=s["wmo"], st=s["st"], prod=s.get("prod", "60801"), obs=obs.get(s["id"], [])[:6])
                for s in stations if name in s["regions"]]
-        listing.append(dict(slug=slug, name=name, sites=len(rs), stations=len(rst)))
+        listing[slug] = dict(slug=slug, name=name, sites=len(rs), stations=len(rst))
         if only and slug not in only:
             continue
         data = build_region(rs, rst, obs, REGION_TZ[slug])
@@ -251,8 +309,9 @@ def main():
         with open(path, "w") as f:
             json.dump(data, f, separators=(",", ":"))
         print(f"{slug}: {len(rs)} sites, {len(rst)} stations, models {[m['key'] for m in data['models'] if m['ok']]}, {os.path.getsize(path)//1024} KB", file=sys.stderr)
-    with open(os.path.join(out_dir, "regions.json"), "w") as f:
-        json.dump(dict(generated=gen, regions=listing), f)
+    for fname, regs in (("regions.json", REGIONS), ("regions-west.json", WEST)):
+        with open(os.path.join(out_dir, fname), "w") as f:
+            json.dump(dict(generated=gen, regions=[listing[slug] for slug, _ in regs]), f)
 
 
 
