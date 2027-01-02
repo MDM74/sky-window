@@ -108,7 +108,7 @@ notes or "ask Claude" wording.
   short windows (`72vh`, never under 420). Label sizes are in map units, so they scale with the map: bigger units under 600 px wide.
   Check label overlaps at 320 px after moving anything in `RLAB`.
 - On by default; "Wind flow: on/off" button under the map, remembered as `sw-homeflow`.
-- Data: the visitor's browser fetches Open-Meteo on a 2° grid, lon 130–160, lat −10 to −44 (South & West half: lon 110–140, kept in `sw-homeflow-west`; 288 points = 288 of its own
+- Data: the visitor's browser fetches Open-Meteo on a 2° grid, lon 130–160, lat −10 to −44 (West & South half: lon 110–140, kept in `sw-homeflow-west`; 288 points = 288 of its own
   10,000 free daily calls, ~100 KB uncompressed, sent compressed), keeps it 2 hours in `sw-homeflow-data` (forecast_hours=4,
   so it stays valid). A 1.5° grid (456 points, 179 KB) was too heavy for a page some people leave open.
 - Open-Meteo refuses more than 600 points a minute from one internet address, and both halves together are 576, so a second device at home
@@ -328,7 +328,7 @@ eastern regions have.
 
 - **Two lists on purpose.** Phone app 1.0.8 and older reads `regions.json` and only knows the eastern time zones, so SA and WA are in
   `regions-west.json`. Don't merge them until the app handles the new zones. If that file is missing the page shows the eastern half only.
-- **Home map halves:** `HALVES`, `setHalf()`, the South & West / East switch (`#mapSw`, west on the left like the map), remembered as `sw-half`. Opening a region picks its half.
+- **Home map halves:** `HALVES`, `setHalf()`, the West & South / East switch (`#mapSw`, west on the left like the map), remembered as `sw-half`. Opening a region picks its half.
   Only the half on show downloads forecasts (today's best) and wind lines.
 - **Adelaide's half hour:** Open-Meteo's rows are whole UTC hours, so its "12:00" for Adelaide is really 12:30. `on_the_hour()` averages
   neighbouring rows, and `fetch_tides()` adds 30 minutes. Needed for any half-hour time zone.
