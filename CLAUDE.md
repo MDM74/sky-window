@@ -337,7 +337,7 @@ eastern regions have.
   marked "SE?" in the guide. A local pilot should confirm these.
 - **Left out:** sites the guide lists as closed or not permitted (e.g. Bluff Knoll, Frenchman's Peak, West Cape Howe's Back Beach and Dingo's
   Beach), and Eucla and Windy Harbour. Don't add them without the site guide or club saying they are open.
-- Some remote sites have no live wind within 45 km (Kalbarri, Lynton, Cape Couvier, Westonia).
+- 14 of the 57 new sites are 45 km or more from the nearest BOM station, and none of the 14 has a launch station. Furthest, at more than 60 km: both Kalbarri sites, Cape Couvier, Lynton and Westonia. The site page shows the distance.
 - SAHPGA and HGPAWA are credited as contact points only: no site information was taken from their pages.
 - The phone app needs its own update for the new regions and the three new lines in the source list (`lib/ui/sources.dart`, `termsVersion` 3).
 
